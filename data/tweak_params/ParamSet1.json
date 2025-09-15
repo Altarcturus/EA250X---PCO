@@ -6,7 +6,7 @@
         "tweak_args": {
             "dname": "normal",
             "loc": 0,
-            "scale": 10
+            "scale": 5
         }
     },
     {
@@ -16,7 +16,7 @@
         "tweak_args": {
             "dname": "normal",
             "loc": 0,
-            "scale": 10
+            "scale": 5
         }
     },
     {
@@ -26,7 +26,7 @@
         "tweak_args": {
             "dname": "normal",
             "loc": 5,
-            "scale": 15
+            "scale": 10
         }
     },
     {
@@ -36,7 +36,7 @@
         "tweak_args": {
             "dname": "normal",
             "loc": 5,
-            "scale": 15
+            "scale": 10
         }
     }
 

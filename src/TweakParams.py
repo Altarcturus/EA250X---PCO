@@ -53,7 +53,7 @@ class NetTweaker:
         self.tweakersdf = pd.DataFrame(
             columns=['load', 'shunt', 'gen', 'line', 'trafo'], dtype=object)
 
-    def add_eqtweakers(self, filename) -> None:
+    def add_eqtweakers(self, filename: str) -> None:
         tweakersdict = {}
         data = pd.read_json(filename)
         for e in self.tweakersdf.columns:
@@ -62,16 +62,15 @@ class NetTweaker:
         self.tweakersdf = pd.concat([self.tweakersdf, pd.DataFrame(
             [tweakersdict])], ignore_index=True)
 
-    def read_param_folder(self, foldername) -> None:
+    def read_param_folder(self, foldername: str) -> None:
         for file in os.listdir(foldername):
             self.add_eqtweakers(os.path.join(foldername, file))
 
-    def run_tweaks(self, net):
+    def apply_tweaks(self, net: pp.pandapowerNet) -> list[pp.pandapowerNet]:
         res_net = []
         for _, row in self.tweakersdf.iterrows():
             new_net = deepcopy(net)
             for eqname, eqt in row.items():
-
                 eqlist = getattr(new_net, str(eqname))
                 eqlist = eqlist.apply(eqt.eqtweak, axis=1)
                 setattr(new_net, str(eqname), eqlist)
@@ -168,9 +167,12 @@ folder = os.path.join(os.getcwd(), 'data/example_cim')
 init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
                              'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
 
+# Applying the tweaks to the data
 tp = NetTweaker()
 tp.read_param_folder('data/tweak_params')
-res = tp.run_tweaks(init_net)
+res = tp.apply_tweaks(init_net)
+
+
 for net in res:
     df_diff = compare_df(init_net.load, net.load)
     pp.runpp(init_net)
@@ -178,5 +180,5 @@ for net in res:
     df_diff_res = compare_df(init_net.res_load, net.res_load)
     print(np.mean(df_diff_res["p_mw"]))
     print(np.std(df_diff_res["p_mw"]))
-    plt.plot(df_diff_res["p_mw"])
-    plt.show()
+    print(np.mean(df_diff_res["q_mvar"]))
+    print(np.std(df_diff_res["q_mvar"]))
