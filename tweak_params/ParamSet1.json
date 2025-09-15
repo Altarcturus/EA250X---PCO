@@ -1,0 +1,43 @@
+[
+    {
+        "equip_name": "load",
+        "qtity_name": "p_mw",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "normal",
+            "loc": 0,
+            "scale": 10
+        }
+    },
+    {
+        "equip_name": "load",
+        "qtity_name": "q_mvar",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "normal",
+            "loc": 0,
+            "scale": 10
+        }
+    },
+    {
+        "equip_name": "shunt",
+        "qtity_name": "q_mvar",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "normal",
+            "loc": 5,
+            "scale": 15
+        }
+    },
+    {
+        "equip_name": "line",
+        "qtity_name": "length_km",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "normal",
+            "loc": 5,
+            "scale": 15
+        }
+    }
+
+]

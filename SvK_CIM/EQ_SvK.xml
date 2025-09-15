@@ -1,0 +1,370 @@
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#"
+    xmlns:icim="http://iec.ch/TC57/2013/CIM-schema-cim16-info#"
+    xmlns:dm="http://iec.ch/TC57/61970-552/DifferenceModel/1#"
+    xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#"
+    xmlns:ips="http://www.ips-energy.com/IPS_CIM-schema-cim16#"
+    xmlns:ips_psse="http://www.ips-energy.com/IPS_PSSE-schema#"
+    xmlns:pti="http://www.pti-us.com/PTI_CIM-schema-cim16#"
+    xmlns:cape="http://www.electrocon.com/CAPE_CIM-schema-cim16#"
+    xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#"
+    xmlns:svk="http://www.svk.se/schema/cim_extensions#"
+    xmlns:pid="http://powerinfo.us/CIM/Diagram/1#">
+    <md:FullModel rdf:about="urn:uuid:a59955d9-3fec-4de4-aed9-60287f70c3f7">
+        <md:Model.scenarioTime>2021-04-20T12:49:56.7964826Z</md:Model.scenarioTime>
+        <md:Model.description/>
+        <md:Model.version>1</md:Model.version>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/2</md:Model.profile>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentOperation/3/2</md:Model.profile>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentShortCircuit/3/2</md:Model.profile>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/2</md:Model.profile>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentOperation/3/2</md:Model.profile>
+        <md:Model.profile>http://entsoe.eu/CIM/EquipmentShortCircuit/3/2</md:Model.profile>
+        <md:Model.modelingAuthoritySet>https://www.ips-energy.com/</md:Model.modelingAuthoritySet>
+    </md:FullModel>
+    <cim:ACLineSegment rdf:ID="_e4a69d52-39eb-4add-988c-cc864e50e5ff">
+        <cim:IdentifiedObject.name>FL14</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FL14</svk:IdentifiedObject.aristoID>
+        <cim:ConductingEquipment.BaseVoltage rdf:resource="#_a6cce540-2530-4ea0-96c4-aace6e03c5fc"/>
+        <cim:ACLineSegment.bch>0.000750000007</cim:ACLineSegment.bch>
+        <cim:ACLineSegment.gch>0</cim:ACLineSegment.gch>
+        <cim:ACLineSegment.r>6.39999962</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>64</cim:ACLineSegment.x>
+    </cim:ACLineSegment>
+    <cim:BaseVoltage rdf:ID="_a9b63ca4-efdc-40ec-9d8f-ec09036a22a9">
+        <cim:IdentifiedObject.name>20</cim:IdentifiedObject.name>
+        <cim:BaseVoltage.nominalVoltage>20</cim:BaseVoltage.nominalVoltage>
+        <ips:BaseVoltage.color>-7722014</ips:BaseVoltage.color>
+    </cim:BaseVoltage>
+    <cim:BaseVoltage rdf:ID="_a6cce540-2530-4ea0-96c4-aace6e03c5fc">
+        <cim:IdentifiedObject.name>400</cim:IdentifiedObject.name>
+        <cim:BaseVoltage.nominalVoltage>400</cim:BaseVoltage.nominalVoltage>
+        <ips:BaseVoltage.color>-65536</ips:BaseVoltage.color>
+    </cim:BaseVoltage>
+    <cim:Breaker rdf:ID="_98f8a142-d10e-4009-82c1-569b46f7cc16">
+        <cim:IdentifiedObject.name>FT50_FL14-S</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT50_FL14-S</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+        <cim:Switch.normalOpen>false</cim:Switch.normalOpen>
+        <cim:Switch.retained>false</cim:Switch.retained>
+    </cim:Breaker>
+    <cim:Breaker rdf:ID="_8db20062-0b2b-42f3-ae2e-e0e796248a5e">
+        <cim:IdentifiedObject.name>FT51_FL14-S</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT51_FL14-A-S</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+        <cim:Switch.normalOpen>false</cim:Switch.normalOpen>
+        <cim:Switch.retained>false</cim:Switch.retained>
+    </cim:Breaker>
+    <cim:Breaker rdf:ID="_5b99f42a-e0b0-4e91-9292-628dd081f92c">
+        <cim:IdentifiedObject.name>FT51_G1-S</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT51_G1-A-S</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+        <cim:Switch.normalOpen>false</cim:Switch.normalOpen>
+        <cim:Switch.retained>false</cim:Switch.retained>
+    </cim:Breaker>
+    <cim:Breaker rdf:ID="_50958a8c-7d87-44a0-abc7-c28dd233bb99">
+        <cim:IdentifiedObject.name>FT51_T3-A400-S</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT51_T3-A400-S</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+        <cim:Switch.normalOpen>false</cim:Switch.normalOpen>
+        <cim:Switch.retained>false</cim:Switch.retained>
+    </cim:Breaker>
+    <cim:Breaker rdf:ID="_cfbbcde3-7bcd-4bde-bf4c-03ef5012a83f">
+        <cim:IdentifiedObject.name>FT50_A400-S</cim:IdentifiedObject.name>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+    </cim:Breaker>
+    <cim:BusNameMarker rdf:ID="_d70e7378-16ed-0647-9044-2ec543b8701a">
+        <cim:IdentifiedObject.name>10901</cim:IdentifiedObject.name>
+        <entsoe:IdentifiedObject.shortName>FT51_A400</entsoe:IdentifiedObject.shortName>
+        <cim:BusNameMarker.priority>1</cim:BusNameMarker.priority>
+    </cim:BusNameMarker>
+    <cim:BusNameMarker rdf:ID="_e7a451dd-360d-9d46-811b-3d7bb6b50a66">
+        <cim:IdentifiedObject.name>18401</cim:IdentifiedObject.name>
+        <entsoe:IdentifiedObject.shortName>FT50_A400</entsoe:IdentifiedObject.shortName>
+        <cim:BusNameMarker.priority>1</cim:BusNameMarker.priority>
+    </cim:BusNameMarker>
+    <cim:BusNameMarker rdf:ID="_c5122fb4-11ad-4037-8f73-1658c9ad460b">
+        <cim:IdentifiedObject.name>10903</cim:IdentifiedObject.name>
+        <entsoe:IdentifiedObject.shortName>FT51_G1</entsoe:IdentifiedObject.shortName>
+        <cim:BusNameMarker.priority>1</cim:BusNameMarker.priority>
+    </cim:BusNameMarker>
+    <cim:BusbarSection rdf:ID="_0c056a75-7157-4fb0-af54-56a5fc0fcdb9">
+        <cim:IdentifiedObject.name>FT50_A400_SYDKÖP</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT50_A400_SYDKÖP</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+    </cim:BusbarSection>
+    <cim:BusbarSection rdf:ID="_a157ac17-a8fb-437e-9656-cce9e384af50">
+        <cim:IdentifiedObject.name>FT51_A400_BLOCKE</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT51_A400_BLOCKE</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+    </cim:BusbarSection>
+    <cim:ConformLoad rdf:ID="_49e58518-db22-4b7b-97a3-971712227b74">
+        <cim:IdentifiedObject.name>FT51_T3_LAST</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT51_T3_LAST</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+        <cim:EnergyConsumer.pfixed>200</cim:EnergyConsumer.pfixed>
+        <cim:EnergyConsumer.qfixed>75.5</cim:EnergyConsumer.qfixed>
+        <cim:ConformLoad.LoadGroup rdf:resource="#_"/>
+    </cim:ConformLoad>
+    <cim:ConformLoad rdf:ID="_1e3e9edc-1139-4d39-8928-a070212523b0">
+        <cim:IdentifiedObject.name>FT50_LAST</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>FT50_LAST</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+        <cim:EnergyConsumer.pfixed>100</cim:EnergyConsumer.pfixed>
+        <cim:EnergyConsumer.qfixed>50</cim:EnergyConsumer.qfixed>
+    </cim:ConformLoad>
+    <cim:ConnectivityNode rdf:ID="_3d604ec8-f30e-4850-8b69-cc0cd9b2d576">
+        <cim:IdentifiedObject.name>$BUS_102</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_102</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_d8c2856a-266f-49e1-9ccf-433c42765d13">
+        <cim:IdentifiedObject.name>$BUS_229</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_229</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_3b99ec58-24bf-428c-b3e4-dc6ba3a15e4e">
+        <cim:IdentifiedObject.name>$BUS_230</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_230</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_1adcde4b-4f19-4760-887e-be35f98d6d42">
+        <cim:IdentifiedObject.name>$BUS_318</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_318</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_dbc6ff0d-d29a-48e9-bde5-d13fa555a374">
+        <cim:IdentifiedObject.name>BLOCKET_G1_CNODE</cim:IdentifiedObject.name>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_08f02d38-7bf1-439e-8feb-a85a8037b6ff"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_57bf6964-173b-48d9-b69a-874ad882f5bc">
+        <cim:IdentifiedObject.name>FT50_A400_SYDKÖP</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_44</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_e05dbce5-aaec-4274-aa55-c8fa1db09447">
+        <cim:IdentifiedObject.name>FT51_A400_BLOCKE</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>$BUS_723</svk:IdentifiedObject.aristoID>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_7e1770b2-6e55-4590-9fa3-66f56b6b395a"/>
+    </cim:ConnectivityNode>
+    <cim:ConnectivityNode rdf:ID="_01b9731e-e88b-41f2-8296-6e170e762bb3">
+        <cim:IdentifiedObject.name>BLOCKET_LAST_CNODE</cim:IdentifiedObject.name>
+        <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d"/>
+    </cim:ConnectivityNode>
+    <cim:PowerTransformer rdf:ID="_9d8926b7-e2da-42ff-93ae-afaf170f4130">
+        <cim:IdentifiedObject.name>BLOCKET_G1_TRAFO</cim:IdentifiedObject.name>
+        <cim:IdentifiedObject.description>Implicit transformer for BLOCKET_G1</cim:IdentifiedObject.description>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_3cfb1471-bebc-42a0-88e0-cfe20067c2da"/>
+    </cim:PowerTransformer>
+    <cim:PowerTransformerEnd rdf:ID="_8e92b899-ac3e-4ad7-86d2-86915e3d1924">
+        <cim:IdentifiedObject.name>BLOCKET_G1_TRAFO High</cim:IdentifiedObject.name>
+        <cim:TransformerEnd.BaseVoltage rdf:resource="#_a6cce540-2530-4ea0-96c4-aace6e03c5fc"/>
+        <cim:TransformerEnd.Terminal rdf:resource="#_5b73e2c7-0092-42b2-8ffb-960e700e90b8"/>
+        <cim:TransformerEnd.endNumber>1</cim:TransformerEnd.endNumber>
+        <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#_9d8926b7-e2da-42ff-93ae-afaf170f4130"/>
+        <cim:PowerTransformerEnd.b>0</cim:PowerTransformerEnd.b>
+        <cim:PowerTransformerEnd.ratedS>700</cim:PowerTransformerEnd.ratedS>
+        <cim:PowerTransformerEnd.ratedU>400</cim:PowerTransformerEnd.ratedU>
+        <cim:PowerTransformerEnd.r>0</cim:PowerTransformerEnd.r>
+        <cim:PowerTransformerEnd.x>34.285717</cim:PowerTransformerEnd.x>
+    </cim:PowerTransformerEnd>
+    <cim:PowerTransformerEnd rdf:ID="_c1c06a81-ec52-41fe-aaef-c0973ecf77b9">
+        <cim:IdentifiedObject.name>BLOCKET_G1_TRAFO Low</cim:IdentifiedObject.name>
+        <cim:TransformerEnd.BaseVoltage rdf:resource="#_a9b63ca4-efdc-40ec-9d8f-ec09036a22a9"/>
+        <cim:TransformerEnd.Terminal rdf:resource="#_895fe122-1e54-40c5-bc88-71e3938f93d0"/>
+        <cim:TransformerEnd.endNumber>2</cim:TransformerEnd.endNumber>
+        <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#_9d8926b7-e2da-42ff-93ae-afaf170f4130"/>
+        <cim:PowerTransformerEnd.b>0</cim:PowerTransformerEnd.b>
+        <cim:PowerTransformerEnd.ratedS>700</cim:PowerTransformerEnd.ratedS>
+        <cim:PowerTransformerEnd.ratedU>20</cim:PowerTransformerEnd.ratedU>
+        <cim:PowerTransformerEnd.r>0</cim:PowerTransformerEnd.r>
+        <cim:PowerTransformerEnd.x>0</cim:PowerTransformerEnd.x>
+    </cim:PowerTransformerEnd>
+    <cim:RegulatingControl rdf:ID="_89b08194-40cd-465b-b245-fc6adfdc3b62">
+        <cim:IdentifiedObject.name>BLOCKET_G1</cim:IdentifiedObject.name>
+        <cim:RegulatingControl.Terminal rdf:resource="#_13402cf0-c56c-4ef8-9b35-149be9250f83"/>
+        <cim:RegulatingControl.mode rdf:resource="http://iec.ch/TC57/2013/CIM-schema-cim16#RegulatingControlModeKind.voltage"/>
+        <cim:RegulatingControl.targetValue>20.5</cim:RegulatingControl.targetValue>
+        <cim:RegulatingControl.discrete>false</cim:RegulatingControl.discrete>
+    </cim:RegulatingControl>
+    <cim:Substation rdf:ID="_3cfb1471-bebc-42a0-88e0-cfe20067c2da">
+        <cim:IdentifiedObject.name>BLOCKET FT51</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>BLOCKET_FT51</svk:IdentifiedObject.aristoID>
+        <cim:Substation.Region rdf:resource="#__"/>
+        <ips:Substation.defaultDiagram>dcfb4672-a6b6-486a-8609-12c1ca72e459</ips:Substation.defaultDiagram>
+    </cim:Substation>
+    <cim:Substation rdf:ID="_97a2eca6-bf41-447c-8786-ca82736395d9">
+        <cim:IdentifiedObject.name>SYDKÖPING FT50</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>SYDKÖPING_FT50</svk:IdentifiedObject.aristoID>
+        <cim:Substation.Region rdf:resource="#__"/>
+        <ips:Substation.defaultDiagram>a5f52412-dc85-4b36-8269-98c39245cd84</ips:Substation.defaultDiagram>
+    </cim:Substation>
+    <cim:SynchronousMachine rdf:ID="_1b503c8c-1310-4ca5-a775-278f5510dcbf">
+        <cim:IdentifiedObject.name>BLOCKET_G1</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>BLOCKET_G1</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_08f02d38-7bf1-439e-8feb-a85a8037b6ff"/>
+        <cim:ConductingEquipment.BaseVoltage rdf:resource="#_a9b63ca4-efdc-40ec-9d8f-ec09036a22a9"/>
+        <cim:RegulatingCondEq.RegulatingControl rdf:resource="#_89b08194-40cd-465b-b245-fc6adfdc3b62"/>
+        <cim:RotatingMachine.GeneratingUnit rdf:resource="#_e856f789-2612-495d-b329-f2c83c24e929"/>
+        <cim:RotatingMachine.ratedPowerFactor>0.899999976</cim:RotatingMachine.ratedPowerFactor>
+        <cim:RotatingMachine.ratedS>700</cim:RotatingMachine.ratedS>
+        <cim:RotatingMachine.ratedU>20</cim:RotatingMachine.ratedU>
+        <cim:SynchronousMachine.maxQ>350</cim:SynchronousMachine.maxQ>
+        <cim:SynchronousMachine.minQ>0</cim:SynchronousMachine.minQ>
+        <cim:SynchronousMachine.satDirectSyncX>2.20000005</cim:SynchronousMachine.satDirectSyncX>
+        <cim:SynchronousMachine.type rdf:resource="http://iec.ch/TC57/2013/CIM-schema-cim16#SynchronousMachineKind.generator"/>
+        <cim:SynchronousMachine.maxU>22</cim:SynchronousMachine.maxU>
+        <cim:SynchronousMachine.minU>18</cim:SynchronousMachine.minU>
+        <cim:SynchronousMachine.baseQ>90.2844009</cim:SynchronousMachine.baseQ>
+        <svk:SynchronousMachine.useArmatureCurrentLimit>false</svk:SynchronousMachine.useArmatureCurrentLimit>
+        <svk:SynchronousMachine.useConstantMaxMvar>true</svk:SynchronousMachine.useConstantMaxMvar>
+        <svk:SynchronousMachine.useConstantMinMvar>true</svk:SynchronousMachine.useConstantMinMvar>
+        <svk:SynchronousMachine.useFieldCurrentLimit>false</svk:SynchronousMachine.useFieldCurrentLimit>
+        <svk:SynchronousMachine.useMaxCapCurve>false</svk:SynchronousMachine.useMaxCapCurve>
+        <svk:SynchronousMachine.useMinCapCurve>false</svk:SynchronousMachine.useMinCapCurve>
+        <cim:SynchronousMachine.referencePriority>0</cim:SynchronousMachine.referencePriority>
+    </cim:SynchronousMachine>
+    <cim:Terminal rdf:ID="_13402cf0-c56c-4ef8-9b35-149be9250f83">
+        <cim:IdentifiedObject.name>BLOCKET_G1_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_c5122fb4-11ad-4037-8f73-1658c9ad460b"/>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_1b503c8c-1310-4ca5-a775-278f5510dcbf"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_dbc6ff0d-d29a-48e9-bde5-d13fa555a374"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_5b73e2c7-0092-42b2-8ffb-960e700e90b8">
+        <cim:IdentifiedObject.name>BLOCKET_G1_TRAFO_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_3c731e99-bae0-ef42-8120-2b80b30b82f5"/>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_9d8926b7-e2da-42ff-93ae-afaf170f4130"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_3d604ec8-f30e-4850-8b69-cc0cd9b2d576"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_895fe122-1e54-40c5-bc88-71e3938f93d0">
+        <cim:IdentifiedObject.name>BLOCKET_G1_TRAFO_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_0f5785b7-fc6d-b841-ab87-bbdbd9fbc795"/>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_9d8926b7-e2da-42ff-93ae-afaf170f4130"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_dbc6ff0d-d29a-48e9-bde5-d13fa555a374"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_212a271d-7579-45ad-ade1-23f9e249ab1c">
+        <cim:IdentifiedObject.name>FL14_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_55407ad4-1aaf-6a44-8154-9b5bf5a77445"/>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_e4a69d52-39eb-4add-988c-cc864e50e5ff"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_d8c2856a-266f-49e1-9ccf-433c42765d13"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_3ac517a6-33b2-440a-8576-f65d62ca53b7">
+        <cim:IdentifiedObject.name>FL14_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_506dbbd8-f81e-574f-be64-8d9b62d8436f"/>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_e4a69d52-39eb-4add-988c-cc864e50e5ff"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_3b99ec58-24bf-428c-b3e4-dc6ba3a15e4e"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_eac100cc-577e-46fb-ae71-dedfc1f37254">
+        <cim:IdentifiedObject.name>FT50_A400_SYDKÖP_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_e7a451dd-360d-9d46-811b-3d7bb6b50a66"/>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_0c056a75-7157-4fb0-af54-56a5fc0fcdb9"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_57bf6964-173b-48d9-b69a-874ad882f5bc"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_d619942d-9de2-49f5-9dcb-93228574e9d5">
+        <cim:IdentifiedObject.name>FT50_FL14-S_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_98f8a142-d10e-4009-82c1-569b46f7cc16"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_d8c2856a-266f-49e1-9ccf-433c42765d13"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_69771992-0592-45c1-b628-f3f277b03867">
+        <cim:IdentifiedObject.name>FT50_FL14-S_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_98f8a142-d10e-4009-82c1-569b46f7cc16"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_57bf6964-173b-48d9-b69a-874ad882f5bc"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_7eb05048-25c1-4452-a08d-06989d8ae9e8">
+        <cim:IdentifiedObject.name>FT51_A400_BLOCKE_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.BusNameMarker rdf:resource="#_d70e7378-16ed-0647-9044-2ec543b8701a"/>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_a157ac17-a8fb-437e-9656-cce9e384af50"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_e05dbce5-aaec-4274-aa55-c8fa1db09447"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_e8a877b8-5453-49f9-8ee8-45a6b12e71ce">
+        <cim:IdentifiedObject.name>FT51_FL14-A-S_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_8db20062-0b2b-42f3-ae2e-e0e796248a5e"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_e05dbce5-aaec-4274-aa55-c8fa1db09447"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_44bb6898-bd21-4679-bb62-6947f2fdf248">
+        <cim:IdentifiedObject.name>FT51_FL14-A-S_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_8db20062-0b2b-42f3-ae2e-e0e796248a5e"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_3b99ec58-24bf-428c-b3e4-dc6ba3a15e4e"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_c1319b3a-d05d-48e3-aaaa-d99839875f0a">
+        <cim:IdentifiedObject.name>FT51_G1-A-S_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_5b99f42a-e0b0-4e91-9292-628dd081f92c"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_e05dbce5-aaec-4274-aa55-c8fa1db09447"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_e0024b0a-78f3-49ea-9ff8-87f3e4ce97d3">
+        <cim:IdentifiedObject.name>FT51_G1-A-S_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_5b99f42a-e0b0-4e91-9292-628dd081f92c"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_3d604ec8-f30e-4850-8b69-cc0cd9b2d576"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_4e0815e9-2b27-4396-9311-e2bcd96ac505">
+        <cim:IdentifiedObject.name>FT51_T3-A400-S_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_50958a8c-7d87-44a0-abc7-c28dd233bb99"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_e05dbce5-aaec-4274-aa55-c8fa1db09447"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_b118d6ea-a914-4095-9c42-509dbf3a8926">
+        <cim:IdentifiedObject.name>FT51_T3-A400-S_T2</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>2</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_50958a8c-7d87-44a0-abc7-c28dd233bb99"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_1adcde4b-4f19-4760-887e-be35f98d6d42"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_caefc031-e65d-4fd4-9046-1c1797243517">
+        <cim:IdentifiedObject.name>FT51_T3_LAST_T1</cim:IdentifiedObject.name>
+        <cim:ACDCTerminal.sequenceNumber>1</cim:ACDCTerminal.sequenceNumber>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_49e58518-db22-4b7b-97a3-971712227b74"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_1adcde4b-4f19-4760-887e-be35f98d6d42"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_5a5f00be-5ec0-411f-88ed-d35dc7b8ec26">
+        <cim:IdentifiedObject.name>FT50_A400-S_T1</cim:IdentifiedObject.name>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_cfbbcde3-7bcd-4bde-bf4c-03ef5012a83f"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_01b9731e-e88b-41f2-8296-6e170e762bb3"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_bb577133-1500-41a1-a4c3-76f4169e0e64">
+        <cim:IdentifiedObject.name>FT50_A400-S_T2</cim:IdentifiedObject.name>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_cfbbcde3-7bcd-4bde-bf4c-03ef5012a83f"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_57bf6964-173b-48d9-b69a-874ad882f5bc"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:ID="_c6c475c0-44dd-494c-9de7-a772ff6a8315">
+        <cim:IdentifiedObject.name>FT50_LAST_T1</cim:IdentifiedObject.name>
+        <cim:Terminal.ConductingEquipment rdf:resource="#_1e3e9edc-1139-4d39-8928-a070212523b0"/>
+        <cim:Terminal.ConnectivityNode rdf:resource="#_01b9731e-e88b-41f2-8296-6e170e762bb3"/>
+    </cim:Terminal>
+    <cim:ThermalGeneratingUnit rdf:ID="_e856f789-2612-495d-b329-f2c83c24e929">
+        <cim:IdentifiedObject.name>BLOCKET_G1</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>BLOCKET_G1</svk:IdentifiedObject.aristoID>
+        <cim:Equipment.EquipmentContainer rdf:resource="#_3cfb1471-bebc-42a0-88e0-cfe20067c2da"/>
+        <cim:GeneratingUnit.initialP>600</cim:GeneratingUnit.initialP>
+        <cim:GeneratingUnit.maxOperatingP>630</cim:GeneratingUnit.maxOperatingP>
+        <cim:GeneratingUnit.minOperatingP>0</cim:GeneratingUnit.minOperatingP>
+    </cim:ThermalGeneratingUnit>
+    <cim:VoltageLevel rdf:ID="_7e1770b2-6e55-4590-9fa3-66f56b6b395a">
+        <cim:IdentifiedObject.name>BLOCKET_4_FT51</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>BLOCKET_4_FT51</svk:IdentifiedObject.aristoID>
+        <cim:VoltageLevel.Substation rdf:resource="#_3cfb1471-bebc-42a0-88e0-cfe20067c2da"/>
+        <cim:VoltageLevel.BaseVoltage rdf:resource="#_a6cce540-2530-4ea0-96c4-aace6e03c5fc"/>
+    </cim:VoltageLevel>
+    <cim:VoltageLevel rdf:ID="_08f02d38-7bf1-439e-8feb-a85a8037b6ff">
+        <cim:IdentifiedObject.name>BLOCKET_G1_SWY</cim:IdentifiedObject.name>
+        <cim:VoltageLevel.Substation rdf:resource="#_3cfb1471-bebc-42a0-88e0-cfe20067c2da"/>
+        <cim:VoltageLevel.BaseVoltage rdf:resource="#_a9b63ca4-efdc-40ec-9d8f-ec09036a22a9"/>
+    </cim:VoltageLevel>
+    <cim:VoltageLevel rdf:ID="_6168cd36-d13e-477f-9f8f-8f2e5ee09d5d">
+        <cim:IdentifiedObject.name>SYDKÖPING_4_FT50</cim:IdentifiedObject.name>
+        <svk:IdentifiedObject.aristoID>SYDKÖPING_4_FT50</svk:IdentifiedObject.aristoID>
+        <cim:VoltageLevel.Substation rdf:resource="#_97a2eca6-bf41-447c-8786-ca82736395d9"/>
+        <cim:VoltageLevel.BaseVoltage rdf:resource="#_a6cce540-2530-4ea0-96c4-aace6e03c5fc"/>
+    </cim:VoltageLevel>
+</rdf:RDF>

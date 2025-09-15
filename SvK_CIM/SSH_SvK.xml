@@ -1,0 +1,62 @@
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:icim="http://iec.ch/TC57/2013/CIM-schema-cim16-info#" xmlns:dm="http://iec.ch/TC57/61970-552/DifferenceModel/1#" xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#" xmlns:ips="http://www.ips-energy.com/IPS_CIM-schema-cim16#" xmlns:ips_psse="http://www.ips-energy.com/IPS_PSSE-schema#" xmlns:pti="http://www.pti-us.com/PTI_CIM-schema-cim16#" xmlns:cape="http://www.electrocon.com/CAPE_CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#" xmlns:svk="http://www.svk.se/schema/cim_extensions#" xmlns:pid="http://powerinfo.us/CIM/Diagram/1#">
+  <md:FullModel rdf:about="urn:uuid:a59955d9-3fec-4de4-aed9-60287f70c3f7">
+    <md:Model.scenarioTime>2021-04-20T12:49:56.7964826Z</md:Model.scenarioTime>
+    <md:Model.description/>
+    <md:Model.version>1</md:Model.version>
+    <md:Model.modelingAuthoritySet>https://www.ips-energy.com/</md:Model.modelingAuthoritySet>
+  </md:FullModel>
+  <cim:Breaker rdf:about="#_98f8a142-d10e-4009-82c1-569b46f7cc16">
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:Breaker rdf:about="#_8db20062-0b2b-42f3-ae2e-e0e796248a5e">
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:Breaker rdf:about="#_5b99f42a-e0b0-4e91-9292-628dd081f92c">
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:Breaker rdf:about="#_50958a8c-7d87-44a0-abc7-c28dd233bb99">
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:ConformLoad rdf:about="#_49e58518-db22-4b7b-97a3-971712227b74">
+    <cim:EnergyConsumer.p>200</cim:EnergyConsumer.p>
+    <cim:EnergyConsumer.q>75.5</cim:EnergyConsumer.q>
+  </cim:ConformLoad>
+  <cim:RegulatingControl rdf:about="#_89b08194-40cd-465b-b245-fc6adfdc3b62">
+    <cim:RegulatingControl.targetValue>20.5</cim:RegulatingControl.targetValue>
+    <cim:RegulatingControl.discrete>false</cim:RegulatingControl.discrete>
+  </cim:RegulatingControl>
+  <cim:SynchronousMachine rdf:about="#_1b503c8c-1310-4ca5-a775-278f5510dcbf">
+    <cim:RegulatingCondEq.controlEnabled>true</cim:RegulatingCondEq.controlEnabled>
+    <cim:RotatingMachine.p>-600</cim:RotatingMachine.p>
+    <cim:RotatingMachine.q>-90.2844009</cim:RotatingMachine.q>
+    <cim:SynchronousMachine.operatingMode rdf:resource="http://iec.ch/TC57/2013/CIM-schema-cim16#SynchronousMachineOperatingMode.generator"/>
+    <cim:SynchronousMachine.referencePriority>0</cim:SynchronousMachine.referencePriority>
+  </cim:SynchronousMachine>
+  <cim:Terminal rdf:about="#_13402cf0-c56c-4ef8-9b35-149be9250f83"/>
+  <cim:Terminal rdf:about="#_5b73e2c7-0092-42b2-8ffb-960e700e90b8"/>
+  <cim:Terminal rdf:about="#_895fe122-1e54-40c5-bc88-71e3938f93d0"/>
+  <cim:Terminal rdf:about="#_212a271d-7579-45ad-ade1-23f9e249ab1c"/>
+  <cim:Terminal rdf:about="#_3ac517a6-33b2-440a-8576-f65d62ca53b7"/>
+  <cim:Terminal rdf:about="#_eac100cc-577e-46fb-ae71-dedfc1f37254"/>
+  <cim:Terminal rdf:about="#_d619942d-9de2-49f5-9dcb-93228574e9d5"/>
+  <cim:Terminal rdf:about="#_69771992-0592-45c1-b628-f3f277b03867"/>
+  <cim:Terminal rdf:about="#_7eb05048-25c1-4452-a08d-06989d8ae9e8"/>
+  <cim:Terminal rdf:about="#_e8a877b8-5453-49f9-8ee8-45a6b12e71ce"/>
+  <cim:Terminal rdf:about="#_44bb6898-bd21-4679-bb62-6947f2fdf248"/>
+  <cim:Terminal rdf:about="#_c1319b3a-d05d-48e3-aaaa-d99839875f0a"/>
+  <cim:Terminal rdf:about="#_e0024b0a-78f3-49ea-9ff8-87f3e4ce97d3"/>
+  <cim:Terminal rdf:about="#_4e0815e9-2b27-4396-9311-e2bcd96ac505"/>
+  <cim:Terminal rdf:about="#_b118d6ea-a914-4095-9c42-509dbf3a8926"/>
+  <cim:Terminal rdf:about="#_caefc031-e65d-4fd4-9046-1c1797243517"/>
+  <cim:ThermalGeneratingUnit rdf:about="#_e856f789-2612-495d-b329-f2c83c24e929"/>
+  <cim:Terminal rdf:about="#_c6c475c0-44dd-494c-9de7-a772ff6a8315"/>
+  <cim:ConformLoad rdf:about="#_1e3e9edc-1139-4d39-8928-a070212523b0">
+    <cim:EnergyConsumer.p>100</cim:EnergyConsumer.p>
+    <cim:EnergyConsumer.q>50</cim:EnergyConsumer.q>
+  </cim:ConformLoad>
+  <cim:Terminal rdf:about="#_5a5f00be-5ec0-411f-88ed-d35dc7b8ec26"/>
+  <cim:Terminal rdf:about="#_bb577133-1500-41a1-a4c3-76f4169e0e64"/>
+  <cim:Breaker rdf:about="#_cfbbcde3-7bcd-4bde-bf4c-03ef5012a83f">
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+</rdf:RDF>
