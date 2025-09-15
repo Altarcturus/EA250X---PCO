@@ -2,6 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 import pandapower as pp
+import matplotlib.pyplot as plt
 
 from functools import partial
 from utils import read_cim
@@ -163,15 +164,19 @@ class NetTweaker:
 #         pd.concat([self.params, pd.DataFrame([paramset])], ignore_index=True)
 #         print(paramset)
 
-folder = os.path.join(os.getcwd(), 'example_cim')
+folder = os.path.join(os.getcwd(), 'data/example_cim')
 init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
                              'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
 
 tp = NetTweaker()
-tp.read_param_folder('tweak_params')
+tp.read_param_folder('data/tweak_params')
 res = tp.run_tweaks(init_net)
 for net in res:
     df_diff = compare_df(init_net.load, net.load)
-    print(net.load)
-    print(init_net.load)
-    print(df_diff)
+    pp.runpp(init_net)
+    pp.runpp(net)
+    df_diff_res = compare_df(init_net.res_load, net.res_load)
+    print(np.mean(df_diff_res["p_mw"]))
+    print(np.std(df_diff_res["p_mw"]))
+    plt.plot(df_diff_res["p_mw"])
+    plt.show()
