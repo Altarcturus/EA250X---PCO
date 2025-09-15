@@ -72,9 +72,9 @@ class NetTweaker:
             new_net = deepcopy(net)
             for eqname, eqt in row.items():
 
-                eqlist = getattr(new_net, eqname)
+                eqlist = getattr(new_net, str(eqname))
                 eqlist = eqlist.apply(eqt.eqtweak, axis=1)
-                setattr(new_net, eqname, eqlist)
+                setattr(new_net, str(eqname), eqlist)
             res_net.append(new_net)
         return res_net
 
