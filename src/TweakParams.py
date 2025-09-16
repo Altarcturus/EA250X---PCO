@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from functools import partial
 from utils import read_cim
 from copy import deepcopy
-from NetCompare import compare_df
+from NetCompare import compare_df, euclid_compare
 
 # Merge TweakParams and tweakers ?
 
@@ -16,6 +16,12 @@ class TweakFct:
     def __init__(self, name, twargs):
         self.name = name
         self.twparams = twargs
+
+    def add(self, x, y):
+        return x + y
+
+    def pct(self, x, rate):
+        return x * (1 + rate/100)
 
     def noise(self, x, dname, **params):
         distribution = getattr(np.random, dname)
@@ -167,18 +173,27 @@ folder = os.path.join(os.getcwd(), 'data/example_cim')
 init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
                              'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
 
+
 # Applying the tweaks to the data
 tp = NetTweaker()
 tp.read_param_folder('data/tweak_params')
 res = tp.apply_tweaks(init_net)
+pp.runpp(init_net)
+print(init_net)
+tables = ['bus', 'line', 'load', 'gen', 'shunt', 'trafo']
+fig = plt.figure()
+for t in range(len(tables)):
+    initdf = getattr(init_net, 'res_'+tables[t])
+    distances = [[] for _ in initdf.keys()]
+    ax = fig.add_subplot(2, 3, t+1)
 
-
-for net in res:
-    df_diff = compare_df(init_net.load, net.load)
-    pp.runpp(init_net)
-    pp.runpp(net)
-    df_diff_res = compare_df(init_net.res_load, net.res_load)
-    print(np.mean(df_diff_res["p_mw"]))
-    print(np.std(df_diff_res["p_mw"]))
-    print(np.mean(df_diff_res["q_mvar"]))
-    print(np.std(df_diff_res["q_mvar"]))
+    for net in res:
+        pp.runpp(net)
+        netdf = getattr(net, 'res_'+tables[t])
+        edist = euclid_compare(initdf, netdf)
+        for k in range(len(distances)):
+            distances[k].append(edist[k])
+    for d in distances:
+        ax.plot(d)
+        ax.legend(initdf.keys())
+plt.show()

@@ -1,0 +1,22 @@
+[
+    {
+        "equip_name": "load",
+        "qtity_name": "p_mw",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "laplace",
+            "loc": 0,
+            "scale": 3
+        }
+    },
+    {
+        "equip_name": "load",
+        "qtity_name": "q_mvar",
+        "tweak_name": "noise",
+        "tweak_args": {
+            "dname": "laplace",
+            "loc": 0,
+            "scale": 3
+        }
+    }
+]

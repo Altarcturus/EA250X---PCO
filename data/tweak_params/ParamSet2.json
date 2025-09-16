@@ -6,7 +6,7 @@
         "tweak_args": {
             "dname": "laplace",
             "loc": 0,
-            "scale": 1
+            "scale": 2
         }
     },
     {
@@ -16,28 +16,7 @@
         "tweak_args": {
             "dname": "laplace",
             "loc": 0,
-            "scale": 1.5
-        }
-    },
-    {
-        "equip_name": "shunt",
-        "qtity_name": "q_mvar",
-        "tweak_name": "noise",
-        "tweak_args": {
-            "dname": "laplace",
-            "loc": 0,
-            "scale": 1
-        }
-    },
-    {
-        "equip_name": "line",
-        "qtity_name": "length_km",
-        "tweak_name": "noise",
-        "tweak_args": {
-            "dname": "laplace",
-            "loc": 0,
             "scale": 2
         }
     }
-
 ]

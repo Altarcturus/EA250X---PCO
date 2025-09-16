@@ -1,5 +1,4 @@
 import os
-import tweakers
 import numpy as np
 import pandas as pd
 import pandapower as pp
@@ -35,46 +34,6 @@ def apply_normal_noise(net, params, loc, scale):
                ] += np.random.normal(loc, scale, size=len(eqlist))
 
 
-def apply_tweaks(net: pp.pandapowerNet, type: str, params: pd.DataFrame) -> None:
-    """
-    Applies various types of tweaks to a net, to any of the elements.
-    The modifications are done in-place.
-
-    Parameters
-    ----------
-    net : pandapower.pandapowerNet
-        The network that is to be modified
-    type : str ('fixed' or 'func')
-        The type of modification
-    params : pd.DataFrame
-        The parameters used to describe the modifcations
-    """
-
-    error = Exception('Something went wrong')
-    for _, row in params.iterrows():
-        try:
-            eqlist = getattr(net, row['eq_type'])
-            match type:
-                case 'fixed':
-                    eqlist.loc[eqlist['origin_id'] == row['eq_id'],
-                               row['qtt_type']] = row['qtt_value']
-                case 'func':
-                    try:
-                        tweak_fct = getattr(tweakers, row['tweak_fct'])
-                        eqlist[row['qtt_type']] = eqlist[row['qtt_type']].apply(
-                            tweak_fct, **row['tweak_args'])
-                    except AttributeError:
-                        print(
-                            f'The following Tweaker does not exist: {row['tweak_fct']}')
-                        raise error
-        except AttributeError:
-            print(f'The equipment type {row['eq_type']} does not exist.')
-            raise error
-        except KeyError:
-            print(f'The parameter dataframe does not have the right keys.')
-            raise error
-
-
 def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float:
     """
     Runs a power flow on the net with an increasing load and stops as soon as the power flow fails.
@@ -104,3 +63,7 @@ def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float
         except LoadflowNotConverged:
             cap_found = True
     return net.load.loc[net.load['name'] == 'Capacity', 'p_mw'] - step
+
+
+def euclid(vec1, vec2) -> float:
+    return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))

@@ -5,7 +5,7 @@ import pandapower as pp
 import matplotlib.pyplot as plt
 
 from copy import deepcopy
-from utils import read_cim, find_cap, apply_tweaks, apply_normal_noise
+from utils import read_cim, find_cap, apply_normal_noise
 
 
 folder = os.path.join(os.getcwd(), 'example_cim')
