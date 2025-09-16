@@ -5,8 +5,8 @@
         "tweak_name": "noise",
         "tweak_args": {
             "dname": "laplace",
-            "loc": 3,
-            "scale": 4
+            "loc": 0,
+            "scale": 1
         }
     },
     {
@@ -15,8 +15,8 @@
         "tweak_name": "noise",
         "tweak_args": {
             "dname": "laplace",
-            "loc": 3,
-            "scale": 4
+            "loc": 0,
+            "scale": 1
         }
     }
 ]

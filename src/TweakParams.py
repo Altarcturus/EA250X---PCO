@@ -4,40 +4,74 @@ import pandas as pd
 import pandapower as pp
 import matplotlib.pyplot as plt
 
-from utils import read_cim
 from copy import deepcopy
-from NetCompare import euclid_compare
-
-# Merge TweakParams and tweakers ?
+from utils import euclid_compare
+from pandapower.auxiliary import LoadflowNotConverged
 
 
 class TweakFct:
-    def __init__(self, name, twargs):
+    """
+    This class represents the function used to modify the values in the various equipments of the network.
+
+    Attributes
+    ----------
+    name : str
+        the name of the function
+    twargs : dict[str, Any]
+        the various parameters that the function would take]
+    """
+
+    def __init__(self, name: str, twargs: dict) -> None:
         self.name = name
         self.twparams = twargs
 
-    def add(self, x, y):
-        return x + y
+    def __str__(self):
+        return self.name + ', ' + str(self.twparams)
 
-    def pct(self, x, rate):
+    def add(self, x: float, value: float) -> float:
+        return x + value
+
+    def pct(self, x: float, rate: float) -> float:
         return x * (1 + rate/100)
 
-    def noise(self, x, dname, **params):
-        distribution = getattr(np.random, dname)
-        return x + distribution(**params)
+    def noise(self, x: float, dname: str, **params) -> float:
+        try:
+            distribution = getattr(np.random, dname)
+            return x + distribution(**params)
+        except AttributeError:
+            print(
+                f'This noise distribution does not exist : {dname}. The result will not be modified.')
+            return x
 
-    def pct_noise(self, x, dname, **params):
-        distribution = getattr(np.random, dname)
-        return x + (1 + 0.01 * distribution(**params))
+    # def pct_noise(self, x, dname, **params):
+    #     distribution = getattr(np.random, dname)
+    #     return x + (1 + 0.01 * distribution(**params))
 
     def tweak(self, qtt: float) -> float:
-        return getattr(self, self.name)(qtt, **self.twparams)
+        try:
+            return getattr(self, self.name)(qtt, **self.twparams)
+        except AttributeError:
+            print(
+                f'The following tweak function does not exist : {self.name}. The result will not be modified.')
+            return self.add(qtt, 0.0)
 
 
 class EqTweaker:
-    def __init__(self, eqdata: pd.DataFrame):
+    """
+    This class represents all the tweak functions applied to one specific type of equipment in the network, on each of its quantities.
+    For instance, it could contain a tweak function regarding the p_mw and another for the q_mvar values.
+
+    Attributes
+    ----------
+    eqdata : pandas.DataFrame
+        the data regarding this equipment type coming from the parameter files"""
+
+    def __init__(self, eqdata: pd.DataFrame) -> None:
         # {'p_mw': TweakFct('noise', {args}), ...}
         self.tweaks = self.add_tweakfcts(eqdata)
+
+    def __str__(self):
+        return str(self.tweaks)
 
     def add_tweakfcts(self, data: pd.DataFrame) -> dict[str, TweakFct]:
         tweaks = {}
@@ -46,13 +80,18 @@ class EqTweaker:
                 row['tweak_name'], row['tweak_args'])
         return tweaks
 
-    def eqtweak(self, row):
+    def eqtweak(self, row: pd.Series):
         for key, val in self.tweaks.items():
             row[key] = val.tweak(row[key])
         return row
 
 
 class NetTweaker:
+    """
+    This class reads from a set of parameter files and creates a DataFrame of EqTweakers, one for each equipment type and each parameter scenario.
+    The initialisation doesn't require any argument as the parameters are set afterwards, with set_params.
+    """
+
     def __init__(self):
         self.tweakersdf = pd.DataFrame(
             columns=['bus', 'line', 'load', 'gen', 'shunt', 'trafo'], dtype=object)
@@ -67,8 +106,9 @@ class NetTweaker:
             [self.tweakersdf, pd.DataFrame([tweakersdict])],
             ignore_index=True)
 
-    def read_param_folder(self, foldername: str) -> None:
-        for file in os.listdir(foldername):
+    def set_params(self, foldername: str) -> None:
+        print(sorted(os.listdir(foldername)))
+        for file in sorted(os.listdir(foldername)):
             self.add_eqtweakers(os.path.join(foldername, file))
 
     def apply_tweaks(self, net: pp.pandapowerNet, iterations=1) -> np.ndarray:
@@ -78,27 +118,27 @@ class NetTweaker:
             print(f'Iteration {i+1}/{iterations}')
             for j, (_, row) in enumerate(self.tweakersdf.iterrows()):
                 new_net = deepcopy(net)
-                for eqname, eqt in row.items():
-                    eqlist = getattr(new_net, str(eqname))
-                    eqlist = eqlist.apply(eqt.eqtweak, axis=1)
-                    setattr(new_net, str(eqname), eqlist)
-                pp.runpp(new_net)
+                try:
+                    for eqname, eqt in row.items():
+                        eqlist = getattr(new_net, str(eqname))
+                        eqlist = eqlist.apply(eqt.eqtweak, axis=1)
+                        setattr(new_net, str(eqname), eqlist)
+                    pp.runpp(new_net)
+                except LoadflowNotConverged:
+                    print(f'The network crashed : {row}')
+                    new_net = deepcopy(net)
+                    pp.runpp(new_net)
                 res_net[i, j] = new_net
         return res_net
 
 
-class TweakCreator:
-    def __init__(self) -> None:
-        pass
-
-
 class ResDisplay:
-    def __init__(self, initnet) -> None:
+    def __init__(self, initnet: pp.pandapowerNet) -> None:
         self.tables = ['bus', 'line', 'load', 'gen', 'shunt', 'trafo']
         self.fig, self.ax = plt.subplots(2, 3)
         self.initnet = initnet
 
-    def euclid_display(self, resnets):
+    def euclid_display(self, resnets: np.ndarray) -> None:
         niter = len(resnets)
         nscen = len(resnets[0])
         for t in range(len(self.tables)):
@@ -118,20 +158,3 @@ class ResDisplay:
                 subplt.legend(initdf.keys())
                 subplt.set_title(self.tables[t])
         plt.show()
-
-
-# Creating the net
-folder = os.path.join(os.getcwd(), 'data/example_cim')
-init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
-                             'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
-
-
-# Applying the tweaks to the data -> tweaks are applied once for now
-tp = NetTweaker()
-tp.read_param_folder('data/tweak_params')
-res = tp.apply_tweaks(init_net, iterations=100)
-pp.runpp(init_net)
-
-# Displaying the results
-rdisplay = ResDisplay(init_net)
-rdisplay.euclid_display(res)

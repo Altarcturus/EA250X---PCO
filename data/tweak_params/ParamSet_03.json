@@ -6,7 +6,7 @@
         "tweak_args": {
             "dname": "laplace",
             "loc": 0,
-            "scale": 14
+            "scale": 3
         }
     },
     {
@@ -16,7 +16,7 @@
         "tweak_args": {
             "dname": "laplace",
             "loc": 0,
-            "scale": 15
+            "scale": 3
         }
     }
 ]

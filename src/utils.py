@@ -1,8 +1,6 @@
 import os
 import numpy as np
-import pandas as pd
 import pandapower as pp
-
 
 from pandapower.converter import from_cim as cim2pp
 from pandapower.auxiliary import LoadflowNotConverged
@@ -67,3 +65,13 @@ def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float
 
 def euclid(vec1, vec2) -> float:
     return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))
+
+
+def euclid_compare(df1, df2) -> list[float]:
+    res = []
+    for key in df1.keys():
+        try:
+            res.append(euclid(df1[key], df2[key]))
+        except TypeError:
+            pass
+    return res
