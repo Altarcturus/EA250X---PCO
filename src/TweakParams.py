@@ -4,10 +4,9 @@ import pandas as pd
 import pandapower as pp
 import matplotlib.pyplot as plt
 
-from functools import partial
 from utils import read_cim
 from copy import deepcopy
-from NetCompare import compare_df, euclid_compare
+from NetCompare import euclid_compare
 
 # Merge TweakParams and tweakers ?
 
@@ -27,18 +26,17 @@ class TweakFct:
         distribution = getattr(np.random, dname)
         return x + distribution(**params)
 
-    def pct_noise(self, x, rate, dname, **params):
+    def pct_noise(self, x, dname, **params):
         distribution = getattr(np.random, dname)
-        return x * (1 + rate/100 * distribution(**params))
+        return x + (1 + 0.01 * distribution(**params))
 
     def tweak(self, qtt: float) -> float:
         return getattr(self, self.name)(qtt, **self.twparams)
 
-# {'p_mw': TweakFct('noise', {args}), ...}
-
 
 class EqTweaker:
     def __init__(self, eqdata: pd.DataFrame):
+        # {'p_mw': TweakFct('noise', {args}), ...}
         self.tweaks = self.add_tweakfcts(eqdata)
 
     def add_tweakfcts(self, data: pd.DataFrame) -> dict[str, TweakFct]:
@@ -57,7 +55,7 @@ class EqTweaker:
 class NetTweaker:
     def __init__(self):
         self.tweakersdf = pd.DataFrame(
-            columns=['load', 'shunt', 'gen', 'line', 'trafo'], dtype=object)
+            columns=['bus', 'line', 'load', 'gen', 'shunt', 'trafo'], dtype=object)
 
     def add_eqtweakers(self, filename: str) -> None:
         tweakersdict = {}
@@ -65,135 +63,75 @@ class NetTweaker:
         for e in self.tweakersdf.columns:
             filtered = data[data.loc[:, 'equip_name'] == e]
             tweakersdict[e] = EqTweaker(filtered)
-        self.tweakersdf = pd.concat([self.tweakersdf, pd.DataFrame(
-            [tweakersdict])], ignore_index=True)
+        self.tweakersdf = pd.concat(
+            [self.tweakersdf, pd.DataFrame([tweakersdict])],
+            ignore_index=True)
 
     def read_param_folder(self, foldername: str) -> None:
         for file in os.listdir(foldername):
             self.add_eqtweakers(os.path.join(foldername, file))
 
-    def apply_tweaks(self, net: pp.pandapowerNet) -> list[pp.pandapowerNet]:
-        res_net = []
-        for _, row in self.tweakersdf.iterrows():
-            new_net = deepcopy(net)
-            for eqname, eqt in row.items():
-                eqlist = getattr(new_net, str(eqname))
-                eqlist = eqlist.apply(eqt.eqtweak, axis=1)
-                setattr(new_net, str(eqname), eqlist)
-            res_net.append(new_net)
+    def apply_tweaks(self, net: pp.pandapowerNet, iterations=1) -> np.ndarray:
+        res_net = np.empty(
+            (iterations, len(self.tweakersdf)), dtype=pp.pandapowerNet)
+        for i in range(iterations):
+            print(f'Iteration {i+1}/{iterations}')
+            for j, (_, row) in enumerate(self.tweakersdf.iterrows()):
+                new_net = deepcopy(net)
+                for eqname, eqt in row.items():
+                    eqlist = getattr(new_net, str(eqname))
+                    eqlist = eqlist.apply(eqt.eqtweak, axis=1)
+                    setattr(new_net, str(eqname), eqlist)
+                pp.runpp(new_net)
+                res_net[i, j] = new_net
         return res_net
 
 
-# class Tweaker:
-#     def __init__(self):
-#         pass
-
-#     def noise2(self, row, qtt, dname, **params):
-#         distribution = getattr(np.random, dname)
-#         row[qtt] += distribution(**params)
-#         return row
-
-#     def multitweak(self, row, params):
-#         for key, val in params.items():
-#             row[key] = val.tweak(row[key])
-#         return row
-
-#     def add(self, x, y):
-#         return x + y
-
-#     def percent(self, x, rate):
-#         return x * (1+rate/100)
-
-#     def noise(self, x, dname, **params):
-#         distribution = getattr(np.random, dname)
-#         return x + distribution(**params)
-
-#     def apply_tweaks(self, net: pp.pandapowerNet, type: str, params: pd.DataFrame):
-#         """
-#         Applies various types of tweaks to a net, to any of the elements.
-#         The modifications are done in-place.
-
-#         Parameters
-#         ----------
-#         net : pandapower.pandapowerNet
-#             The network that is to be modified
-#         type : str ('fixed' or 'func')
-#             The type of modification
-#         params : pd.DataFrame
-#             The parameters used to describe the modifcations
-#         """
-
-#         error = Exception('Something went wrong')
-#         for _, row in params.iterrows():
-#             try:
-#                 eqlist = getattr(net, row['eq_type'])
-#                 match type:
-#                     case 'fixed':
-#                         eqlist.loc[eqlist['origin_id'] == row['eq_id'],
-#                                    row['qtt_type']] = row['qtt_value']
-#                     case 'func':
-#                         try:
-#                             tweak_fct = getattr(self, row['tweak_fct'])
-#                             eqlist[row['qtt_type']] = eqlist[row['qtt_type']].apply(
-#                                 tweak_fct, **row['tweak_args'])
-#                         except AttributeError:
-#                             print(
-#                                 f'The following Tweaker does not exist: {row['tweak_fct']}')
-#                             raise error
-#             except AttributeError:
-#                 print(f'The equipment type {row['eq_type']} does not exist.')
-#                 raise error
-#             except KeyError:
-#                 print(f'The parameter dataframe does not have the right keys.')
-#                 raise error
-#             pass
+class TweakCreator:
+    def __init__(self) -> None:
+        pass
 
 
-# class TweakParams:
-#     def __init__(self):
-#         self.params = pd.DataFrame(
-#             columns=['load', 'gen', 'shunt', 'line', 'trafo'], dtype=object)
+class ResDisplay:
+    def __init__(self, initnet) -> None:
+        self.tables = ['bus', 'line', 'load', 'gen', 'shunt', 'trafo']
+        self.fig, self.ax = plt.subplots(2, 3)
+        self.initnet = initnet
 
-#     def add_param(self, eq, qtt, tweak_fct, twargs):
-#         self.params.loc[len(self.params)] = [eq, qtt, partial(
-#             getattr(Tweaker(), tweak_fct), **twargs)]
-#         print(self.params)
+    def euclid_display(self, resnets):
+        niter = len(resnets)
+        nscen = len(resnets[0])
+        for t in range(len(self.tables)):
+            initdf = getattr(self.initnet, 'res_'+self.tables[t])
+            nkeys = len(initdf.keys())
+            tabdist = np.zeros((nkeys, nscen))
+            for j in range(nscen):
+                edist = np.array([0.0 for _ in range(nkeys)])
+                for i in range(niter):
+                    edist += euclid_compare(
+                        initdf, getattr(resnets[i, j], 'res_'+self.tables[t]))
+                for k in range(nkeys):
+                    tabdist[k, j] = (edist/niter)[k]
+            for d in tabdist:
+                subplt = self.ax[t // 3, t % 3]
+                subplt.plot(d)
+                subplt.legend(initdf.keys())
+                subplt.set_title(self.tables[t])
+        plt.show()
 
-#     def read_params(self, filename):
-#         df = pd.read_json(filename)
-#         print(df)
-#         paramset = {}
-#         for _, row in df.iterrows():
-#             paramset[row['equip_name']] = partial(
-#                 getattr(Tweaker(), row['tweak_name']), **row['tweak_args'])
-#         pd.concat([self.params, pd.DataFrame([paramset])], ignore_index=True)
-#         print(paramset)
 
+# Creating the net
 folder = os.path.join(os.getcwd(), 'data/example_cim')
 init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
                              'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
 
 
-# Applying the tweaks to the data
+# Applying the tweaks to the data -> tweaks are applied once for now
 tp = NetTweaker()
 tp.read_param_folder('data/tweak_params')
-res = tp.apply_tweaks(init_net)
+res = tp.apply_tweaks(init_net, iterations=100)
 pp.runpp(init_net)
-print(init_net)
-tables = ['bus', 'line', 'load', 'gen', 'shunt', 'trafo']
-fig = plt.figure()
-for t in range(len(tables)):
-    initdf = getattr(init_net, 'res_'+tables[t])
-    distances = [[] for _ in initdf.keys()]
-    ax = fig.add_subplot(2, 3, t+1)
 
-    for net in res:
-        pp.runpp(net)
-        netdf = getattr(net, 'res_'+tables[t])
-        edist = euclid_compare(initdf, netdf)
-        for k in range(len(distances)):
-            distances[k].append(edist[k])
-    for d in distances:
-        ax.plot(d)
-        ax.legend(initdf.keys())
-plt.show()
+# Displaying the results
+rdisplay = ResDisplay(init_net)
+rdisplay.euclid_display(res)

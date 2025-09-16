@@ -2,21 +2,21 @@
     {
         "equip_name": "load",
         "qtity_name": "p_mw",
-        "tweak_name": "noise",
+        "tweak_name": "pct_noise",
         "tweak_args": {
             "dname": "laplace",
-            "loc": 0,
-            "scale": 1
+            "loc": 10,
+            "scale": 10
         }
     },
     {
         "equip_name": "load",
         "qtity_name": "q_mvar",
-        "tweak_name": "noise",
+        "tweak_name": "pct_noise",
         "tweak_args": {
             "dname": "laplace",
-            "loc": 0,
-            "scale": 1
+            "loc": 10,
+            "scale": 10
         }
     }
 
