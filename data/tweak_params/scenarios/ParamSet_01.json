@@ -1,0 +1,135 @@
+[
+    {
+        "scenario" : 1,
+        "twparams" : [
+            {
+                "equip_name": "load",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 1.0
+                }
+            },
+            {
+                "equip_name": "load",
+                "qtity_name": "q_mvar",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 1.0
+                }
+            },
+            {
+                "equip_name": "gen",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "normal",
+                    "scale": 1.0
+                }
+            },
+            {
+                "equip_name": "line",
+                "qtity_name": "length_km",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "normal",
+                    "scale": 3.0
+                }
+            }
+        ]
+    },
+    {
+        "scenario": 2,
+        "twparams": [
+            {
+                "equip_name": "load",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 2.0
+                }
+            },
+            {
+                "equip_name": "load",
+                "qtity_name": "q_mvar",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 2.0
+                }
+            }
+        ]
+    },
+    {
+        "scenario": 3,
+        "twparams": [
+            {
+                "equip_name": "load",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 3.0
+                }
+            },
+            {
+                "equip_name": "load",
+                "qtity_name": "q_mvar",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 3.0
+                }
+            }
+        ]
+    },
+    {
+        "scenario": 4,
+        "twparams": [
+            {
+                "equip_name": "load",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 4.0
+                }
+            },
+            {
+                "equip_name": "load",
+                "qtity_name": "q_mvar",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 4.0
+                }
+            }
+        ]
+    },
+    {
+        "scenario": 5,
+        "twparams": [
+            {
+                "equip_name": "load",
+                "qtity_name": "p_mw",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 5.0
+                }
+            },
+            {
+                "equip_name": "load",
+                "qtity_name": "q_mvar",
+                "tweak_name": "noise",
+                "tweak_args": {
+                    "dname": "laplace",
+                    "scale": 5.0
+                }
+            }
+        ]
+    }
+]

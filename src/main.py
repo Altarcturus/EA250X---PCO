@@ -13,7 +13,7 @@ def main():
 
     # Applying the tweaks to the data
     tp = NetTweaker()
-    tp.set_params('data/tweak_params')
+    tp.set_params_from_file('data/tweak_params/scenarios/ParamSet_01.json')
     res = tp.apply_tweaks(init_net, iterations=100)
     pp.runpp(init_net)
 

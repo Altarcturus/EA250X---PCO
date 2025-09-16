@@ -96,20 +96,18 @@ class NetTweaker:
         self.tweakersdf = pd.DataFrame(
             columns=['bus', 'line', 'load', 'gen', 'shunt', 'trafo'], dtype=object)
 
-    def add_eqtweakers(self, filename: str) -> None:
+    def set_params_from_file(self, filename: str) -> None:
         tweakersdict = {}
         data = pd.read_json(filename)
-        for e in self.tweakersdf.columns:
-            filtered = data[data.loc[:, 'equip_name'] == e]
-            tweakersdict[e] = EqTweaker(filtered)
-        self.tweakersdf = pd.concat(
-            [self.tweakersdf, pd.DataFrame([tweakersdict])],
-            ignore_index=True)
-
-    def set_params(self, foldername: str) -> None:
-        print(sorted(os.listdir(foldername)))
-        for file in sorted(os.listdir(foldername)):
-            self.add_eqtweakers(os.path.join(foldername, file))
+        for s in range(3):
+            scenario = pd.DataFrame(
+                data.loc[data['scenario'] == s+1, 'twparams'].iloc[0])
+            for e in self.tweakersdf.columns:
+                filtered = scenario[scenario.loc[:, 'equip_name'] == e]
+                tweakersdict[e] = EqTweaker(filtered)
+            self.tweakersdf = pd.concat(
+                [self.tweakersdf, pd.DataFrame([tweakersdict])],
+                ignore_index=True)
 
     def apply_tweaks(self, net: pp.pandapowerNet, iterations=1) -> np.ndarray:
         res_net = np.empty(
@@ -125,7 +123,7 @@ class NetTweaker:
                         setattr(new_net, str(eqname), eqlist)
                     pp.runpp(new_net)
                 except LoadflowNotConverged:
-                    print(f'The network crashed : {row}')
+                    print(f'The network crashed for scenario {j}')
                     new_net = deepcopy(net)
                     pp.runpp(new_net)
                 res_net[i, j] = new_net
