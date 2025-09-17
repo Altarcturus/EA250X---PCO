@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import pandas as pd
 import pandapower as pp
 
 from pandapower.converter import from_cim as cim2pp
@@ -75,3 +76,8 @@ def euclid_compare(df1, df2) -> list[float]:
         except TypeError:
             pass
     return res
+
+
+def read_param_file(filename: str, nscen: int, paramtype: str) -> pd.DataFrame:
+    data = pd.read_json(filename)
+    return pd.DataFrame(data.loc[data['n_scenario'] == nscen, paramtype].iloc[0])

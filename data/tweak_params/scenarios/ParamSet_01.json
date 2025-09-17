@@ -1,7 +1,7 @@
 [
     {
-        "scenario" : 1,
-        "twparams" : [
+        "n_scenario" : 1,
+        "obf_params" : [
             {
                 "equip_name": "load",
                 "qtity_name": "p_mw",
@@ -38,11 +38,26 @@
                     "scale": 3.0
                 }
             }
+        ],
+        "tpl_params": [
+            {
+                "action": "delete",
+                "from_bus": 19,
+                "to_bus": 77
+            },
+            {
+                "action": "create",
+                "from_bus": 19,
+                "to_bus": 78,
+                "params": {
+                    "length_km": 154.23
+                }
+            }
         ]
     },
     {
-        "scenario": 2,
-        "twparams": [
+        "n_scenario": 2,
+        "obf_params": [
             {
                 "equip_name": "load",
                 "qtity_name": "p_mw",
@@ -64,8 +79,8 @@
         ]
     },
     {
-        "scenario": 3,
-        "twparams": [
+        "n_scenario": 3,
+        "obf_params": [
             {
                 "equip_name": "load",
                 "qtity_name": "p_mw",
@@ -87,8 +102,8 @@
         ]
     },
     {
-        "scenario": 4,
-        "twparams": [
+        "n_scenario": 4,
+        "obf_params": [
             {
                 "equip_name": "load",
                 "qtity_name": "p_mw",
@@ -110,8 +125,8 @@
         ]
     },
     {
-        "scenario": 5,
-        "twparams": [
+        "n_scenario": 5,
+        "obf_params": [
             {
                 "equip_name": "load",
                 "qtity_name": "p_mw",

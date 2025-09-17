@@ -101,7 +101,7 @@ class NetTweaker:
         data = pd.read_json(filename)
         for s in range(3):
             scenario = pd.DataFrame(
-                data.loc[data['scenario'] == s+1, 'twparams'].iloc[0])
+                data.loc[data['n_scenario'] == s+1, 'obf_params'].iloc[0])
             for e in self.tweakersdf.columns:
                 filtered = scenario[scenario.loc[:, 'equip_name'] == e]
                 tweakersdict[e] = EqTweaker(filtered)

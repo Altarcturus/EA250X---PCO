@@ -1,0 +1,15 @@
+[
+    {
+        "equip_name": "load",
+        "obf_action": "tweak",
+        "obf_params": {
+            "qtity_name": "p_mw",
+            "tweak_name": "noise",
+            "tweak_args": {
+                "dname": "laplace",
+                "scale": 5
+            }
+        }
+
+    }
+]
