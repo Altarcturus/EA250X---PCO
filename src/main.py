@@ -13,12 +13,12 @@ def main():
     # Creating the net
     folder = os.path.join(os.getcwd(), 'data/example_cim')
     init_net = read_cim(folder, ['CGMES_v2.4.15_SmallGridTestConfiguration_Boundary_v3.0.0.zip',
-                                'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
+                                 'CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'])
     pp.runpp(init_net)
 
     # Reading the parameter file
-    parser = ParamParser('data/tweak_params/scenarios/Meta_Params.json',
-                        'data/tweak_params/scenarios/Params_csv.csv')
+    parser = ParamParser('data/meta/metadata.json',
+                         'data/params/Laplace_increase.csv')
     params_table = parser.parse()
 
     # Modifying the net
