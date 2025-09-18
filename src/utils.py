@@ -63,21 +63,3 @@ def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float
             cap_found = True
     return net.load.loc[net.load['name'] == 'Capacity', 'p_mw'] - step
 
-
-def euclid(vec1, vec2) -> float:
-    return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))
-
-
-def euclid_compare(df1, df2) -> list[float]:
-    res = []
-    for key in df1.keys():
-        try:
-            res.append(euclid(df1[key], df2[key]))
-        except TypeError:
-            pass
-    return res
-
-
-def read_param_file(filename: str, nscen: int, paramtype: str) -> pd.DataFrame:
-    data = pd.read_json(filename)
-    return pd.DataFrame(data.loc[data['n_scenario'] == nscen, paramtype].iloc[0])

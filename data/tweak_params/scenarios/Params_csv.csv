@@ -1,0 +1,11 @@
+n_scenario;obf_action;eq_name;qtity_name;dname;loc;scale;origin_id;index;name;bus;from_bus;to_bus;hv_bus;lv_bus;vn_kv;length_km;p_mw;q_mvar;std_type
+1;tweak;load;p_mw;laplace;0;2;;;;;;;;;;;;;
+2;tweak;load;p_mw;laplace;0;4;;;;;;;;;;;;;
+3;tweak;load;p_mw;laplace;0;6;;;;;;;;;;;;;
+4;tweak;load;p_mw;laplace;0;8;;;;;;;;;;;;;
+5;tweak;load;p_mw;laplace;0;10;;;;;;;;;;;;;
+6;tweak;load;p_mw;laplace;0;12;;;;;;;;;;;;;
+7;tweak;load;p_mw;laplace;0;14;;;;;;;;;;;;;
+8;tweak;load;p_mw;laplace;0;16;;;;;;;;;;;;;
+9;tweak;load;p_mw;laplace;0;18;;;;;;;;;;;;;
+10;tweak;load;p_mw;laplace;0;20;;;;;;;;;;;;;

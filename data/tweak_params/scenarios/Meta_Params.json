@@ -1,0 +1,199 @@
+
+[
+    {
+        "action": "create",
+        "params": [
+            {
+                "eq_name": "bus",
+                "eq_args": [
+                    {
+                        "name": "vn_kv",
+                        "type": "float",
+                        "optn": false,
+                        "deft": null
+                    },
+                    {
+                        "name": "name",
+                        "type": "text",
+                        "optn": true,
+                        "deft": null
+                    }
+                ]
+            },
+            {
+                "eq_name": "gen",
+                "eq_args": [
+                    {
+                        "name": "bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": null
+                    },
+                    {
+                        "name": "p_mw",
+                        "type": "float",
+                        "optn": false,
+                        "deft": null
+                    }
+                ]
+            },
+            {
+                "eq_name": "line",
+                "eq_args": [
+                    {
+                        "name": "from_bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": null
+                    },
+                    {
+                        "name": "to_bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": null
+                    },
+                    {
+                        "name": "length_km",
+                        "type": "float",
+                        "optn": false,
+                        "deft": null
+                    },
+                    {
+                        "name": "std_type",
+                        "type": "text",
+                        "optn": false,
+                        "deft": null
+                    }
+                ]
+            },
+            {
+                "eq_name": "load",
+                "eq_args": [
+                    {
+                        "name": "bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": 0
+                    },
+                    {
+                        "name": "p_mw",
+                        "type": "float",
+                        "optn": false,
+                        "deft": 0.0
+                    },
+                    {
+                        "name": "q_mvar",
+                        "type": "float",
+                        "optn": true,
+                        "deft": 0.0
+                    }
+                ]
+            },
+            {
+                "eq_name": "shunt",
+                "eq_args": [
+                    {
+                        "name": "bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": 0
+                    },
+                    {
+                        "name": "p_mw",
+                        "type": "float",
+                        "optn": false,
+                        "deft": 0.0
+                    },
+                    {
+                        "name": "q_mvar",
+                        "type": "float",
+                        "optn": false,
+                        "deft": 0.0
+                    }
+                ]
+            },
+            {
+                "eq_name": "trafo",
+                "eq_args": [
+                    {
+                        "name": "hv_bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": 0
+                    },
+                    {
+                        "name": "lv_bus",
+                        "type": "int",
+                        "optn": false,
+                        "deft": 0
+                    },
+                    {
+                        "name": "std_type",
+                        "type": "text",
+                        "optn": false,
+                        "deft": null
+                    }
+                ]
+            }
+        ]
+        
+    },
+    {
+        "action": "delete",
+        "params": [
+            {
+                "name": "eq_name",
+                "type": "text",
+                "optn": false,
+                "deft": null
+            },
+            {
+                "name": "origin_id",
+                "type": "text",
+                "optn": false,
+                "deft": null
+            },
+            {
+                "name": "index",
+                "type": "int",
+                "optn": true,
+                "deft": null
+            }
+        ]
+    },
+    {
+        "action": "tweak",
+        "params": [
+            {
+                "name": "eq_name",
+                "type": "text",
+                "optn": false,
+                "deft": null
+            },
+            {
+                "name": "qtity_name",
+                "type": "text",
+                "optn": false,
+                "deft": null
+            },
+            {
+                "name": "dname",
+                "type": "text",
+                "optn": false,
+                "deft": null
+            },
+            {
+                "name": "loc",
+                "type": "float",
+                "optn": true,
+                "deft": 0.0
+            },
+            {
+                "name": "scale",
+                "type": "float",
+                "optn": true,
+                "deft": 1.0
+            }
+        ]
+    }
+]

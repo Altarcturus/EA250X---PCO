@@ -5,7 +5,6 @@ import pandapower as pp
 import matplotlib.pyplot as plt
 
 from copy import deepcopy
-from utils import euclid_compare
 from pandapower.auxiliary import LoadflowNotConverged
 
 
@@ -130,29 +129,3 @@ class NetTweaker:
         return res_net
 
 
-class ResDisplay:
-    def __init__(self, initnet: pp.pandapowerNet) -> None:
-        self.tables = ['bus', 'line', 'load', 'gen', 'shunt', 'trafo']
-        self.fig, self.ax = plt.subplots(2, 3)
-        self.initnet = initnet
-
-    def euclid_display(self, resnets: np.ndarray) -> None:
-        niter = len(resnets)
-        nscen = len(resnets[0])
-        for t in range(len(self.tables)):
-            initdf = getattr(self.initnet, 'res_'+self.tables[t])
-            nkeys = len(initdf.keys())
-            tabdist = np.zeros((nkeys, nscen))
-            for j in range(nscen):
-                edist = np.array([0.0 for _ in range(nkeys)])
-                for i in range(niter):
-                    edist += euclid_compare(
-                        initdf, getattr(resnets[i, j], 'res_'+self.tables[t]))
-                for k in range(nkeys):
-                    tabdist[k, j] = (edist/niter)[k]
-            for d in tabdist:
-                subplt = self.ax[t // 3, t % 3]
-                subplt.plot(d)
-                subplt.legend(initdf.keys())
-                subplt.set_title(self.tables[t])
-        plt.show()
