@@ -4,6 +4,7 @@ import pandapower as pp
 
 from typing import Callable
 
+
 class DistanceComputer:
     def __init__(self, initnet: pp.pandapowerNet, resnets: np.ndarray) -> None:
         self.initnet = initnet
@@ -30,8 +31,25 @@ class DistanceComputer:
         distances = np.zeros((self.nscen, nkeys), dtype=float)
         for s in range(self.nscen):
             edist = np.zeros(nkeys)
+            # Here we take the average distance, but it could be something else (the max for example)
             for i in range(self.niter):
                 edist += self.compute_dist(distfunc, initdf,
                                            getattr(self.resnets[s, i], resname))
             distances[s] = edist/self.niter
         return pd.DataFrame(distances, columns=initdf.keys())
+
+    def score(self, distfunc: Callable, argscorefunc: Callable, eqscorefunc: Callable) -> pd.Series:
+        """
+        This function calculates a score (a float) for each scenario. 
+        For each equipment, once we get the result distance (via distfunc) for every scenario and every parameter, we calculate a resulting score per equipment, using argscorefunc.
+        Then, we apply eqscorefunc to obtain one value over all the equipment types, giving one float per scenario.
+        """
+
+        resnames = ['res_bus', 'res_line', 'res_load',
+                    'res_gen', 'res_shunt', 'res_trafo']
+        scores = pd.Series(np.zeros(self.nscen, dtype=float))
+        for resname in resnames:
+            distances = self.distances(resname, distfunc)
+            tmp_score = distances.apply(argscorefunc, axis=1)
+            scores = scores.combine(tmp_score, eqscorefunc)
+        return scores

@@ -9,8 +9,7 @@
                     {
                         "name": "vn_kv",
                         "type": "float",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     },
                     {
                         "name": "name",
@@ -26,14 +25,12 @@
                     {
                         "name": "bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     },
                     {
                         "name": "p_mw",
                         "type": "float",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     }
                 ]
             },
@@ -43,26 +40,22 @@
                     {
                         "name": "from_bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     },
                     {
                         "name": "to_bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     },
                     {
                         "name": "length_km",
                         "type": "float",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     },
                     {
                         "name": "std_type",
                         "type": "text",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     }
                 ]
             },
@@ -72,14 +65,12 @@
                     {
                         "name": "bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": 0
+                        "optn": false
                     },
                     {
                         "name": "p_mw",
                         "type": "float",
-                        "optn": false,
-                        "deft": 0.0
+                        "optn": false
                     },
                     {
                         "name": "q_mvar",
@@ -95,20 +86,18 @@
                     {
                         "name": "bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": 0
+                        "optn": false
                     },
                     {
                         "name": "p_mw",
                         "type": "float",
-                        "optn": false,
+                        "optn": true,
                         "deft": 0.0
                     },
                     {
                         "name": "q_mvar",
                         "type": "float",
-                        "optn": false,
-                        "deft": 0.0
+                        "optn": false
                     }
                 ]
             },
@@ -118,20 +107,17 @@
                     {
                         "name": "hv_bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": 0
+                        "optn": false
                     },
                     {
                         "name": "lv_bus",
                         "type": "int",
-                        "optn": false,
-                        "deft": 0
+                        "optn": false
                     },
                     {
                         "name": "std_type",
                         "type": "text",
-                        "optn": false,
-                        "deft": null
+                        "optn": false
                     }
                 ]
             }
@@ -144,8 +130,7 @@
             {
                 "name": "eq_name",
                 "type": "text",
-                "optn": false,
-                "deft": null
+                "optn": false
             },
             {
                 "name": "origin_id",
@@ -158,6 +143,51 @@
                 "type": "int",
                 "optn": true,
                 "deft": null
+            }
+        ]
+    },
+    {
+        "action": "transfer",
+        "params": [
+            {
+                "eq_name": [
+                    "gen",
+                    "load",
+                    "shunt",
+                    "trafo"
+                ],
+                "eq_args": [
+                    {
+                        "name": "origin_id",
+                        "type": "text",
+                        "optn": false
+                    },
+                    {
+                        "name": "bus",
+                        "type": "int",
+                        "optn": false
+                    }
+                ]
+            },
+            {
+                "eq_name": "line",
+                "eq_args": [
+                    {
+                        "name": "origin_id",
+                        "type": "text",
+                        "optn": false
+                    },
+                    {
+                        "name": "from_bus",
+                        "type": "int",
+                        "optn": false
+                    },
+                    {
+                        "name": "to_bus",
+                        "type": "int",
+                        "optn": false
+                    }
+                ]
             }
         ]
     },
