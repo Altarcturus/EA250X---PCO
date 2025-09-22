@@ -20,6 +20,7 @@ class ObfSimulator:
 
     def simulate(self):
         for s in range(self.nscen):
+            print(f'Scenario {s+1}/{self.nscen}')
             crashes = 0
             for i in range(self.niter):
                 # print(f'Iteration {i+1}/{self.niter}')

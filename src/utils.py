@@ -7,7 +7,7 @@ from pandapower.converter import from_cim as cim2pp
 from pandapower.auxiliary import LoadflowNotConverged
 
 
-def read_cim(folder: str, files: list[str]) -> pp.pandapowerNet:
+def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pandapowerNet:
     """
     Converts CIM files to a pandapowerNet. See pandapower.converter.from_cim for more info.
 
@@ -15,15 +15,22 @@ def read_cim(folder: str, files: list[str]) -> pp.pandapowerNet:
     ----------
     folder : str
         The name of the folder containing the CIM files
-    files : list[str]
-        The CIM files (usually BaseCase and Boundary)
+    files : list[str] = []
+        The CIM files (usually BaseCase and Boundary), if the list is empty we get al files from the folder
+    run_lf : bool = False
+        Whether to run the load flow on the converted network or not
     """
-
-    paths = [os.path.join(folder, f) for f in files]
+    
+    flist = os.listdir(folder) if files == [] else files
+    paths = [os.path.join(folder, f) for f in flist]
     for p in paths:
         if not os.path.exists(p):
             raise UserWarning(f'The following path does not exist: {p}')
-    return cim2pp.from_cim(file_list=paths)
+
+    net = cim2pp.from_cim(file_list=paths)
+    if run_lf:
+        pp.runpp(net)
+    return net
 
 
 def apply_normal_noise(net, params, loc, scale):
@@ -62,4 +69,3 @@ def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float
         except LoadflowNotConverged:
             cap_found = True
     return net.load.loc[net.load['name'] == 'Capacity', 'p_mw'] - step
-

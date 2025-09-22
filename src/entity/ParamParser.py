@@ -18,9 +18,7 @@ class ParamParser:
         Attributes
         ----------
         actions_df : dict[str, pandas.DataFrame]
-            contains the meta parameters corresponding to the various actions: create, delete and tweak
-        params_df : pandas.DataFrame
-            contains all the parameters from the parameter file
+            contains the meta parameters corresponding to the various obfuscation actions
         equip_dep : lis[str]
             contains the name of the actions that are equipment-dependent, meaning the arguments given are different for each equipment
         converters : dict[str, int]
@@ -28,7 +26,6 @@ class ParamParser:
     """
 
     def __init__(self, metafile: str) -> None:
-        self.equip_dep = ['create', 'transfer']
         self.actions_df = self.split_actions(metafile)
         self.converters = {
             'int': int,
@@ -42,19 +39,15 @@ class ParamParser:
         metadf = pd.read_json(filename)
         for a in metadf['action'].values:
             assert type(a) == str
-            if a in self.equip_dep:
-                # Filter metadf to get only the lines with action a, and explodes the arguments contained in eq_args
-                tmp = pd.DataFrame(
-                    metadf.loc[metadf['action'] == a, 'params'].iloc[0]).explode('eq_args')
-                # If the action is transfer, there might be a list of elements in eq_name, so turns it into a string
-                tmp['eq_name'] = tmp['eq_name'].apply(
-                    lambda x: ' '.join(x) if isinstance(x, list) else x)
-                # Recreates the dataframe by putting every argument in a column, and adds this dataframe to the actions dictionary
-                actions[a] = pd.concat(
-                    [tmp.drop('eq_args', axis=1), tmp['eq_args'].apply(pd.Series)], axis=1)
-            else:
-                actions[a] = pd.DataFrame(
-                    metadf.loc[metadf['action'] == a, 'params'].iloc[0])
+            # Filter metadf to get only the lines with action a, and explodes the arguments contained in eq_args
+            tmp = pd.DataFrame(
+                metadf.loc[metadf['action'] == a, 'params'].iloc[0]).explode('eq_args')
+            # If the action is transfer, there might be a list of elements in eq_name, so turns it into a string
+            tmp['eq_name'] = tmp['eq_name'].apply(
+                lambda x: ' '.join(x) if isinstance(x, list) else x)
+            # Recreates the dataframe by putting every argument in a column, and adds this dataframe to the actions dictionary
+            actions[a] = pd.concat(
+                [tmp.drop('eq_args', axis=1), tmp['eq_args'].apply(pd.Series)], axis=1)
         return actions
 
     def parse(self, paramfile: str) -> list[list[dict]]:
@@ -78,10 +71,8 @@ class ParamParser:
         try:
             action, eqname = row['obf_action'], row['eq_name']
             meta = self.actions_df[action]
-            argsdict = {'obf_action': action}
-            if action in self.equip_dep:
-                meta = meta.loc[meta['eq_name'].str.contains(eqname)]
-                argsdict['eq_name'] = eqname
+            meta = meta.loc[meta['eq_name'].str.contains(eqname)]
+            argsdict = {'obf_action': action, 'eq_name': eqname}
             for _, arg in meta.iterrows():
                 try:
                     argsdict[arg['name']] = self.check_param(
