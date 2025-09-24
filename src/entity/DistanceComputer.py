@@ -18,19 +18,7 @@ class DistanceComputer:
     def average(self, x, y) -> float:
         return (x+y)/2
 
-    @staticmethod
-    def minkowski(p: int, vec1: pd.Series, vec2: pd.Series) -> float:
-        return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
-
-    # @staticmethod
-    # def minkowski_rel(p, vec1, vec2) -> float:
-    #     mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
-    #     if mag != 0.0:
-    #         return 2*minkowski(p, vec1, vec2)/(mag)
-    #     else:
-    #         return 0.0
-
-    def distances(self, resname: str, distfunc: Callable) -> pd.DataFrame:
+    def distances(self, resname: str, order=2) -> pd.DataFrame:
         initdf: pd.DataFrame = getattr(self.initnet, resname)
         distances = pd.DataFrame(columns=initdf.columns, dtype=float)
         for s in range(self.nscen):
@@ -40,13 +28,13 @@ class DistanceComputer:
                 for kname, kdata in initdf.items():
                     try:
                         res[kname] = max(
-                            res[kname], dist_rel(distfunc, kdata, resdf[kname]))
+                            res[kname], minkowski_rel(kdata, resdf[kname], order))
                     except TypeError:
                         pass
             distances.loc[len(distances)] = res
         return distances
 
-    def score(self, distfunc: Callable, argscorefunc: Callable, eqscorefunc: Callable) -> tuple[pd.Series, dict[str, pd.DataFrame]]:
+    def score(self, argscorefunc: Callable, eqscorefunc: Callable, order=2) -> tuple[pd.Series, dict[str, pd.DataFrame]]:
         """
         This function calculates a score (a float) for each scenario. 
         For each equipment, once we get the result distance (via distfunc) for every scenario and every parameter, we calculate a resulting score per equipment, using argscorefunc.
@@ -74,13 +62,13 @@ class DistanceComputer:
         scores = pd.Series(np.zeros(self.nscen, dtype=float))
         distances = {}
         for resname in resnames:
-            distances[resname] = self.distances(resname, distfunc)
+            distances[resname] = self.distances(resname, order)
             tmp_score = distances[resname].apply(argscorefunc, axis=1)
             scores = scores.combine(tmp_score, eqscorefunc)
         return scores, distances
 
-    def plot_dist(self, distfunc) -> None:
-        scores, distances = self.score(distfunc, np.mean, self.average)
+    def plot_dist(self, order=2) -> None:
+        scores, distances = self.score(np.mean, self.average, order)
         pos = 0
         for eq in distances:
             values = distances[eq]

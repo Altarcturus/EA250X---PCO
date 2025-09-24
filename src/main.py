@@ -18,9 +18,11 @@ def main():
     params_table = parser.parse('data/params/Laplace_increase.csv')
 
     # Running the simulation
-    simulator = ObfSimulator(init_net, params_table, 200)
+    simulator = ObfSimulator(init_net, params_table, 100)
     simulator.simulate()
     simulator.plot()
+    simulator.plot(1)
+    simulator.plot(0)
 
 
 if __name__ == "__main__":

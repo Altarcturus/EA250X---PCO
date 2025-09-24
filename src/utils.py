@@ -3,7 +3,6 @@ import numpy as np
 import pandas as pd
 import pandapower as pp
 
-from typing import Callable
 from pandapower.converter import from_cim as cim2pp
 
 
@@ -37,25 +36,16 @@ def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pan
 
 # Distance functions
 
-def manhattan(vec1: pd.Series, vec2: pd.Series) -> float:
-    return sum(np.abs(x-y) for x, y in zip(vec1, vec2))
+def minkowski(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
+    if p != 0:
+        return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
+    else:
+        return max(np.abs(x-y) for x, y in zip(vec1, vec2))
 
 
-def euclid(vec1: pd.Series, vec2: pd.Series) -> float:
-    return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))
-
-
-def chebishev(vec1: pd.Series, vec2: pd.Series) -> float:
-    return max(np.abs(x-y) for x, y in zip(vec1, vec2))
-
-
-def minkowski(p: int, vec1: pd.Series, vec2: pd.Series) -> float:
-    return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
-
-
-def dist_rel(distfunc: Callable, vec1: pd.Series, vec2: pd.Series) -> float:
+def minkowski_rel(vec1, vec2, p=2) -> float:
     mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
     if mag != 0.0:
-        return 2*distfunc(vec1, vec2)/(mag)
+        return 2*minkowski(vec1, vec2, p)/(mag)
     else:
         return 0.0

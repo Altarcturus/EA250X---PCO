@@ -37,8 +37,8 @@ class ObfSimulator:
                     crashes += 1
             self.crashrates[s] = crashes*100/self.niter
 
-    def plot(self):
+    def plot(self, order=2):
         dc = DistanceComputer(self.net, self.resnets)
-        dc.plot_dist(euclid)
+        dc.plot_dist(order)
         # dc.plot_dist(dc.manhattan)
         dc.plot_crashes(self.crashrates)
