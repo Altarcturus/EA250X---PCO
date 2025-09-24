@@ -1,8 +1,10 @@
 import numpy as np
 import pandas as pd
 import pandapower as pp
+import matplotlib.pyplot as plt
 
 from typing import Callable
+from utils import *
 
 
 class DistanceComputer:
@@ -11,9 +13,22 @@ class DistanceComputer:
         self.resnets = resnets
         self.nscen = len(self.resnets)
         self.niter = len(self.resnets[0])
+        self.fig, self.ax = plt.subplots(2, 3)
 
-    def euclid(self, vec1: pd.Series, vec2: pd.Series) -> float:
-        return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))
+    def average(self, x, y) -> float:
+        return (x+y)/2
+
+    @staticmethod
+    def minkowski(p: int, vec1: pd.Series, vec2: pd.Series) -> float:
+        return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
+
+    # @staticmethod
+    # def minkowski_rel(p, vec1, vec2) -> float:
+    #     mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
+    #     if mag != 0.0:
+    #         return 2*minkowski(p, vec1, vec2)/(mag)
+    #     else:
+    #         return 0.0
 
     def distances(self, resname: str, distfunc: Callable) -> pd.DataFrame:
         initdf: pd.DataFrame = getattr(self.initnet, resname)
@@ -24,7 +39,8 @@ class DistanceComputer:
                 resdf = getattr(self.resnets[s, i], resname)
                 for kname, kdata in initdf.items():
                     try:
-                        res[kname] = max(res[kname], distfunc(kdata, resdf[kname]))
+                        res[kname] = max(
+                            res[kname], dist_rel(distfunc, kdata, resdf[kname]))
                     except TypeError:
                         pass
             distances.loc[len(distances)] = res
@@ -43,7 +59,7 @@ class DistanceComputer:
         argscorefunc : Callable
             the function to aggregate the score over the various parameters of an equipment, takes a row of a dataframe and outputs one scalar
         eqscorefunc : Callable
-            the function to agregate the score over the various equipments, takes two scalars and outputs one
+            the function to aggregate the score over the various equipments, takes two scalars and outputs one
 
         Returns
         -------
@@ -62,3 +78,21 @@ class DistanceComputer:
             tmp_score = distances[resname].apply(argscorefunc, axis=1)
             scores = scores.combine(tmp_score, eqscorefunc)
         return scores, distances
+
+    def plot_dist(self, distfunc) -> None:
+        scores, distances = self.score(distfunc, np.mean, self.average)
+        pos = 0
+        for eq in distances:
+            values = distances[eq]
+            subplt = self.ax[pos // 3, pos % 3]
+            subplt.plot(values)
+            subplt.legend(values.keys())
+            subplt.set_title(eq)
+            pos += 1
+        plt.show()
+        plt.plot(scores)
+        plt.show()
+
+    def plot_crashes(self, rates):
+        plt.plot(rates)
+        plt.show()

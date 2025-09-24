@@ -3,9 +3,11 @@ import numpy as np
 import pandas as pd
 import pandapower as pp
 
+from typing import Callable
 from pandapower.converter import from_cim as cim2pp
-from pandapower.auxiliary import LoadflowNotConverged
 
+
+# Data-reading functions
 
 def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pandapowerNet:
     """
@@ -20,7 +22,7 @@ def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pan
     run_lf : bool = False
         Whether to run the load flow on the converted network or not
     """
-    
+
     flist = os.listdir(folder) if files == [] else files
     paths = [os.path.join(folder, f) for f in flist]
     for p in paths:
@@ -33,39 +35,27 @@ def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pan
     return net
 
 
-def apply_normal_noise(net, params, loc, scale):
-    for _, row in params.iterrows():
-        eqlist = getattr(net, row['eq_type'])
-        eqlist[row['qtt_type']
-               ] += np.random.normal(loc, scale, size=len(eqlist))
+# Distance functions
+
+def manhattan(vec1: pd.Series, vec2: pd.Series) -> float:
+    return sum(np.abs(x-y) for x, y in zip(vec1, vec2))
 
 
-def find_cap(net: pp.pandapowerNet, bus: int, init: float, step: float) -> float:
-    """
-    Runs a power flow on the net with an increasing load and stops as soon as the power flow fails.
+def euclid(vec1: pd.Series, vec2: pd.Series) -> float:
+    return np.sqrt(sum((x-y)**2 for x, y in zip(vec1, vec2)))
 
-    Parameters
-    ----------
-    net : pandapower.pandapowerNet
-        The network on which we perform the power flow
-    bus : int
-        The bus on which the capacity calculation is performed
-    init : float
-        The initial value of the capacity
-    step : float
-        The increase step each time we run a new power flow
 
-    Returns
-    -------
-    The available capacity at the specified bus, with a margin of the step size. 
-    """
+def chebishev(vec1: pd.Series, vec2: pd.Series) -> float:
+    return max(np.abs(x-y) for x, y in zip(vec1, vec2))
 
-    cap_found = False
-    pp.create_load(net, bus, p_mw=init, name='Capacity')
-    while not cap_found:
-        try:
-            net.load.loc[net.load['name'] == 'Capacity', 'p_mw'] += step
-            pp.runpp(net)
-        except LoadflowNotConverged:
-            cap_found = True
-    return net.load.loc[net.load['name'] == 'Capacity', 'p_mw'] - step
+
+def minkowski(p: int, vec1: pd.Series, vec2: pd.Series) -> float:
+    return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
+
+
+def dist_rel(distfunc: Callable, vec1: pd.Series, vec2: pd.Series) -> float:
+    mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
+    if mag != 0.0:
+        return 2*distfunc(vec1, vec2)/(mag)
+    else:
+        return 0.0

@@ -3,7 +3,8 @@ import warnings as wn
 import pandapower as pp
 
 from copy import deepcopy
-from entity.ResDisplay import ResDisplay
+from utils import *
+from entity.DistanceComputer import DistanceComputer
 from entity.NetTransformer import NetTransformer
 from pandapower.auxiliary import LoadflowNotConverged
 
@@ -37,6 +38,7 @@ class ObfSimulator:
             self.crashrates[s] = crashes*100/self.niter
 
     def plot(self):
-        display = ResDisplay()
-        display.plot_euclid(self.net, self.resnets)
-        display.plot_crashes(self.crashrates)
+        dc = DistanceComputer(self.net, self.resnets)
+        dc.plot_dist(euclid)
+        # dc.plot_dist(dc.manhattan)
+        dc.plot_crashes(self.crashrates)
