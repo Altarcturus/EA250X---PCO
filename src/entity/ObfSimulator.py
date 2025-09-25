@@ -19,7 +19,7 @@ class ObfSimulator:
             (self.nscen, iterations), dtype=pp.pandapowerNet)
         self.crashrates = np.zeros(self.nscen, dtype=float)
 
-    def simulate(self):
+    def simulate(self) -> None:
         for s in range(self.nscen):
             print(f'Scenario {s+1}/{self.nscen}')
             crashes = 0
@@ -37,7 +37,7 @@ class ObfSimulator:
                     crashes += 1
             self.crashrates[s] = crashes*100/self.niter
 
-    def plot(self, order=2):
+    def plot(self, order: int = 2) -> None:
         dc = DistanceComputer(self.net, self.resnets)
         dc.plot_dist(order)
         # dc.plot_dist(dc.manhattan)

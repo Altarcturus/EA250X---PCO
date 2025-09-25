@@ -17,7 +17,7 @@ def read_cim(folder: str, files: list[str] = [], run_lf: bool = False) -> pp.pan
     folder : str
         The name of the folder containing the CIM files
     files : list[str] = []
-        The CIM files (usually BaseCase and Boundary), if the list is empty we get al files from the folder
+        The CIM files (usually BaseCase and Boundary), if the list is empty we get all files from the folder
     run_lf : bool = False
         Whether to run the load flow on the converted network or not
     """
@@ -43,7 +43,7 @@ def minkowski(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
         return max(np.abs(x-y) for x, y in zip(vec1, vec2))
 
 
-def minkowski_rel(vec1, vec2, p=2) -> float:
+def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
     mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
     if mag != 0.0:
         return 2*minkowski(vec1, vec2, p)/(mag)
