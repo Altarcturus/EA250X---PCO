@@ -15,7 +15,7 @@ def main():
 
     # Reading the parameter file
     parser = ParamParser('data/meta/metadata_v2.json')
-    params_table = parser.parse('data/params/Laplace_increase.csv')
+    params_table = parser.parse('data/params/Laplace_increase_lines.csv')
 
     # Running the simulation
     simulator = ObfSimulator(init_net, params_table, 100)

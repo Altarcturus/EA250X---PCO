@@ -68,7 +68,7 @@ class DistanceComputer:
         return scores, distances
 
     def plot_dist(self, order=2) -> None:
-        scores, distances = self.score(np.mean, self.average, order)
+        scores, distances = self.score(np.max, max, order)
         pos = 0
         for eq in distances:
             values = distances[eq]

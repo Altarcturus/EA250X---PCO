@@ -68,18 +68,51 @@ class TopologyObfuscator:
         updater = getattr(network, f'update_{eltname}s')
         updater(id=eltid, bus_id=busid)
 
+    def get_elt_dict(self, eqlist: pd.DataFrame, eqid: str) -> dict:
+        elt = eqlist.loc[eqid]
+        self.net.remove_elements(eqid)
+        res = elt.to_dict()
+        res.pop('p')
+        res.pop('q')
+        res.pop('i')
+        res.pop('bus_id')
+        res.pop('connected')
+        res.pop('voltage_level_id')
+        print(res)
+        return res
+
     def move(self, eqtype: str, eqid: str, alpha=16.0, epsilon=1.0) -> None:
         # The score fct must return a higher value if the busses are close to each other -> to define clearly!
-        updater = getattr(self.net, f'update_{eqtype}s')
+        creator = getattr(self.net, f'create_{eqtype}s')
         eqlist = getattr(self.net, f'get_{eqtype}s')()
         busid = eqlist.loc[eqid, 'bus_id']
         weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
         sample = weights.sample(n=1, weights=weights.values)
-        updater(id=eqid, bus_id=sample.index[0])
+        params = self.get_elt_dict(eqlist, eqid)
+        vlid = self.net.get_buses().loc[sample.index[0], 'voltage_level_id']
+        print(self.net.get_buses().loc[sample.index[0]])
+        print(self.net.get_buses().loc[self.net.get_buses()[
+              'voltage_level_id'] == vlid])
+
+        # print(self.net.get_voltage_levels())
+        # print(self.net.get_voltage_levels().loc[vlid])
+        # print(self.net.get_substations())
+        creator(id=eqid, bus_id=sample.index[0],
+                voltage_level_id=vlid, **params)
+
 
 print(network.get_loads())
+print(network.get_buses())
+print(network.get_voltage_levels())
+print(network.get_bus_breaker_topology(
+    '0484f70a-c766-11e1-8775-005056c00008').buses)
+network.create_loads(id='TestLoad', bus_id='04689561-c766-11e1-8775-005056c00008',
+                     voltage_level_id='0484f70a-c766-11e1-8775-005056c00008', p0=100.0, q0=10.0)
 topobf = TopologyObfuscator(network)
 topobf.fill_scores()
 topobf.move('load', '0448d86a-c766-11e1-8775-005056c00008')
 print(network.get_loads())
 # network.save('data/network.xml', format='CGMES')
+
+
+# Need to get the bus id from the bus_breaker_topology df (id column, the bus_id column being the vl id with _0)
