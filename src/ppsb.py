@@ -1,4 +1,5 @@
 import time
+import inspect
 
 import pandas as pd
 import numpy as np
@@ -52,7 +53,7 @@ class TopologyObfuscator:
             old_score = self.scores.at[initbus, b2]
             if isinstance(old_score, (int, float)):
                 if (pd.isna(old_score)) or (old_score > count):
-                    self.scores.at[initbus, b2] = count
+                    self.scores.at[initbus, b2] = -count
                     self.rec_score(initbus, b2, count+1)
 
     def fill_scores(self):
@@ -68,49 +69,96 @@ class TopologyObfuscator:
         updater = getattr(network, f'update_{eltname}s')
         updater(id=eltid, bus_id=busid)
 
-    def get_elt_dict(self, eqlist: pd.DataFrame, eqid: str) -> dict:
-        elt = eqlist.loc[eqid]
-        self.net.remove_elements(eqid)
-        res = elt.to_dict()
-        res.pop('p')
-        res.pop('q')
-        res.pop('i')
-        res.pop('bus_id')
-        res.pop('connected')
-        res.pop('voltage_level_id')
-        print(res)
+    def get_real_ids(self, busid) -> tuple[str, str]:
+        vlid = str(self.net.get_buses().loc[busid, 'voltage_level_id'])
+        buses = self.net.get_bus_breaker_topology(vlid).buses
+        return vlid, buses.index[buses['bus_id'] == busid][0]
+
+    def get_elt_dict(self, eltlist: pd.DataFrame, eltid: str) -> dict:
+        keys = ['name', 'type', 'p0', 'q0',  'b1', 'b2', 'g1', 'g2', 'r', 'x',
+                'energy_source', 'max_p', 'min_p' 'target_p', 'target_q', 'rated_s', 'target_v']
+        res = {}
+        # eltlist = getattr(self.net, f'get_{eltname}s')()
+        elt = eltlist.loc[eltid]
+        self.net.remove_elements(eltid)
+        for k in keys:
+            try:
+                res[k] = elt[k]
+            except KeyError as e:
+                print(f'Key not found: {k}')
         return res
 
-    def move(self, eqtype: str, eqid: str, alpha=16.0, epsilon=1.0) -> None:
-        # The score fct must return a higher value if the busses are close to each other -> to define clearly!
-        creator = getattr(self.net, f'create_{eqtype}s')
-        eqlist = getattr(self.net, f'get_{eqtype}s')()
-        busid = eqlist.loc[eqid, 'bus_id']
+    def get_elt_params(self, eltname, eltid):
+        res = {}
+        elt = getattr(self.net, f'get_{eltname}s')().loc[eltid]
+        self.net.remove_elements(eltid)
+        creationArgs = list(inspect.signature(
+            getattr(self.net, f'create_{eltname}s')).parameters.keys())
+        print(creationArgs)
+        for arg in creationArgs:
+            try:
+                res[arg] = elt[arg]
+            except KeyError as e:
+                print(e)
+        return res
+
+    def move_single_bus(self, eltname: str, eltid: str, alpha=16.0, epsilon=1.0):
+        eltlist = getattr(self.net, f'get_{eltname}s')()
+        busid = eltlist.loc[eltid, 'bus_id']
         weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
         sample = weights.sample(n=1, weights=weights.values)
-        params = self.get_elt_dict(eqlist, eqid)
-        vlid = self.net.get_buses().loc[sample.index[0], 'voltage_level_id']
-        print(self.net.get_buses().loc[sample.index[0]])
-        print(self.net.get_buses().loc[self.net.get_buses()[
-              'voltage_level_id'] == vlid])
+        newbusid, vlid = self.get_real_ids(sample.index[0])
+        params = self.get_elt_dict(eltlist, eltid)
+        self.net.create_loads(id=eltid, bus_id=newbusid,
+                              voltage_level_id=vlid, **params)
 
-        # print(self.net.get_voltage_levels())
-        # print(self.net.get_voltage_levels().loc[vlid])
-        # print(self.net.get_substations())
-        creator(id=eqid, bus_id=sample.index[0],
-                voltage_level_id=vlid, **params)
+    def move_bus(self, busid: str, alpha=16.0, epsilon=1.0) -> tuple[str, str]:
+        weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
+        sample = weights.sample(n=1, weights=weights.values)
+        vlid = str(self.net.get_buses(
+        ).loc[sample.index[0], 'voltage_level_id'])
+        buses = self.net.get_bus_breaker_topology(vlid).buses
+        return vlid, buses.index[buses['bus_id'] == sample.index[0]][0]
+
+    def move_single_elt(self, eltname, eltid) -> None:
+        eltlist = getattr(self.net, f'get_{eltname}s')()
+        busid = eltlist.loc[eltid, 'bus_id']
+        vlid, newbusid = self.move_bus(busid)
+        params = self.get_elt_dict(eltlist, eltid)
+        print(params)
+        creator = getattr(self.net, f'create_{eltname}s')
+        try:
+            creator(id=eltid, bus_id=newbusid, voltage_level_id=vlid, **params)
+        except ValueError as e:
+            print(f'Creation error: {e}')
+
+    def move_line(self, eltid: str, alpha=16.0, epsilon=1.0):
+        eltlist = self.net.get_lines()
+        ids = {'id': eltid, 'voltage_level1_id': '',
+               'bus1_id': '', 'voltage_level2_id': '', 'bus2_id': ''}
+        for i in range(2):
+            busid = str(eltlist.loc[eltid, f'bus{i+1}_id'])
+            ids[f'voltage_level{i+1}_id'], ids[f'bus{i+1}_id'] = self.move_bus(
+                busid)
+        params = self.get_elt_dict(eltlist, eltid)
+        self.net.create_lines(**ids, **params)
 
 
-print(network.get_loads())
-print(network.get_buses())
-print(network.get_voltage_levels())
+# print(network.get_loads())
+# print(network.get_buses())
+# print(network.get_voltage_levels())
+# print(network.get_lines())
+print(network.get_generators())
 print(network.get_bus_breaker_topology(
     '0484f70a-c766-11e1-8775-005056c00008').buses)
-network.create_loads(id='TestLoad', bus_id='04689561-c766-11e1-8775-005056c00008',
-                     voltage_level_id='0484f70a-c766-11e1-8775-005056c00008', p0=100.0, q0=10.0)
+# network.create_loads(id='TestLoad', bus_id='04689561-c766-11e1-8775-005056c00008',
+#                      voltage_level_id='0484f70a-c766-11e1-8775-005056c00008', p0=100.0, q0=10.0)
 topobf = TopologyObfuscator(network)
 topobf.fill_scores()
-topobf.move('load', '0448d86a-c766-11e1-8775-005056c00008')
+# load id: 0448d86a-c766-11e1-8775-005056c00008
+# line id: 044cd006-c766-11e1-8775-005056c00008
+# generator id: 044ca8f0-c766-11e1-8775-005056c00008
+topobf.move_single_elt('load', '0448d86a-c766-11e1-8775-005056c00008')
 print(network.get_loads())
 # network.save('data/network.xml', format='CGMES')
 
