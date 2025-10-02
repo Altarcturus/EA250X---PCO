@@ -16,6 +16,8 @@ class ObfuscationSimulator:
         self.nb_scen_topo = nb_scen[0]
         self.nb_scen_value = nb_scen[1]
 
+    # TO DO : topology modifications can't work with variants, thus copying the net for topo obf and use variants for value obf
+
     def simulate(self):
         self.topo_obf.fill_scores()
         for t_scen in range(self.nb_scen_topo):
