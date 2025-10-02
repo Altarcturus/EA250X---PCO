@@ -65,20 +65,19 @@ class TopologyObfuscator:
         end = time.time()
         print(f'Runtime: {end-start} s.')
 
-    def mover(self, eltname, eltid, busid):
-        updater = getattr(network, f'update_{eltname}s')
-        updater(id=eltid, bus_id=busid)
+    # def mover(self, eltname, eltid, busid):
+    #     updater = getattr(network, f'update_{eltname}s')
+    #     updater(id=eltid, bus_id=busid)
 
-    def get_real_ids(self, busid) -> tuple[str, str]:
-        vlid = str(self.net.get_buses().loc[busid, 'voltage_level_id'])
-        buses = self.net.get_bus_breaker_topology(vlid).buses
-        return vlid, buses.index[buses['bus_id'] == busid][0]
+    # def get_real_ids(self, busid) -> tuple[str, str]:
+    #     vlid = str(self.net.get_buses().loc[busid, 'voltage_level_id'])
+    #     buses = self.net.get_bus_breaker_topology(vlid).buses
+    #     return vlid, buses.index[buses['bus_id'] == busid][0]
 
     def get_elt_dict(self, eltlist: pd.DataFrame, eltid: str) -> dict:
         keys = ['name', 'type', 'p0', 'q0',  'b1', 'b2', 'g1', 'g2', 'r', 'x',
                 'energy_source', 'max_p', 'min_p' 'target_p', 'target_q', 'rated_s', 'target_v']
         res = {}
-        # eltlist = getattr(self.net, f'get_{eltname}s')()
         elt = eltlist.loc[eltid]
         self.net.remove_elements(eltid)
         for k in keys:
@@ -88,35 +87,35 @@ class TopologyObfuscator:
                 print(f'Key not found: {k}')
         return res
 
-    def get_elt_params(self, eltname, eltid):
-        res = {}
-        elt = getattr(self.net, f'get_{eltname}s')().loc[eltid]
-        self.net.remove_elements(eltid)
-        creationArgs = list(inspect.signature(
-            getattr(self.net, f'create_{eltname}s')).parameters.keys())
-        print(creationArgs)
-        for arg in creationArgs:
-            try:
-                res[arg] = elt[arg]
-            except KeyError as e:
-                print(e)
-        return res
+    # def get_elt_params(self, eltname, eltid):
+    #     res = {}
+    #     elt = getattr(self.net, f'get_{eltname}s')().loc[eltid]
+    #     self.net.remove_elements(eltid)
+    #     creationArgs = list(inspect.signature(
+    #         getattr(self.net, f'create_{eltname}s')).parameters.keys())
+    #     print(creationArgs)
+    #     for arg in creationArgs:
+    #         try:
+    #             res[arg] = elt[arg]
+    #         except KeyError as e:
+    #             print(e)
+    #     return res
 
-    def move_single_bus(self, eltname: str, eltid: str, alpha=16.0, epsilon=1.0):
-        eltlist = getattr(self.net, f'get_{eltname}s')()
-        busid = eltlist.loc[eltid, 'bus_id']
-        weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
-        sample = weights.sample(n=1, weights=weights.values)
-        newbusid, vlid = self.get_real_ids(sample.index[0])
-        params = self.get_elt_dict(eltlist, eltid)
-        self.net.create_loads(id=eltid, bus_id=newbusid,
-                              voltage_level_id=vlid, **params)
+    # def move_single_bus(self, eltname: str, eltid: str, alpha=16.0, epsilon=1.0):
+    #     eltlist = getattr(self.net, f'get_{eltname}s')()
+    #     busid = eltlist.loc[eltid, 'bus_id']
+    #     weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
+    #     sample = weights.sample(n=1, weights=weights.values)
+    #     newbusid, vlid = self.get_real_ids(sample.index[0])
+    #     params = self.get_elt_dict(eltlist, eltid)
+    #     self.net.create_loads(id=eltid, bus_id=newbusid,
+    #                           voltage_level_id=vlid, **params)
 
     def move_bus(self, busid: str, alpha=16.0, epsilon=1.0) -> tuple[str, str]:
         weights = pd.Series(np.exp(epsilon*self.scores[busid]/(2*alpha)))
         sample = weights.sample(n=1, weights=weights.values)
         vlid = str(self.net.get_buses(
-        ).loc[sample.index[0], 'voltage_level_id'])
+                    ).loc[sample.index[0], 'voltage_level_id'])
         buses = self.net.get_bus_breaker_topology(vlid).buses
         return vlid, buses.index[buses['bus_id'] == sample.index[0]][0]
 
@@ -125,7 +124,6 @@ class TopologyObfuscator:
         busid = eltlist.loc[eltid, 'bus_id']
         vlid, newbusid = self.move_bus(busid)
         params = self.get_elt_dict(eltlist, eltid)
-        print(params)
         creator = getattr(self.net, f'create_{eltname}s')
         try:
             creator(id=eltid, bus_id=newbusid, voltage_level_id=vlid, **params)
@@ -148,6 +146,7 @@ class TopologyObfuscator:
 # print(network.get_buses())
 # print(network.get_voltage_levels())
 # print(network.get_lines())
+print(network.get_loads())
 print(network.get_generators())
 print(network.get_bus_breaker_topology(
     '0484f70a-c766-11e1-8775-005056c00008').buses)
