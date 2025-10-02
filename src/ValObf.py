@@ -7,9 +7,9 @@ from DistanceComputer import DistanceComputer
 
 
 class ValueObfuscator:
-    def __init__(self, net: pp.network.Network) -> None:
+    def __init__(self, net: pp.network.Network, dc: DistanceComputer) -> None:
         self.net = net
-        self.dc = DistanceComputer()
+        self.dc = dc
         self.obf_params = pd.DataFrame(
             columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
         )
@@ -28,7 +28,8 @@ class ValueObfuscator:
                 scenario_id, p[0], p[1], 0.0, 5.0*random.random()
             ]
 
-    def apply_laplace_noise(self, scenario_id:str, nb_iter: int) -> None:
+    def apply_laplace_noise(self, scenario_id: str, nb_iter: int) -> None:
+        print('Entering noise application')
         for i in range(nb_iter):
             variant = scenario_id + f'_I{i:03d}'
             self.net.clone_variant('InitialState', variant)
@@ -40,17 +41,13 @@ class ValueObfuscator:
                     lambda x: x + np.random.laplace(row['loc'], abs(x)*row['scale']/100)))
                 getattr(self.net, f'update_{row['elt_name']}s')(noisy_values)
             lf_result = pp.loadflow.run_ac(self.net)[0]
-            if lf_result.status == pp.loadflow.ComponentStatus.CONVERGED:
-                # print('It converged!')
-                pass
-            else:
-                print('An error occured during the computation.')
+            # print(lf_result.status)
         self.net.set_working_variant('InitialState')
         for elt_name in ['load']:
+            print(self.net.get_loads())
             self.dc.compute_distances(self.net, elt_name, scenario_id)
         for i in range(nb_iter):
             self.net.remove_variant(scenario_id + f'_I{i:03d}')
-        
 
     def create_scenarios(self, nb_scen):
         for scenario in range(nb_scen):
@@ -66,7 +63,7 @@ if __name__ == '__main__':
     network = pp.network.load('data/example_cim/CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip',
                               {'iidm.import.cgmes.post-processors': 'cgmesGLImport'})
     print(network.get_lines().b1)
-    valobf = ValueObfuscator(network)
+    valobf = ValueObfuscator(network, DistanceComputer())
     valobf.create_scenarios(10)
     # print(pp.loadflow.run_validation(network).valid)
 

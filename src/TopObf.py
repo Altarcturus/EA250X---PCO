@@ -46,7 +46,7 @@ class TopologyObfuscator:
             try:
                 elt_params[k] = elt[k]
             except KeyError:
-                print(f'Key not found: {k}')
+                pass
         return elt_params
 
     def move_bus(self, bus_id: str, alpha: float, epsilon: float) -> tuple[str, str]:
@@ -83,7 +83,9 @@ class TopologyObfuscator:
         params = self.get_elt_params(elt_list, elt_id)
         self.net.create_lines(**line_endpoints_ids, **params)
 
-    def move_elts(self, nb_elts: int = 1) -> None:
+    def move_elts(self, scenario_id: str, nb_elts: int = 1) -> None:
+        self.net.clone_variant('InitialState', scenario_id)
+        self.net.set_working_variant(scenario_id)
         elt_names = ['load', 'generator', 'line']
         for elt_name in elt_names:
             elt_list = getattr(self.net, f'get_{elt_name}s')()
@@ -94,6 +96,11 @@ class TopologyObfuscator:
                     self.move_line(elt_id)
                 else:
                     self.move_single_elt(elt_name, elt_id)
+
+    def create_topo_scenarios(self, nb_scen):
+        for scenario in range(nb_scen):
+            scenario_id = f'Obf_T{scenario:03d}'
+            self.move_elts(scenario_id, 5)
 
 
 if __name__ == '__main__':
@@ -106,7 +113,7 @@ if __name__ == '__main__':
     # line id: 044cd006-c766-11e1-8775-005056c00008
     # generator id: 044ca8f0-c766-11e1-8775-005056c00008
     # topobf.move_single_elt('generator', '044ca8f0-c766-11e1-8775-005056c00008')
-    topobf.move_elts(5)
+    topobf.move_elts('Test', 5)
     pp.loadflow.run_ac(network)
     print(network.get_generators())
 
