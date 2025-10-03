@@ -28,7 +28,6 @@ class DistanceComputer:
                 var_elt_list = getattr(
                     net, f'get_{elt_name}s')().loc[:, self.check_values[elt_name]].add_prefix('var_')
                 compare_df = pd.concat([init_elt_list, var_elt_list], axis=1)
-                print(compare_df)
                 variant_dist = {}
                 for value in self.check_values[elt_name]:
                     variant_dist[value] = minkowski_rel(

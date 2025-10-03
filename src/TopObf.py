@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 import pypowsybl as pp
 
+from copy import deepcopy
+
 
 class TopologyObfuscator:
     def __init__(self, net: pp.network.Network) -> None:
@@ -41,7 +43,7 @@ class TopologyObfuscator:
                          'max_section_count', 'section_count', 'target_deadband']
         elt_params = {}
         elt = elt_list.loc[elt_id]
-        self.net.remove_elements(elt_id)
+        self.modif_net.remove_elements(elt_id)
         for k in possible_keys:
             try:
                 elt_params[k] = elt[k]
@@ -53,19 +55,19 @@ class TopologyObfuscator:
         expmech_table = pd.Series(
             np.exp(epsilon*self.distance_scores[bus_id]/(2*alpha)))
         selected_bus = expmech_table.sample(n=1, weights=expmech_table.values)
-        bus_list = self.net.get_buses()
+        bus_list = self.modif_net.get_buses()
         voltage_level_id = str(
             bus_list.loc[selected_bus.index[0], 'voltage_level_id'])
-        buses_at_voltage = self.net.get_bus_breaker_topology(
+        buses_at_voltage = self.modif_net.get_bus_breaker_topology(
             voltage_level_id).buses
         return voltage_level_id, buses_at_voltage.index[buses_at_voltage['bus_id'] == selected_bus.index[0]][0]
 
     def move_single_elt(self, elt_name: str, elt_id: str, alpha: float = 16.0, epsilon: float = 1.0) -> None:
-        elt_list = getattr(self.net, f'get_{elt_name}s')()
+        elt_list = getattr(self.modif_net, f'get_{elt_name}s')()
         bus_id = elt_list.loc[elt_id, 'bus_id']
         voltage_level_id, new_bus_id = self.move_bus(bus_id, alpha, epsilon)
         params = self.get_elt_params(elt_list, elt_id)
-        creator = getattr(self.net, f'create_{elt_name}s')
+        creator = getattr(self.modif_net, f'create_{elt_name}s')
         try:
             creator(id=elt_id, bus_id=new_bus_id,
                     voltage_level_id=voltage_level_id, **params)
@@ -73,7 +75,7 @@ class TopologyObfuscator:
             print(f'Creation error: {e}')
 
     def move_line(self, elt_id: str, alpha: float = 16.0, epsilon: float = 1.0) -> None:
-        elt_list = self.net.get_lines()
+        elt_list = self.modif_net.get_lines()
         line_endpoints_ids = {'id': elt_id, 'voltage_level1_id': '',
                               'bus1_id': '', 'voltage_level2_id': '', 'bus2_id': ''}
         for i in range(2):
@@ -81,14 +83,15 @@ class TopologyObfuscator:
             line_endpoints_ids[f'voltage_level{i+1}_id'], line_endpoints_ids[f'bus{i+1}_id'] = self.move_bus(
                 bus_id, alpha, epsilon)
         params = self.get_elt_params(elt_list, elt_id)
-        self.net.create_lines(**line_endpoints_ids, **params)
+        self.modif_net.create_lines(**line_endpoints_ids, **params)
 
-    def move_elts(self, scenario_id: str, nb_elts: int = 1) -> None:
-        self.net.clone_variant('InitialState', scenario_id)
-        self.net.set_working_variant(scenario_id)
+    def obfuscate(self, nb_elts: int = 1) -> pp.network.Network:
+        # self.net.clone_variant('InitialState', scenario_id)
+        # self.net.set_working_variant(scenario_id)
+        self.modif_net = deepcopy(self.net)
         elt_names = ['load', 'generator', 'line']
         for elt_name in elt_names:
-            elt_list = getattr(self.net, f'get_{elt_name}s')()
+            elt_list = getattr(self.modif_net, f'get_{elt_name}s')()
             sampled_elts_ids = elt_list.sample(n=nb_elts).index
             for elt_id in sampled_elts_ids:
                 print(f'Moving elt: {elt_name}, id {elt_id}')
@@ -96,11 +99,13 @@ class TopologyObfuscator:
                     self.move_line(elt_id)
                 else:
                     self.move_single_elt(elt_name, elt_id)
+        pp.loadflow.run_ac(self.modif_net)
+        return self.modif_net
 
-    def create_topo_scenarios(self, nb_scen):
-        for scenario in range(nb_scen):
-            scenario_id = f'Obf_T{scenario:03d}'
-            self.move_elts(scenario_id, 5)
+    # def create_topo_scenarios(self, nb_scen):
+    #     for scenario in range(nb_scen):
+    #         scenario_id = f'Obf_T{scenario:03d}'
+    #         self.obfuscate(scenario_id, 5)
 
 
 if __name__ == '__main__':
@@ -113,7 +118,7 @@ if __name__ == '__main__':
     # line id: 044cd006-c766-11e1-8775-005056c00008
     # generator id: 044ca8f0-c766-11e1-8775-005056c00008
     # topobf.move_single_elt('generator', '044ca8f0-c766-11e1-8775-005056c00008')
-    topobf.move_elts('Test', 5)
+    topobf.obfuscate(5)
     pp.loadflow.run_ac(network)
     print(network.get_generators())
 
