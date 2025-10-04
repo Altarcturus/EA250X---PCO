@@ -1,0 +1,30 @@
+import pandas as pd
+import pypowsybl.network as nw
+
+from NetMod import NetworkModifier
+from SimData import SimulationData
+
+
+class ObfuscationController:
+    def __init__(self, net) -> None:
+        self.net = net
+        self.sim_data = SimulationData()
+        self.nw_modifier = NetworkModifier(net)
+
+    def simulate(self, n_scen: int, n_move: int, n_noise: int) -> None:
+        for _ in range(n_scen):
+            self.nw_modifier.modify(n_move, n_noise, self.sim_data)
+        self.sim_data.save_modifications(self.nw_modifier.get_modifications())
+        print(self.sim_data.scenario_distances)
+        print(self.sim_data.modifications)
+        print(self.sim_data.movements)
+        print(self.sim_data.noise_params)
+
+    def get_modifications(self):
+        return self.nw_modifier.modifications
+
+
+network = nw.load('data/example_cim/CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip',
+                  {'iidm.import.cgmes.post-processors': 'cgmesGLImport'})
+obf_ctrl = ObfuscationController(network)
+obf_ctrl.simulate(2, 2, 2)

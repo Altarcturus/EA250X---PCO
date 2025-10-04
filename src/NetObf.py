@@ -3,16 +3,16 @@ import random
 import numpy as np
 import pandas as pd
 import pypowsybl as pp
+import matplotlib.pyplot as plt
 
 from copy import deepcopy
-from utils import minkowski_rel
-from DistanceComputer import DistanceComputer
+from SimData import SimulationData
 
 
 class NetworkObfuscator:
     def __init__(self) -> None:
         self.scen_id = 'T000_M000_N000'
-        self.dc = DistanceComputer()
+        self.dc = SimulationData()
         self.modifications = pd.DataFrame(
             columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'], dtype=str)
         self.move_scores: dict[str, pd.DataFrame] = {}
@@ -26,13 +26,6 @@ class NetworkObfuscator:
             'line': ['r', 'x', 'b1', 'b2'],
             'generator': ['target_p', 'target_q', 'target_v', 'min_p', 'max_p', 'rated_s']
         }
-        self.check_values = {
-            'load': ['p', 'q', 'i'],
-            'line': ['p1', 'q1', 'i1', 'p2', 'q2', 'i2'],
-            'generator': ['target_p', 'p', 'q', 'i']
-        }
-        self.scenario_distances = pd.DataFrame(dtype=float, index=pd.Index([], dtype=object), columns=pd.MultiIndex.from_tuples(
-            [(elt_name, arg) for elt_name, args in self.check_values.items() for arg in args]))
 
     def update_scen_id(self, level: str) -> None:
         levels = {s[0]: int(s[1:]) for s in self.scen_id.split('_')}
@@ -53,6 +46,26 @@ class NetworkObfuscator:
 
     def get_movements(self) -> pd.DataFrame:
         return self.movements
+
+    def modify(self, net: pp.network.Network) -> pp.network.Network:
+        self.update_scen_id('T')
+        mod_net = deepcopy(net)
+        self.create_elts(mod_net)
+        self.remove_elts(mod_net)
+        self.calc_scores(mod_net)
+        return mod_net
+
+    def obfuscate(self, net: pp.network.Network, nb_elts: int) -> pp.network.Network:
+        self.update_scen_id('M')
+        obf_net = deepcopy(net)
+        self.move_elts(obf_net, nb_elts)
+        pp.loadflow.run_ac(obf_net)
+        return obf_net
+
+    def blur(self, net: pp.network.Network, nb_iter: int) -> None:
+        self.update_scen_id('N')
+        self.fill_params()
+        self.apply_laplace_noise(net, nb_iter)
 
     def create_elts(self, net) -> None:
         self.modifications.loc[len(self.modifications)] = [
@@ -81,31 +94,18 @@ class NetworkObfuscator:
             self.rec_score(scores, b, b, lines_list)
         self.move_scores[self.scen_id[:4]] = scores
 
-    def modify(self, net: pp.network.Network) -> pp.network.Network:
-        self.update_scen_id('T')
-        mod_net = deepcopy(net)
-        self.create_elts(mod_net)
-        self.remove_elts(mod_net)
-        self.calc_scores(mod_net)
-        return mod_net
-
-    def obfuscate(self, net: pp.network.Network, nb_elts: int) -> pp.network.Network:
-        self.update_scen_id('M')
-        obf_net = deepcopy(net)
-        elt_names = ['load', 'generator', 'line']
-        for elt_name in elt_names:
-            elt_list = getattr(obf_net, f'get_{elt_name}s')()
+    def move_elts(self, net: pp.network.Network, nb_elts: int) -> None:
+        for elt_name in self.elts_args:
+            elt_list = getattr(net, f'get_{elt_name}s')()
             sampled_elts_ids = elt_list.sample(n=nb_elts).index
             for elt_id in sampled_elts_ids:
                 print(f'Moving elt: {elt_name}, id {elt_id}')
                 self.movements.loc[len(self.movements)] = [
                     self.scen_id[:9], elt_name, elt_id, None, None]
                 if elt_name == 'line':
-                    self.move_line(obf_net, elt_id)
+                    self.move_line(net, elt_id)
                 else:
-                    self.move_single_elt(obf_net, elt_name, elt_id)
-        pp.loadflow.run_ac(obf_net)
-        return obf_net
+                    self.move_single_elt(net, elt_name, elt_id)
 
     def move_single_elt(self, net: pp.network.Network, elt_name: str, elt_id: str, alpha: float = 16.0, epsilon: float = 1.0) -> None:
         elt_list = getattr(net, f'get_{elt_name}s')()
@@ -161,12 +161,6 @@ class NetworkObfuscator:
             self.movements)-1, ['from_bus_id', 'to_bus_id']] = [bus_id, selected_bus]
         return voltage_level_id, buses_at_voltage.index[buses_at_voltage['bus_id'] == selected_bus][0]
 
-    def blur(self, net, nb_iter):
-        self.update_scen_id('N')
-        print(self.scen_id)
-        self.fill_params()
-        self.apply_laplace_noise(net, nb_iter)
-
     def fill_params(self, nb_modif: int = 4) -> None:
         pairs = [(elt_name, arg)
                  for elt_name, args in self.elts_args.items() for arg in args]
@@ -177,7 +171,7 @@ class NetworkObfuscator:
             ]
 
     def apply_laplace_noise(self, net: pp.network.Network, nb_iter: int) -> None:
-        # print('Entering noise application')
+        self.dc.init_distance_frames(net)
         for i in range(nb_iter):
             variant = self.scen_id + f'_I{i+1:03d}'
             net.clone_variant('InitialState', variant)
@@ -190,47 +184,11 @@ class NetworkObfuscator:
                 noisy_values = pd.DataFrame(elt_list[row['arg_name']].apply(
                     lambda x: x + np.random.laplace(row['loc'], abs(x)*row['scale']/100)))
                 getattr(net, f'update_{row['elt_name']}s')(noisy_values)
-                if row['elt_name'] == 'line' and row['arg_name'] == 'r':
-                    print(net.get_working_variant_id())
-                    print(elt_list)
-                    print(getattr(net, f'get_{row['elt_name']}s')())
             lf_result = pp.loadflow.run_ac(net)[0]
-            print(lf_result.status)
-        net.set_working_variant('InitialState')
-        for elt_name in self.check_values:
-            # print(net.get_loads())
-            self.compute_distances(net, elt_name)
-        for i in range(nb_iter):
-            net.remove_variant(self.scen_id + f'_I{i+1:03d}')
-
-    def compute_distances(self, net: pp.network.Network, elt_name: str):
-        """
-            Compute average distances for the arguments of a scenario (1 topo and 1 noise fixed)
-        """
-        # print('Entering the distance computing:')
-        print(net.get_working_variant_id())
-        init_elt_list = getattr(
-            net, f'get_{elt_name}s')().loc[:, self.check_values[elt_name]].add_prefix('init_')
-        distances_df = pd.DataFrame(
-            columns=self.check_values[elt_name], dtype=float)
-        for variant in net.get_variant_ids():
-            if variant.__contains__('_I'):
-                net.set_working_variant(variant)
-                var_elt_list = getattr(
-                    net, f'get_{elt_name}s')().loc[:, self.check_values[elt_name]].add_prefix('var_')
-                compare_df = pd.concat([init_elt_list, var_elt_list], axis=1)
-                if elt_name == 'line':
-                    print(compare_df.loc[:, ['init_r', 'var_r']])
-                variant_dist = {}
-                for value in self.check_values[elt_name]:
-                    variant_dist[value] = minkowski_rel(
-                        compare_df[f'init_{value}'], compare_df[f'var_{value}'])
-                distances_df.loc[variant] = variant_dist
-        # print(distances_df)
-        net.set_working_variant('InitialState')
-        self.scenario_distances.loc[
-            # type: ignore
-            self.scen_id, (elt_name, self.check_values[elt_name])] = distances_df.mean(axis=0).values
+            self.dc.save_iter_distances(net, variant)
+            net.set_working_variant('InitialState')
+            net.remove_variant(variant)
+        self.dc.save_scen_distances(self.scen_id)
 
 
 network = pp.network.load('data/example_cim/CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip',
@@ -244,5 +202,9 @@ for i in range(3):
         test.blur(obf_net, 10)
 # print(test.modifications)
 # print(test.movements)
+# load id: 0448d86a-c766-11e1-8775-005056c00008
+    # line id: 044cd006-c766-11e1-8775-005056c00008
+    # generator id: 044ca8f0-c766-11e1-8775-005056c00008
 print(test.noise_params)
-print(test.scenario_distances)
+test.dc.plot_scen_distances()
+# network.save('data/network.xml', format='CGMES')
