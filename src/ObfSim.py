@@ -5,7 +5,6 @@ import pypowsybl as pp
 from copy import deepcopy
 from TopObf import TopologyObfuscator
 from ValObf import ValueObfuscator
-from DistanceComputer import DistanceComputer
 
 
 class ObfuscationSimulator:

@@ -1,5 +1,5 @@
 import pandas as pd
-import pypowsybl.network as pn
+import pypowsybl.network as nw
 
 from copy import deepcopy
 from TopObf import TopologyObfuscator
@@ -7,11 +7,13 @@ from SimData import SimulationData
 
 
 class NetworkModifier:
-    def __init__(self, net) -> None:
+    def __init__(self, net: nw.Network) -> None:
         self.net = net
         self.scen_id = 'T000'
         self.modifications = pd.DataFrame(
-            columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'], dtype=str)
+            columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'],
+            index=pd.RangeIndex(0, name='modifications'),
+            dtype=str)
         self.move_scores: dict[str, pd.DataFrame] = {}
 
     def update_scen_id(self) -> None:
@@ -31,7 +33,7 @@ class NetworkModifier:
             mod_net, self.scen_id, self.move_scores[self.scen_id])
         for _ in range(n_move):
             top_obf.obfuscate(5, n_noise, sim_data)
-        sim_data.save_movements(top_obf.get_movements())
+        sim_data.save_record(top_obf.get_movements())
 
     def create_elts(self, net) -> None:
         self.modifications.loc[len(self.modifications)] = [
@@ -51,7 +53,7 @@ class NetworkModifier:
                 scores.at[init_bus, b2] = -count
                 self.rec_score(scores, init_bus, b2, lines_list, count+1)
 
-    def calc_scores(self, net: pn.Network) -> None:
+    def calc_scores(self, net: nw.Network) -> None:
         busids: list[str] = [bid for bid in net.get_buses()['name'].index]
         scores = pd.DataFrame(columns=busids, index=busids, dtype=int)
         lines_list = net.get_lines()

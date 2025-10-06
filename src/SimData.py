@@ -9,11 +9,17 @@ from utils import minkowski_rel
 class SimulationData:
     def __init__(self) -> None:
         self.modifications = pd.DataFrame(
-            columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'], dtype=str)
+            columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'],
+            index=pd.RangeIndex(0, name='modifications'),
+            dtype=str)
         self.movements = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'elt_id', 'from_bus_id', 'to_bus_id'], dtype=str)
+            columns=['scenario_id', 'elt_name',
+                     'elt_id', 'from_bus_id', 'to_bus_id'],
+            index=pd.RangeIndex(0, name='movements'),
+            dtype=str)
         self.noise_params = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
+            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale'],
+            index=pd.RangeIndex(0, name='noise_params')
         )
         self.check_values = {
             'load': ['p', 'q', 'i'],
@@ -53,24 +59,8 @@ class SimulationData:
             self.scenario_distances.loc[
                 scen_id, (elt_name, self.check_values[elt_name])] = self.distances_per_elt[elt_name].mean(axis=0).values
 
-    def save_noise_params(self, params: pd.DataFrame):
-        if len(self.noise_params) == 0:
-            self.noise_params = params
-        else:
-            self.noise_params = pd.concat(
-                [self.noise_params, params], ignore_index=True)
-
-    def save_movements(self, moves: pd.DataFrame):
-        print('Saving movements!')
-        if len(self.movements) == 0:
-            self.movements = moves
-        else:
-            self.movements = pd.concat(
-                [self.movements, moves], ignore_index=True)
-
-    def save_modifications(self, modifs: pd.DataFrame):
-        if len(self.modifications) == 0:
-            self.modifications = modifs
-        else:
-            self.modifications = pd.concat(
-                [self.modifications, modifs], ignore_index=True)
+    def save_record(self, data: pd.DataFrame):
+        attr_name = str(data.index.name)
+        attr_data = getattr(self, attr_name)
+        setattr(self, attr_name, pd.concat(
+            [attr_data, data], ignore_index=True))

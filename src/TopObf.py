@@ -10,13 +10,16 @@ from SimData import SimulationData
 
 
 class TopologyObfuscator:
-    def __init__(self, net: nw.Network, scen_id, scores: pd.DataFrame) -> None:
+    def __init__(self, net: nw.Network, scen_id: str, scores: pd.DataFrame) -> None:
         self.net = net
         self.move_scores = scores
         self.scen_id = f'{scen_id}_M000'
         self.elts_to_move = ['load', 'line', 'generator']
         self.movements = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'elt_id', 'from_bus_id', 'to_bus_id'], dtype=str)
+            columns=['scenario_id', 'elt_name',
+                     'elt_id', 'from_bus_id', 'to_bus_id'],
+            index=pd.RangeIndex(0, name='movements'),
+            dtype=str)
 
     def update_scen_id(self) -> None:
         next_id = int(self.scen_id[6:])+1
@@ -25,7 +28,7 @@ class TopologyObfuscator:
     def get_movements(self) -> pd.DataFrame:
         return self.movements
 
-    def obfuscate(self, nb_elts: int, n_noise, sim_data: SimulationData):
+    def obfuscate(self, nb_elts: int, n_noise: int, sim_data: SimulationData) -> None:
         self.update_scen_id()
         obf_net = deepcopy(self.net)
         self.move_elts(obf_net, nb_elts)
@@ -33,7 +36,8 @@ class TopologyObfuscator:
         val_obf = ValueObfuscator(obf_net, self.scen_id, sim_data)
         for _ in range(n_noise):
             val_obf.blur(100)
-        sim_data.save_noise_params(val_obf.get_noise_params())
+        # sim_data.save_noise_params(val_obf.get_noise_params())
+        sim_data.save_record(val_obf.get_noise_params())
 
     def move_elts(self, net: nw.Network, nb_elts: int) -> None:
         for elt_name in self.elts_to_move:

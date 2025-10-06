@@ -6,7 +6,7 @@ from SimData import SimulationData
 
 
 class ObfuscationController:
-    def __init__(self, net) -> None:
+    def __init__(self, net: nw.Network) -> None:
         self.net = net
         self.sim_data = SimulationData()
         self.nw_modifier = NetworkModifier(net)
@@ -14,7 +14,7 @@ class ObfuscationController:
     def simulate(self, n_scen: int, n_move: int, n_noise: int) -> None:
         for _ in range(n_scen):
             self.nw_modifier.modify(n_move, n_noise, self.sim_data)
-        self.sim_data.save_modifications(self.nw_modifier.get_modifications())
+        self.sim_data.save_record(self.nw_modifier.get_modifications())
         print(self.sim_data.scenario_distances)
         print(self.sim_data.modifications)
         print(self.sim_data.movements)

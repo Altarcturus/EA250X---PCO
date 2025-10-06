@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-import pypowsybl.network as pn
+import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 import random
 
@@ -8,12 +8,13 @@ from SimData import SimulationData
 
 
 class ValueObfuscator:
-    def __init__(self, net, scen_id, sim_data: SimulationData) -> None:
+    def __init__(self, net: nw.Network, scen_id: str, sim_data: SimulationData) -> None:
         self.sim_data = sim_data
         self.net = net
         self.scen_id = f'{scen_id}_N000'
         self.noise_params = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
+            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale'],
+            index=pd.RangeIndex(0, name='noise_params')
         )
         self.elts_args = {
             'load': ['p0', 'q0'],
