@@ -14,7 +14,7 @@ class TopologyObfuscator:
         self.net = net
         self.move_scores = scores
         self.scen_id = f'{scen_id}_M000'
-        self.elts_to_move = ['load', 'line', 'generator']
+        self.elts_to_move = ['load']
         self.movements = pd.DataFrame(
             columns=['scenario_id', 'elt_name',
                      'elt_id', 'from_bus_id', 'to_bus_id'],
@@ -52,7 +52,7 @@ class TopologyObfuscator:
                 else:
                     self.move_single_elt(net, elt_name, elt_id)
 
-    def move_single_elt(self, net: nw.Network, elt_name: str, elt_id: str, alpha: float = 16.0, epsilon: float = 1.0) -> None:
+    def move_single_elt(self, net: nw.Network, elt_name: str, elt_id: str, alpha: float = 10.0, epsilon: float = 1.0) -> None:
         elt_list = getattr(net, f'get_{elt_name}s')()
         bus_id = elt_list.loc[elt_id, 'bus_id']
         voltage_level_id, new_bus_id = self.move_bus(
@@ -66,7 +66,7 @@ class TopologyObfuscator:
         except ValueError as e:
             print(f'Creation error: {e}')
 
-    def move_line(self, net: nw.Network, elt_id: str, alpha: float = 16.0, epsilon: float = 1.0) -> None:
+    def move_line(self, net: nw.Network, elt_id: str, alpha: float = 10.0, epsilon: float = 1.0) -> None:
         elt_list = net.get_lines()
         line_endpoints_ids = {'id': elt_id, 'voltage_level1_id': '',
                               'bus1_id': '', 'voltage_level2_id': '', 'bus2_id': ''}

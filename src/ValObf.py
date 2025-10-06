@@ -17,9 +17,9 @@ class ValueObfuscator:
             index=pd.RangeIndex(0, name='noise_params')
         )
         self.elts_args = {
-            'load': ['p0', 'q0'],
+            # 'load': ['p0', 'q0'],
             'line': ['r', 'x', 'b1', 'b2'],
-            'generator': ['target_p', 'target_q', 'target_v', 'min_p', 'max_p', 'rated_s']
+            # 'generator': ['target_p', 'target_q', 'target_v', 'min_p', 'max_p', 'rated_s']
         }
 
     def update_scen_id(self) -> None:

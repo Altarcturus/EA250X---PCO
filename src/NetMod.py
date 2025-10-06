@@ -32,7 +32,7 @@ class NetworkModifier:
         top_obf = TopologyObfuscator(
             mod_net, self.scen_id, self.move_scores[self.scen_id])
         for _ in range(n_move):
-            top_obf.obfuscate(5, n_noise, sim_data)
+            top_obf.obfuscate(2, n_noise, sim_data)
         sim_data.save_record(top_obf.get_movements())
 
     def create_elts(self, net) -> None:
@@ -49,7 +49,7 @@ class NetworkModifier:
              lines_list.loc[lines_list['bus2_id'] == tmp_bus, 'bus1_id']])
         for b2 in buses.values:
             old_score = scores.at[init_bus, b2]
-            if isinstance(old_score, (int, float)) and ((pd.isna(old_score)) or (old_score > count)):
+            if isinstance(old_score, (int, float)) and ((pd.isna(old_score)) or (old_score < -count)):
                 scores.at[init_bus, b2] = -count
                 self.rec_score(scores, init_bus, b2, lines_list, count+1)
 
