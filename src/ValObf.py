@@ -5,6 +5,7 @@ import pypowsybl.loadflow as lf
 import random
 
 from SimData import SimulationData
+from CapCal import CapacityCalculator
 
 
 class ValueObfuscator:
@@ -29,11 +30,11 @@ class ValueObfuscator:
     def get_noise_params(self) -> pd.DataFrame:
         return self.noise_params
 
-    def blur(self, nb_iter: int) -> None:
+    def blur(self, nb_iter: int, cap_calc) -> None:
         self.update_scen_id()
         self.fill_params()
         self.sim_data.init_distance_frames(self.net)
-        self.apply_laplace_noise(nb_iter)
+        self.apply_laplace_noise(nb_iter, cap_calc)
         self.sim_data.save_scen_distances(self.scen_id)
 
     def fill_params(self, nb_modif: int = 4) -> None:
@@ -45,7 +46,7 @@ class ValueObfuscator:
                 self.scen_id, p[0], p[1], 0.0, 1.0*random.random()
             ]
 
-    def apply_laplace_noise(self, nb_iter: int) -> None:
+    def apply_laplace_noise(self, nb_iter: int, cap_calc: CapacityCalculator) -> None:
         for i in range(nb_iter):
             variant = self.scen_id + f'_I{i+1:03d}'
             self.net.clone_variant('InitialState', variant)
@@ -58,6 +59,7 @@ class ValueObfuscator:
                 noisy_values = pd.DataFrame(elt_list[row['arg_name']].apply(
                     lambda x: x + np.random.laplace(row['loc'], abs(x)*row['scale']/100)))
                 getattr(self.net, f'update_{row['elt_name']}s')(noisy_values)
+            cap_calc.calculate(self.net, variant)
             lf_result = lf.run_ac(self.net)[0]
             self.sim_data.save_iter_distances(self.net, variant)
             self.net.set_working_variant('InitialState')

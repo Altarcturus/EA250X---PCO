@@ -23,7 +23,7 @@ class NetworkModifier:
     def get_modifications(self) -> pd.DataFrame:
         return self.modifications
 
-    def modify(self, n_move: int, n_noise: int, sim_data: SimulationData) -> None:
+    def modify(self, n_move: int, n_noise: int, sim_data: SimulationData, cap_calc) -> None:
         self.update_scen_id()
         mod_net = deepcopy(self.net)
         self.create_elts(mod_net)
@@ -32,7 +32,7 @@ class NetworkModifier:
         top_obf = TopologyObfuscator(
             mod_net, self.scen_id, self.move_scores[self.scen_id])
         for _ in range(n_move):
-            top_obf.obfuscate(2, n_noise, sim_data)
+            top_obf.obfuscate(2, n_noise, sim_data, cap_calc)
         sim_data.save_record(top_obf.get_movements())
 
     def create_elts(self, net) -> None:

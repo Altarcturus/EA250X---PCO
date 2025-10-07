@@ -28,14 +28,14 @@ class TopologyObfuscator:
     def get_movements(self) -> pd.DataFrame:
         return self.movements
 
-    def obfuscate(self, nb_elts: int, n_noise: int, sim_data: SimulationData) -> None:
+    def obfuscate(self, nb_elts: int, n_noise: int, sim_data: SimulationData, cap_calc) -> None:
         self.update_scen_id()
         obf_net = deepcopy(self.net)
         self.move_elts(obf_net, nb_elts)
         lf.run_ac(obf_net)
         val_obf = ValueObfuscator(obf_net, self.scen_id, sim_data)
         for _ in range(n_noise):
-            val_obf.blur(100)
+            val_obf.blur(10, cap_calc)
         # sim_data.save_noise_params(val_obf.get_noise_params())
         sim_data.save_record(val_obf.get_noise_params())
 
