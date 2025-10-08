@@ -24,8 +24,8 @@ class ValueObfuscator:
         }
 
     def update_scen_id(self) -> None:
-        next_id = int(self.scen_id[11:])+1
-        self.scen_id = f'{self.scen_id[:11]}{next_id:03d}'
+        next_id = int(self.scen_id[-3:])+1
+        self.scen_id = f'{self.scen_id[:-3]}{next_id:03d}'
 
     def get_noise_params(self) -> pd.DataFrame:
         return self.noise_params
@@ -49,7 +49,8 @@ class ValueObfuscator:
     def apply_laplace_noise(self, nb_iter: int, cap_calc: CapacityCalculator) -> None:
         for i in range(nb_iter):
             variant = self.scen_id + f'_I{i+1:03d}'
-            self.net.clone_variant('InitialState', variant)
+            print(variant)
+            self.net.clone_variant(self.scen_id[:5], variant)
             self.net.set_working_variant(variant)
             scenario_params = self.noise_params.loc[
                 self.noise_params['scenario_id'] == self.scen_id]
@@ -62,5 +63,5 @@ class ValueObfuscator:
             cap_calc.calculate(self.net, variant)
             lf_result = lf.run_ac(self.net)[0]
             self.sim_data.save_iter_distances(self.net, variant)
-            self.net.set_working_variant('InitialState')
+            self.net.set_working_variant(self.scen_id[:5])
             self.net.remove_variant(variant)

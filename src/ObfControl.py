@@ -5,6 +5,7 @@ from NetMod import NetworkModifier
 from SimData import SimulationData
 from CapCal import CapacityCalculator
 from cigre_lv import create_cigre_lv
+from TopObf2 import TopologyObfuscator
 
 
 class ObfuscationController:
@@ -12,15 +13,15 @@ class ObfuscationController:
         self.net = net
         self.sim_data = SimulationData()
         self.cap_cal = CapacityCalculator(0.5, 0.1)
-        self.nw_modifier = NetworkModifier(net)
+        self.nw_modifier = TopologyObfuscator(net)
 
     def simulate(self, n_scen: int, n_move: int, n_noise: int) -> None:
         self.cap_cal.calculate(self.net, 'BaseNet')
         for _ in range(n_scen):
-            self.nw_modifier.modify(
+            self.nw_modifier.obfuscate(
                 n_move, n_noise, self.sim_data, self.cap_cal)
         print(self.nw_modifier.move_scores['T001'])
-        self.sim_data.save_record(self.nw_modifier.get_modifications())
+        # self.sim_data.save_record(self.nw_modifier.get_modifications())
         print(self.sim_data.scenario_distances)
         print(self.sim_data.modifications)
         print(self.sim_data.movements)
