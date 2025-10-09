@@ -1,19 +1,18 @@
 import pandas as pd
 import pypowsybl.network as nw
 
+from ScenarioAnalyser import ScenarioAnalyser
+
 
 class Obfuscator:
-    def __init__(self, net, scen_id) -> None:
+    def __init__(self, net: nw.Network, scen_id: str, analyser: ScenarioAnalyser) -> None:
         self.net = net
         self.scen_id = scen_id
-        self.obf_params = pd.DataFrame()
+        self.analyser = analyser
 
-    def update_scen_id(self, level: int):
-        next_id = int(self.scen_id[1+5*level:])+1
-        self.scen_id = f'{self.scen_id[:1+5*level]}{next_id:03d}'
+    def update_scen_id(self) -> None:
+        next_id = int(self.scen_id[-3:])+1
+        self.scen_id = f'{self.scen_id[:-3]}{next_id:03d}'
 
-    def get_params(self) -> pd.DataFrame:
-        return self.obf_params
-
-    def obfuscate(self):
+    def obfuscate(self, n_scen: int, n_iter: int) -> None:
         pass

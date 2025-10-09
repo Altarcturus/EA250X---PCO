@@ -1,0 +1,2 @@
+,voltage_level_id,connectable_bus_id,name,p0,q0
+F_LDR07,VL07,R07,Fake Load 1,0.03,0.01
