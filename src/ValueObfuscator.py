@@ -2,6 +2,7 @@ import random
 import numpy as np
 import pandas as pd
 import pypowsybl.network as nw
+import pypowsybl.loadflow as lf
 
 from cigre_lv import create_cigre_lv
 from ScenarioAnalyser import ScenarioAnalyser
@@ -17,6 +18,7 @@ class ValueObfuscator():
         self.noise_params = pd.DataFrame(
             columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
         )
+        self.selected_noisy = pd.DataFrame(dtype=bool)
     
     def update_scen_id(self) -> None:
         next_id = int(self.scen_id[-3:])+1
@@ -38,6 +40,7 @@ class ValueObfuscator():
     
     def save_noise_params(self):
         SimUtils.save_record(self.noise_params, 'noise')
+        SimUtils.save_record(self.selected_noisy, 'noisy_elt_selection')
 
     def obfuscate(self, n_scen, n_iter):
         for _ in range(n_scen):
@@ -53,9 +56,13 @@ class ValueObfuscator():
             self.net.clone_variant(self.base_variant, variant)
             self.net.set_working_variant(variant)
             # heart of the method
-            self.duplicate()
+            self.duplicate(variant)
             # Performing calculations on the whole network
-            self.analyser.calculate_capacity(variant)
+            lf_result = lf.run_ac(self.net)[0]
+            if lf_result.status == lf.ComponentStatus.CONVERGED:
+                self.analyser.calculate_capacity(variant)
+            else:
+                self.analyser.add_empty_result(variant)
             # res = lf.run_ac(self.net)[0]
             # print(res.status)
             self.remove_duplicates()
@@ -69,19 +76,22 @@ class ValueObfuscator():
                     lambda x: x + np.random.laplace(row['loc'], row['scale']))
         return df
 
-    def duplicate(self):
+    def duplicate(self, variant):
         for elt_name, params in self.noise_params.groupby('elt_name'):
             # elt_df: pd.DataFrame = getattr(self.net, f'get_{elt_name}s')()
             elt_df = self.get_connected_elts(elt_name)
             elt_df = self.prep_df_to_update(elt_name, elt_df)
             elt_df = self.apply_ln(elt_df, params)
             getattr(self.net, f'create_{elt_name}s')(elt_df)
+            self.selected_noisy[elt_df.index] = pd.DataFrame(columns=elt_df.index)
 
             # Selecting which noisy elts to keep (could be in a loop to create several fakes selections)
             selected_noisy = elt_df.sample(frac=0.5)
             for i in selected_noisy.index:
                 self.net.connect(i)
                 self.net.disconnect(i[:-2])
+                self.selected_noisy.loc[variant, i] = True
+        #self.selected_noisy.fillna(value=False, inplace=True)
 
         
     def remove_duplicates(self):

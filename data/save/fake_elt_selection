@@ -1,4 +1,4 @@
 ,F_UG1_R06_R15,F_UG1_R14_C12,F_LDR07
-T001,0.0,1,0.0
-T002,1.0,1,0.0
-T003,1.0,0,0.0
+T001,True,True,False
+T002,False,True,False
+T003,False,True,False

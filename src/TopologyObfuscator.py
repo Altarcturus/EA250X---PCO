@@ -22,7 +22,7 @@ class TopologyObfuscator():
             'load': pd.DataFrame(
                 columns=['voltage_level_id', 'connectable_bus_id', 'name', 'p0', 'q0'])
         }
-        self.selected_fakes = pd.DataFrame(dtype=float)
+        self.selected_fakes = pd.DataFrame(dtype=bool)
 
     def update_scen_id(self) -> None:
         next_id = int(self.scen_id[-3:])+1
@@ -57,13 +57,17 @@ class TopologyObfuscator():
             SimUtils.save_record(data, f'{elt_name}_creation')
             self.selected_fakes[data.index] = pd.DataFrame(columns=data.index)
 
+    def disconnect_elts(self):
+        # Disconnecting a random number of elts in the network ?
+        pass
+
     def connect_fakes(self):
         for cdf in self.creations.values():
             selected = cdf.sample(frac=random.random()).index
             for elt_id in selected:
                 self.net.connect(elt_id)
-                self.selected_fakes.loc[self.scen_id, elt_id] = 1.0
-        self.selected_fakes.fillna(value=0, inplace=True)
+                self.selected_fakes.loc[self.scen_id, elt_id] = True
+        self.selected_fakes.fillna(value=False, inplace=True)
 
 
 if __name__ == '__main__':

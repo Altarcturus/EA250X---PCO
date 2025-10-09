@@ -41,6 +41,9 @@ class ScenarioAnalyser:
 
         self.results.loc[scen_id] = tmp_res
 
+    def add_empty_result(self, scen_id):
+        self.results.loc[scen_id] = [0 for _ in self.results.columns]
+
     def aggregate_results(self):
         group_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
         agg_res_df = self.results.groupby(group_keys).mean()
