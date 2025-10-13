@@ -6,7 +6,7 @@ import pypowsybl as pp
 import matplotlib.pyplot as plt
 
 from copy import deepcopy
-from SimData import SimulationData
+from old.SimData import SimulationData
 
 
 class NetworkObfuscator:

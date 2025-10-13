@@ -3,7 +3,7 @@ import pypowsybl.network as nw
 
 from copy import deepcopy
 from TopObf import TopologyObfuscator
-from SimData import SimulationData
+from old.SimData import SimulationData
 
 
 class NetworkModifier:

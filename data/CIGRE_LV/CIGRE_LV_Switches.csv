@@ -1,0 +1,4 @@
+id,voltage_level_id,bus1_id,bus2_id,kind
+SW1,VL00,B00,R00,BREAKER
+SW2,VL00,B00,C00,BREAKER
+SW3,VL00,B00,I00,BREAKER

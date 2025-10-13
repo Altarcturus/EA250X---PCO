@@ -1,0 +1,4 @@
+id,voltage_level1_id,bus1_id,voltage_level2_id,bus2_id,name,rated_u1,rated_u2,b,g,r,x
+TR01,VL00,R00,VL01,R01,Trafo R0-R1,20,0.4,0,0,0.0032,0.0128
+TI01,VL00,I00,VL19,I01,Trafo I0-I1,20,0.4,0,0,0.0107,0.0427
+TC01,VL00,C00,VL21,C01,Trafo C0-C1,20,0.4,0,0,0.0053,0.0213

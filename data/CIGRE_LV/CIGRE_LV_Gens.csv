@@ -1,0 +1,2 @@
+id,voltage_level_id,bus_id,min_p,max_p,target_p,target_v,voltage_regulator_on
+GEN1,VL00,B00,-5000,5000,0.0001,20,True

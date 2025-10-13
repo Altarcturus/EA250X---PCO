@@ -6,7 +6,7 @@ import pypowsybl.loadflow as lf
 
 from copy import deepcopy
 from ValObf import ValueObfuscator
-from SimData import SimulationData
+from old.SimData import SimulationData
 
 
 class TopologyObfuscator:

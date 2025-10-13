@@ -5,6 +5,7 @@ import pypowsybl.loadflow as lf
 
 from SimUtils import SimUtils
 
+
 class ScenarioAnalyser:
     def __init__(self, net: nw.Network, p_mw: float, q_mvar: float) -> None:
         self.net = net
@@ -17,42 +18,44 @@ class ScenarioAnalyser:
                    for bid in self.net.get_buses()['name'].index]
         return pd.DataFrame(columns=bus_ids, dtype=int)
 
-    def calculate_capacity(self, scen_id: str = 'InitialState') -> None:
+# TODO - Refine lf calculations, add limits not to overcome
+# TODO - Add the number of differences between the two results set for each iteration
+    def calculate_capacity(self, scen_id: str = 'InitialState', n_iter: int = 0) -> None:
         tmp_res = {}
+        cap_variant = f'{scen_id}_C'
+        self.net.clone_variant(scen_id, cap_variant)
+        self.net.set_working_variant(cap_variant)
+
         for bus_id, bus_data in self.net.get_buses().iterrows():
             real_bus_id = SimUtils.get_real_bus_id(str(bus_id), self.net)
-
-            cap_variant = f'{scen_id}_C{real_bus_id}'
-            self.net.clone_variant(scen_id, cap_variant)
-            self.net.set_working_variant(cap_variant)
-
             cap_load_id = f'LD{real_bus_id}_C'
             self.net.create_loads(
-                id=cap_load_id, voltage_level_id=bus_data['voltage_level_id'], connectable_bus_id=real_bus_id, p0=self.p, q0=self.q)
-            self.net.connect(cap_load_id)
-
+                id=cap_load_id, voltage_level_id=bus_data['voltage_level_id'], bus_id=real_bus_id, p0=self.p, q0=self.q)
             lf_result = lf.run_ac(self.net)[0]
             tmp_res[real_bus_id] = int(
                 lf_result.status == lf.ComponentStatus.CONVERGED)
-            
             self.net.remove_elements(cap_load_id)
-            self.net.set_working_variant(scen_id)
-            self.net.remove_variant(cap_variant)
 
-        self.results.loc[scen_id] = tmp_res
+        self.net.set_working_variant(scen_id)
+        self.net.remove_variant(cap_variant)
+        self.results.loc[f'{scen_id}_I{n_iter:03d}'] = tmp_res
 
-    def add_empty_result(self, scen_id):
-        self.results.loc[scen_id] = [0 for _ in self.results.columns]
+    def add_empty_result(self, scen_id: str, n_iter: int):
+        self.results.loc[f'{scen_id}_I{n_iter:03d}'] = [
+            0 for _ in self.results.columns]
 
-    def aggregate_results(self):
+# TODO - Link analysis to obf_params to see how to select the best obf net in the end
+    def save_results(self):
         group_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
         agg_res_df = self.results.groupby(group_keys).mean()
         distances = pd.Series(index=agg_res_df.index, name='Distance')
         for idx in agg_res_df.index:
-            distance = SimUtils.minkowski_rel(agg_res_df.iloc[0], agg_res_df.loc[idx])
+            distance = SimUtils.minkowski_rel(
+                agg_res_df.iloc[0], agg_res_df.loc[idx])
             distances[idx] = distance
         agg_res_df['Distance'] = distances
         SimUtils.save_record(agg_res_df, 'analysis')
+
 
 if __name__ == '__main__':
     print(dir(ScenarioAnalyser))

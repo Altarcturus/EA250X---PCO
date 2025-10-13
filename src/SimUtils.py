@@ -3,28 +3,48 @@ import pandas as pd
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
+from zipfile import ZipFile
 
 class SimUtils:
+
+# TODO - Check for operational limits in the pandapower creation file -> used as limits for us too
     @staticmethod
-    def create_cigre_lv(datafile: str) -> nw.Network:
-        xlsx = pd.ExcelFile(datafile)
-        line_data = pd.read_excel(xlsx, 'Lines', index_col='id')
-        bus_data = pd.read_excel(xlsx, 'Buses', index_col='id')
-        vl_data = pd.read_excel(xlsx, 'Vol Lvl', index_col='id')
-        switch_data = pd.read_excel(xlsx, 'Switches', index_col='id')
-        gen_data = pd.read_excel(xlsx, 'Ext Grid', index_col='id')
-        trafo_data = pd.read_excel(xlsx, 'Trafos', index_col='id')
-        load_data = pd.read_excel(xlsx, 'Loads', index_col='id')
+    def create_cigre_lv(filepath: str) -> nw.Network:
+
+        with ZipFile(filepath) as z:
+            data_files = [f for f in z.namelist() if f.endswith('.csv')]
+            df_list = []
+            for csv_file in data_files:
+                with z.open(csv_file) as f:
+                    df = pd.read_csv(f, index_col='id')
+                    df_list.append(df)
+
+        #xlsx = pd.ExcelFile(datafile)
+        # vl_data = pd.read_csv(f'{datafolder}/CIGRE_LV_VoltageLevels.csv', index_col='id')
+        # gen_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Gens.csv', index_col='id')
+        # bus_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Buses.csv', index_col='id')
+        # load_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Loads.csv', index_col='id')
+        # line_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Lines.csv', index_col='id')
+        # trafo_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Trafos.csv', index_col='id')
+        # switch_data = pd.read_csv(f'{datafolder}/CIGRE_LV_Switches.csv', index_col='id')
+
+        # line_data = pd.read_excel(xlsx, 'Lines', index_col='id')
+        # bus_data = pd.read_excel(xlsx, 'Buses', index_col='id')
+        # vl_data = pd.read_excel(xlsx, 'Vol Lvl', index_col='id')
+        # switch_data = pd.read_excel(xlsx, 'Switches', index_col='id')
+        # gen_data = pd.read_excel(xlsx, 'Ext Grid', index_col='id')
+        # trafo_data = pd.read_excel(xlsx, 'Trafos', index_col='id')
+        # load_data = pd.read_excel(xlsx, 'Loads', index_col='id')
 
         net = nw.create_empty()
         net.create_substations(id='S1')
-        net.create_voltage_levels(vl_data)
-        net.create_buses(bus_data)
-        net.create_lines(line_data)
-        net.create_loads(load_data)
-        net.create_2_windings_transformers(trafo_data)
-        net.create_generators(gen_data)
-        net.create_switches(switch_data)
+        net.create_voltage_levels(df_list[6])
+        net.create_buses(df_list[0])
+        net.create_lines(df_list[2])
+        net.create_loads(df_list[3])
+        net.create_2_windings_transformers(df_list[5])
+        net.create_generators(df_list[1])
+        net.create_switches(df_list[4])
 
         lf.run_ac(net)
         return net
@@ -53,10 +73,20 @@ class SimUtils:
             return 2*minkowski(vec1, vec2, p)/(mag)
         else:
             return 0.0
+        
+    @staticmethod
+    def read_cim(filepath:str) -> nw.Network:
+        # 'data/example_cim/CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'
+        return nw.load(filepath, {'iidm.import.cgmes.post-processors': 'cgmesGLImport'})
     
     @staticmethod
     def save_record(data: pd.DataFrame, name: str):
-        filepath = f'data/save/{name}'
+        filepath = f'data/save/{name}.csv'
         data.to_csv(filepath)
         
-
+if __name__ == '__main__':
+    net = SimUtils.create_cigre_lv('data/CIGRE_LV.zip')
+    net.update_loads(id='LDC19', p0=0.5)
+    print(lf.Parameters())
+    res = lf.run_ac(net)[0]
+    print(res.status)

@@ -1,10 +1,11 @@
+import time
 import random
 import numpy as np
 import pandas as pd
 import pypowsybl.network as nw
 
 from ValueObfuscator import ValueObfuscator
-from cigre_lv import create_cigre_lv
+from old.cigre_lv import create_cigre_lv
 from ScenarioAnalyser import ScenarioAnalyser
 from SimUtils import SimUtils
 
@@ -29,18 +30,21 @@ class TopologyObfuscator():
         self.scen_id = f'{self.scen_id[:-3]}{next_id:03d}'
         self.value_obf.set_base_variant(self.scen_id)
 
-    def obfuscate(self, n_scen, n_iter):
+    def save_obf_params(self) -> None:
+        self.value_obf.save_noise_params()
+        SimUtils.save_record(self.selected_fakes, 'fake_elt_selection')
+
+    def obfuscate(self, n_topo: int, n_noise: int) -> None:
         self.create_elts()
-        for _ in range(n_scen):
+        for _ in range(n_topo):
             self.update_scen_id()
             self.net.clone_variant('InitialState', self.scen_id)
             self.net.set_working_variant(self.scen_id)
             self.connect_fakes()
-            self.value_obf.obfuscate(n_iter, 10)
-        self.value_obf.save_noise_params()
-        SimUtils.save_record(self.selected_fakes, 'fake_elt_selection')
-
-    def create_elts(self):
+            self.value_obf.obfuscate(n_noise, 10)
+        
+# TODO - Use an input file to create the fake elements, csv or json
+    def create_elts(self) -> None:
         # Creation is manual here for the moment
         self.creations['line'].loc['F_UG1_R06_R15'] = [
             'VL06', 'R06', 'VL15', 'R15', 'Fake Line 1', 0.11097, 0.0114345, 0, 0, 0, 0
@@ -61,7 +65,8 @@ class TopologyObfuscator():
         # Disconnecting a random number of elts in the network ?
         pass
 
-    def connect_fakes(self):
+# TODO - Improve fake elements connection, grouping elts together to create compartments for instance
+    def connect_fakes(self) -> None:
         for cdf in self.creations.values():
             selected = cdf.sample(frac=random.random()).index
             for elt_id in selected:
@@ -71,10 +76,13 @@ class TopologyObfuscator():
 
 
 if __name__ == '__main__':
+    start = time.time()
     network = create_cigre_lv('data/CIGRE_LV_data.xlsx')
+    grid_loading = time.time()
     analyser = ScenarioAnalyser(network, 0.3, 0.1)
     top_obf = TopologyObfuscator(network, analyser)
-
-    analyser.calculate_capacity('InitialState')
+    analyser.calculate_capacity()
     top_obf.obfuscate(2, 5)
-    analyser.aggregate_results()
+    analyser.save_results()
+    end = time.time()
+    print(f'Runtimes: loading {grid_loading-start}, obfuscating {end-grid_loading}')

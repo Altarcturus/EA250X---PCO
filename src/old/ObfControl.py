@@ -2,9 +2,9 @@ import pandas as pd
 import pypowsybl.network as nw
 
 from NetMod import NetworkModifier
-from SimData import SimulationData
+from old.SimData import SimulationData
 from old.CapCal import CapacityCalculator
-from cigre_lv import create_cigre_lv
+from old.cigre_lv import create_cigre_lv
 from TopObf2 import TopologyObfuscator
 
 

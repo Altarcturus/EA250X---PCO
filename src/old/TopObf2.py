@@ -4,7 +4,7 @@ import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 import random
 
-from SimData import SimulationData
+from old.SimData import SimulationData
 from old.CapCal import CapacityCalculator
 from ValObf import ValueObfuscator
 

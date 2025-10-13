@@ -3,7 +3,7 @@ import pandas as pd
 import pypowsybl as pp
 import matplotlib.pyplot as plt
 
-from utils import minkowski_rel
+from old.utils import minkowski_rel
 
 
 class SimulationData:
