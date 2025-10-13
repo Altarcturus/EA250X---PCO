@@ -76,5 +76,5 @@ if __name__ == '__main__':
     top_obf = TopologyObfuscator(network, analyser)
 
     analyser.calculate_capacity('InitialState')
-    top_obf.obfuscate(3, 10)
+    top_obf.obfuscate(2, 5)
     analyser.aggregate_results()

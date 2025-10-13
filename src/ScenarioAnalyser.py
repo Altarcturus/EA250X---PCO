@@ -17,7 +17,7 @@ class ScenarioAnalyser:
                    for bid in self.net.get_buses()['name'].index]
         return pd.DataFrame(columns=bus_ids, dtype=int)
 
-    def calculate_capacity(self, scen_id: str) -> None:
+    def calculate_capacity(self, scen_id: str = 'InitialState') -> None:
         tmp_res = {}
         for bus_id, bus_data in self.net.get_buses().iterrows():
             real_bus_id = SimUtils.get_real_bus_id(str(bus_id), self.net)

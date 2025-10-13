@@ -5,7 +5,7 @@ import pypowsybl.loadflow as lf
 import random
 
 from SimData import SimulationData
-from CapCal import CapacityCalculator
+from old.CapCal import CapacityCalculator
 from ValObf import ValueObfuscator
 
 class TopologyObfuscator:

@@ -50,6 +50,9 @@ class ValueObfuscator():
             self.run_iterations(n_iter)
 
     def run_iterations(self, n_iter):
+        for elt_name, params in self.noise_params.groupby('elt_name'):
+            elt_df = self.get_connected_elts(elt_name)
+            self.selected_noisy[elt_df.index] = pd.DataFrame(columns=elt_df.index)
         for i in range(n_iter):
             variant = f'{self.scen_id}_I{i+1:03d}'
             print(variant)
@@ -70,6 +73,9 @@ class ValueObfuscator():
             self.net.set_working_variant(self.base_variant)
             self.net.remove_variant(variant)
 
+    def init_selected_noisy(self):
+        pass
+
     def apply_ln(self, df: pd.DataFrame, params: pd.DataFrame) -> pd.DataFrame:
         for _, row in params.iterrows():
                 df[row['arg_name']] = df[row['arg_name']].apply(
@@ -83,7 +89,7 @@ class ValueObfuscator():
             elt_df = self.prep_df_to_update(elt_name, elt_df)
             elt_df = self.apply_ln(elt_df, params)
             getattr(self.net, f'create_{elt_name}s')(elt_df)
-            self.selected_noisy[elt_df.index] = pd.DataFrame(columns=elt_df.index)
+            #self.selected_noisy[elt_df.index] = pd.DataFrame(columns=elt_df.index)
 
             # Selecting which noisy elts to keep (could be in a loop to create several fakes selections)
             selected_noisy = elt_df.sample(frac=0.5)
