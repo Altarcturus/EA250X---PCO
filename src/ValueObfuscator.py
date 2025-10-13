@@ -17,9 +17,10 @@ class ValueObfuscator():
         self.analyser = analyser
         self.base_variant = 'InitialState'
         self.scen_id = f'{self.base_variant}_N000'
-        self.noise_params = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
-        )
+        # self.noise_params = pd.DataFrame(
+        #     columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale']
+        # )
+        self.noise_params = pd.read_csv('data/params/noise.csv')
         self.selected_noisy = self.init_selected_noisy()
 
     def update_scen_id(self) -> None:
@@ -31,6 +32,8 @@ class ValueObfuscator():
         self.scen_id = f'{new_base_variant}_N000'
 
     def set_noise_params(self):
+
+
         scale_noise = int(self.scen_id[-3:])*random.random()/500
         self.noise_params.loc[len(self.noise_params)] = [
             self.scen_id, 'line', 'r', 0.0, scale_noise]
@@ -41,7 +44,7 @@ class ValueObfuscator():
         # ]
 
     def save_noise_params(self):
-        SimUtils.save_record(self.noise_params, 'noise')
+        #SimUtils.save_record(self.noise_params, 'noise')
         SimUtils.save_record(self.selected_noisy, 'noisy_elt_selection')
 
     def init_selected_noisy(self) -> pd.DataFrame:
@@ -51,7 +54,7 @@ class ValueObfuscator():
         for _ in range(n_scen):
             self.update_scen_id()
             print(self.scen_id)
-            self.set_noise_params()
+            #self.set_noise_params()
             self.run_iterations(n_iter)
         self.selected_noisy.fillna(value=False, inplace=True)
 

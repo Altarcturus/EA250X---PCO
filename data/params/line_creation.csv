@@ -1,3 +1,3 @@
-,voltage_level1_id,connectable_bus1_id,voltage_level2_id,connectable_bus2_id,name,r,x,b1,g1,b2,g2
+id,voltage_level1_id,connectable_bus1_id,voltage_level2_id,connectable_bus2_id,name,r,x,b1,g1,b2,g2
 F_UG1_R06_R15,VL06,R06,VL15,R15,Fake Line 1,0.11097,0.0114345,0,0,0,0
 F_UG1_R14_C12,VL14,R14,VL32,C12,Fake Line 2,0.22194,0.022869,0,0,0,0

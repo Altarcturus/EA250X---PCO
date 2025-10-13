@@ -1,3 +1,4 @@
+import os
 import time
 import random
 import numpy as np
@@ -16,13 +17,14 @@ class TopologyObfuscator():
         self.scen_id = 'T000'
         self.analyser = analyser
         self.value_obf = ValueObfuscator(net, analyser)
-        self.creations = {
-            'line': pd.DataFrame(
-                columns=['voltage_level1_id', 'connectable_bus1_id', 'voltage_level2_id',
-                         'connectable_bus2_id', 'name', 'r', 'x', 'b1', 'g1', 'b2', 'g2']),
-            'load': pd.DataFrame(
-                columns=['voltage_level_id', 'connectable_bus_id', 'name', 'p0', 'q0'])
-        }
+        # self.creations = {
+        #     'line': pd.DataFrame(
+        #         columns=['voltage_level1_id', 'connectable_bus1_id', 'voltage_level2_id',
+        #                  'connectable_bus2_id', 'name', 'r', 'x', 'b1', 'g1', 'b2', 'g2']),
+        #     'load': pd.DataFrame(
+        #         columns=['voltage_level_id', 'connectable_bus_id', 'name', 'p0', 'q0'])
+        # }
+        self.created_elts = []
         self.selected_fakes = pd.DataFrame(dtype=bool)
 
     def update_scen_id(self) -> None:
@@ -45,21 +47,37 @@ class TopologyObfuscator():
         
 # TODO - Use an input file to create the fake elements, csv or json
     def create_elts(self) -> None:
+        # for elt_name, data in self.creations.items():
+        #     data = pd.read_csv(f'data/params/{elt_name}_creation.csv', index_col='id')
+        #     creator = getattr(self.net, f'create_{elt_name}s')
+        #     creator(data)
+        created_ids = []
+        for fname in os.listdir('data/params'):
+            if fname.endswith('creation.csv'):
+                elt_name = fname.split('_')[0]
+                creator = getattr(self.net, f'create_{elt_name}s')
+                data = pd.read_csv(f'data/params/{elt_name}_creation.csv', index_col='id')
+                creator(data)
+                created_ids += data.index.to_list()
+                print(created_ids)
+        self.created_elts = created_ids
+
+        
         # Creation is manual here for the moment
-        self.creations['line'].loc['F_UG1_R06_R15'] = [
-            'VL06', 'R06', 'VL15', 'R15', 'Fake Line 1', 0.11097, 0.0114345, 0, 0, 0, 0
-        ]
-        self.creations['line'].loc['F_UG1_R14_C12'] = [
-            'VL14', 'R14', 'VL32', 'C12', 'Fake Line 2', 0.22194, 0.022869, 0, 0, 0, 0
-        ]
-        self.creations['load'].loc['F_LDR07'] = [
-            'VL07', 'R07', 'Fake Load 1', 0.03, 0.01
-        ]
-        for elt_name, data in self.creations.items():
-            creator = getattr(self.net, f'create_{elt_name}s')
-            creator(data)
-            SimUtils.save_record(data, f'{elt_name}_creation')
-            self.selected_fakes[data.index] = pd.DataFrame(columns=data.index)
+        # self.creations['line'].loc['F_UG1_R06_R15'] = [
+        #     'VL06', 'R06', 'VL15', 'R15', 'Fake Line 1', 0.11097, 0.0114345, 0, 0, 0, 0
+        # ]
+        # self.creations['line'].loc['F_UG1_R14_C12'] = [
+        #     'VL14', 'R14', 'VL32', 'C12', 'Fake Line 2', 0.22194, 0.022869, 0, 0, 0, 0
+        # ]
+        # self.creations['load'].loc['F_LDR07'] = [
+        #     'VL07', 'R07', 'Fake Load 1', 0.03, 0.01
+        # ]
+        # for elt_name, data in self.creations.items():
+        #     creator = getattr(self.net, f'create_{elt_name}s')
+        #     creator(data)
+        #     SimUtils.save_record(data, f'{elt_name}_creation')
+        #     self.selected_fakes[data.index] = pd.DataFrame(columns=data.index)
 
     def disconnect_elts(self):
         # Disconnecting a random number of elts in the network ?
@@ -67,11 +85,9 @@ class TopologyObfuscator():
 
 # TODO - Improve fake elements connection, grouping elts together to create compartments for instance
     def connect_fakes(self) -> None:
-        for cdf in self.creations.values():
-            selected = cdf.sample(frac=random.random()).index
-            for elt_id in selected:
-                self.net.connect(elt_id)
-                self.selected_fakes.loc[self.scen_id, elt_id] = True
+        for elt_id in random.sample(self.created_elts, 2):
+            self.net.connect(elt_id)
+            self.selected_fakes.loc[self.scen_id, elt_id] = True
         self.selected_fakes.fillna(value=False, inplace=True)
 
 
