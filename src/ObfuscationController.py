@@ -20,8 +20,8 @@ class ObfSimulator:
                 return SimUtils.create_cigre_lv(filepath)
             case _:
                 return nw.create_empty()
-            
-    def save_obf_results(self, top_obf:TopologyObfuscator, analyser:ScenarioAnalyser):
+
+    def save_obf_results(self, top_obf: TopologyObfuscator, analyser: ScenarioAnalyser) -> None:
         top_obf.save_obf_params()
         analyser.save_results()
 
@@ -48,4 +48,4 @@ class ObfSimulator:
 
 if __name__ == '__main__':
     obf_controller = ObfSimulator('data/CIGRE_LV.zip')
-    obf_controller.run_obfuscation(0.3, 0.1, 2, 5)
+    obf_controller.run_obfuscation(0.3, 0.1, 5, 5)

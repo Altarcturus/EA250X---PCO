@@ -40,12 +40,12 @@ class ScenarioAnalyser:
         self.net.remove_variant(cap_variant)
         self.results.loc[f'{scen_id}_I{n_iter:03d}'] = tmp_res
 
-    def add_empty_result(self, scen_id: str, n_iter: int):
+    def add_empty_result(self, scen_id: str, n_iter: int) -> None:
         self.results.loc[f'{scen_id}_I{n_iter:03d}'] = [
             0 for _ in self.results.columns]
 
 # TODO - Link analysis to obf_params to see how to select the best obf net in the end
-    def save_results(self):
+    def save_results(self) -> None:
         group_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
         agg_res_df = self.results.groupby(group_keys).mean()
         distances = pd.Series(index=agg_res_df.index, name='Distance')
@@ -55,6 +55,7 @@ class ScenarioAnalyser:
             distances[idx] = distance
         agg_res_df['Distance'] = distances
         SimUtils.save_record(agg_res_df, 'analysis')
+        SimUtils.save_record(self.results, 'full_results')
 
 
 if __name__ == '__main__':

@@ -1,3 +1,6 @@
-,F_UG1_R14_C12,F_UG1_R06_R15,F_LDR07
-T001,True,True,False
-T002,False,True,True
+,UG2_R17_I02,UG1_R06_R15,LDR07,UG2_R14_C12,LDC04,LDC09,LDR13
+T001,True,True,True,True,False,False,False
+T002,False,False,False,True,True,True,True
+T003,True,True,False,False,False,True,True
+T004,True,True,False,False,True,True,False
+T005,True,False,True,True,False,True,False
