@@ -48,4 +48,4 @@ class ObfSimulator:
 
 if __name__ == '__main__':
     obf_controller = ObfSimulator('data/CIGRE_LV.zip')
-    obf_controller.run_obfuscation(0.3, 0.1, 5, 5)
+    obf_controller.run_obfuscation(0.3, 0.1, 10, 10)

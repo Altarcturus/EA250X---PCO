@@ -46,14 +46,21 @@ class ScenarioAnalyser:
 
 # TODO - Link analysis to obf_params to see how to select the best obf net in the end
     def save_results(self) -> None:
-        group_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
-        agg_res_df = self.results.groupby(group_keys).mean()
+        scen_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
+        agg_res_df = self.results.groupby(scen_keys).mean()
         distances = pd.Series(index=agg_res_df.index, name='Distance')
         for idx in agg_res_df.index:
             distance = SimUtils.minkowski_rel(
                 agg_res_df.iloc[0], agg_res_df.loc[idx])
             distances[idx] = distance
         agg_res_df['Distance'] = distances
+        print(distances.pop('InitialState'))
+        dist_per_topo = distances.groupby(
+            distances.index.str[:4]).mean()
+        dist_per_noise = distances.groupby(
+            distances.index.str[-4:]).mean()
+        SimUtils.save_record(pd.DataFrame(dist_per_topo), 'topology_analysis')
+        SimUtils.save_record(pd.DataFrame(dist_per_noise), 'noise_analysis')
         SimUtils.save_record(agg_res_df, 'analysis')
         SimUtils.save_record(self.results, 'full_results')
 

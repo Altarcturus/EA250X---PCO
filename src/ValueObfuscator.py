@@ -41,7 +41,7 @@ class ValueObfuscator():
     def set_noise_params(self) -> None:
         # scale_noise = int(self.scen_id[-3:])*random.random()/500
         self.noise_params.loc[len(self.noise_params)] = [
-            self.scen_id, 'line', 'length', 0.02*int(self.scen_id[-3:]), 0.01
+            self.scen_id, 'line', 'length', 0.3*int(self.scen_id[-3:]), 0.01
         ]
         # self.noise_params.loc[len(self.noise_params)] = [
         #     self.scen_id, 'line', 'x', 0.0, scale_noise]
@@ -109,6 +109,7 @@ class ValueObfuscator():
         # Copying the df to avoid modifying it
         noisy_df = df.copy()
         for _, row in params.iterrows():
+            print(row['loc'], row['scale'])
             # Line length is specific because not stored directly
             if row['elt_name'] == 'line' and row['arg_name'] == 'length':
                 noisy_df['r'] = noisy_df['r'].apply(
