@@ -6,20 +6,20 @@ import pandas as pd
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
+from SimData import SimData
 from ValueObfuscator import ValueObfuscator
 from old.cigre_lv import create_cigre_lv
 from ScenarioAnalyser import ScenarioAnalyser
-from SimUtils import SimUtils
+from SimUtils import fill_false
 
 
 class TopologyObfuscator():
-    def __init__(self, net: nw.Network, analyser: ScenarioAnalyser) -> None:
-        self.net = net
+    def __init__(self, sim_data: SimData) -> None:
+        self.net = sim_data.get_net()
         self.scen_id = 'T000'
-        self.analyser = analyser
-        self.value_obf = ValueObfuscator(net, analyser)
+        self.value_obf = ValueObfuscator(sim_data)
         self.created_elts = []
-        self.selected_fakes = pd.DataFrame(dtype=bool)
+        self.sim_data = sim_data
 
     def update_scen_id(self) -> None:
         next_id = int(self.scen_id[-3:])+1
@@ -28,20 +28,23 @@ class TopologyObfuscator():
 
     def save_obf_params(self) -> None:
         self.value_obf.save_noise_params()
-        SimUtils.save_record(self.selected_fakes, 'fake_elt_selection')
+        #save_record(self.sim_data, 'fake_elt_selection')
 
-    def obfuscate(self, n_topo: int, n_noise: int, n_iter: int) -> None:
+    def obfuscate(self, analyser: ScenarioAnalyser, n_topo: int, n_noise: int, n_iter: int) -> None:
         self.create_elts()
         for _ in range(n_topo):
             self.update_scen_id()
             self.net.clone_variant('InitialState', self.scen_id)
             self.net.set_working_variant(self.scen_id)
 
-            self.connect_fakes()
-            self.value_obf.obfuscate(n_noise, n_iter)
+            #self.connect_fakes()
+            self.sim_data.update_data('topo_choices', self.connect_fakes)
+            self.value_obf.obfuscate(analyser, n_noise, n_iter)
 
             self.net.set_working_variant('InitialState')
             self.net.remove_variant(self.scen_id)
+        self.sim_data.update_data('topo_choices', fill_false)
+        # selected_fakes.fillna(value=False, inplace=True)
 
 # TODO - Use an input file to create the fake elements, csv or json
     def create_elts(self) -> None:
@@ -61,22 +64,24 @@ class TopologyObfuscator():
         pass
 
 # TODO - Improve fake elements connection, grouping elts together to create compartments for instance
-    def connect_fakes(self) -> None:
+    def connect_fakes(self, topo_choices) -> pd.DataFrame:
         for elt_id in random.sample(self.created_elts, int(0.5*len(self.created_elts))):
             self.net.connect(elt_id)
-            self.selected_fakes.loc[self.scen_id, elt_id] = True
-        self.selected_fakes.fillna(value=False, inplace=True)
+            topo_choices.loc[self.scen_id, elt_id] = True
+        return topo_choices
 
 
 if __name__ == '__main__':
-    start = time.time()
-    network = create_cigre_lv('data/CIGRE_LV_data.xlsx')
-    grid_loading = time.time()
-    analyser = ScenarioAnalyser(network, 0.3, 0.1)
-    top_obf = TopologyObfuscator(network, analyser)
-    analyser.calculate_capacity()
-    top_obf.obfuscate(5, 5, 10)
-    analyser.save_results()
-    end = time.time()
-    print(
-        f'Runtimes: loading {grid_loading-start}, obfuscating {end-grid_loading}')
+    # start = time.time()
+    # network = create_cigre_lv('data/CIGRE_LV_data.xlsx')
+    # grid_loading = time.time()
+    # sim_data = SimData(network)
+    # analyser = ScenarioAnalyser(network, 0.3, 0.1)
+    # top_obf = TopologyObfuscator(sim_data)
+    # analyser.calculate_capacity()
+    # top_obf.obfuscate(analyser, 5, 5, 10)
+    # analyser.save_results()
+    # end = time.time()
+    # print(
+    #     f'Runtimes: loading {grid_loading-start}, obfuscating {end-grid_loading}')
+    pass
