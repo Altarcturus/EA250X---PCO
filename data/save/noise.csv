@@ -1,4 +1,4 @@
-,scenario_id,elt_name,arg_name,loc,scale
+id,scenario_id,elt_name,arg_name,loc,scale
 0,T001_N001,line,length,0.3,0.01
 1,T001_N002,line,length,0.6,0.01
 2,T001_N003,line,length,0.8999999999999999,0.01

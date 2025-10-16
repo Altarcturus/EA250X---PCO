@@ -15,7 +15,7 @@ class ScenarioAnalyser:
 
     def init_results(self) -> pd.DataFrame:
         bus_ids = [SimUtils.get_real_bus_id(bid, self.net)
-                   for bid in self.net.get_buses()['name'].index]
+                   for bid in self.net.get_buses().name.index]
         return pd.DataFrame(columns=bus_ids, dtype=int)
 
 # TODO - Refine lf calculations, add limits not to overcome
@@ -48,7 +48,7 @@ class ScenarioAnalyser:
     def save_results(self) -> None:
         scen_keys = self.results.index.map(lambda idx: idx.split('_I', 1)[0])
         agg_res_df = self.results.groupby(scen_keys).mean()
-        distances = pd.Series(index=agg_res_df.index, name='Distance')
+        distances = pd.Series(index=agg_res_df.index, name='distance')
         for idx in agg_res_df.index:
             distance = SimUtils.minkowski_rel(
                 agg_res_df.iloc[0], agg_res_df.loc[idx])

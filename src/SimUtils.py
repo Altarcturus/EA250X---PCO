@@ -5,8 +5,30 @@ import pypowsybl.loadflow as lf
 
 from zipfile import ZipFile
 
+LINE_DATA = pd.DataFrame({
+    'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    'r_ohm_per_km': [0.162, 0.2647, 0.822, 0.4917, 1.3207, 2.0167],
+    'x_ohm_per_km': [0.0832, 0.0823, 0.0847, 0.2847, 0.321, 0.3343],
+    'max_i_ka': [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    'type': ['cs', 'cs', 'cs', 'ol', 'ol', 'ol']}, index=pd.Index(['UG1', 'UG2', 'UG3', 'OH1', 'OH2', 'OH3'], name='id'))
+
 
 class SimUtils:
+
+    @staticmethod
+    def apply_ln(df: pd.DataFrame, params: pd.DataFrame) -> pd.DataFrame:
+        noisy_df = df.copy()
+        for _, row in params.iterrows():
+            # Line length is specific because not stored directly
+            if row['elt_name'] == 'line' and row['arg_name'] == 'length':
+                noisy_df['r'] = noisy_df['r'].apply(
+                    lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
+                noisy_df['x'] = noisy_df.apply(SimUtils.get_x_from_r, axis=1)
+            else:
+                noisy_df[row['arg_name']] = noisy_df[row['arg_name']].apply(
+                    lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
+        return noisy_df
+
 
     # TODO - Check for operational limits in the pandapower creation file -> used as limits for us too
     @staticmethod
@@ -44,6 +66,12 @@ class SimUtils:
             return buses_at_voltage.index[buses_at_voltage['bus_id'] == bus_id][0]
 
     @staticmethod
+    def get_x_from_r(row: pd.Series) -> float:
+        line_id = str(row.name)[:3]
+        line_length = row['r']/LINE_DATA.loc[line_id, 'r_ohm_per_km']
+        return line_length*LINE_DATA.loc[line_id, 'x_ohm_per_km']
+
+    @staticmethod
     def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
         mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
 
@@ -66,7 +94,7 @@ class SimUtils:
     @staticmethod
     def save_record(data: pd.DataFrame, name: str) -> None:
         filepath = f'data/save/{name}.csv'
-        data.to_csv(filepath)
+        data.to_csv(filepath, index_label='id')
 
 
 if __name__ == '__main__':

@@ -4,16 +4,8 @@ import pandas as pd
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
-from old.cigre_lv import create_cigre_lv
 from ScenarioAnalyser import ScenarioAnalyser
 from SimUtils import SimUtils
-
-LINE_DATA = pd.DataFrame({
-    'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-    'r_ohm_per_km': [0.162, 0.2647, 0.822, 0.4917, 1.3207, 2.0167],
-    'x_ohm_per_km': [0.0832, 0.0823, 0.0847, 0.2847, 0.321, 0.3343],
-    'max_i_ka': [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-    'type': ['cs', 'cs', 'cs', 'ol', 'ol', 'ol']}, index=pd.Index(['UG1', 'UG2', 'UG3', 'OH1', 'OH2', 'OH3'], name='id'))
 
 # TODO - Rework the process to avoid useless repetitions and df creations
 
@@ -39,7 +31,6 @@ class ValueObfuscator():
         self.scen_id = f'{new_base_variant}_N000'
 
     def set_noise_params(self) -> None:
-        # scale_noise = int(self.scen_id[-3:])*random.random()/500
         self.noise_params.loc[len(self.noise_params)] = [
             self.scen_id, 'line', 'length', 0.3*int(self.scen_id[-3:]), 0.01
         ]
@@ -78,12 +69,10 @@ class ValueObfuscator():
         for i in range(n_iter):
             variant = f'{self.scen_id}_I{i+1:03d}'
             print(variant)
-            # heart of the method
-            # print(elt_df)
             for elt_name, params in scen_noise_params.groupby('elt_name'):
                 noisy_elt_df = self.apply_ln(elt_df, params)
                 getattr(self.net, f'create_{elt_name}s')(noisy_elt_df)
-            # print(self.net.get_lines())
+
             for nid in noisy_elts_ids:
                 self.net.connect(nid)
                 self.net.disconnect(nid[:-2])
@@ -95,7 +84,6 @@ class ValueObfuscator():
             else:
                 self.analyser.add_empty_result(self.scen_id, i)
 
-            # print(self.selected_noisy.columns.to_list())
             for nid in self.net.get_lines().index:
                 if nid[-2:] == '_N':
                     self.net.remove_elements(nid)
@@ -109,12 +97,11 @@ class ValueObfuscator():
         # Copying the df to avoid modifying it
         noisy_df = df.copy()
         for _, row in params.iterrows():
-            print(row['loc'], row['scale'])
             # Line length is specific because not stored directly
             if row['elt_name'] == 'line' and row['arg_name'] == 'length':
                 noisy_df['r'] = noisy_df['r'].apply(
                     lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
-                noisy_df['x'] = noisy_df.apply(self.get_x_from_r, axis=1)
+                noisy_df['x'] = noisy_df.apply(SimUtils.get_x_from_r, axis=1)
             else:
                 noisy_df[row['arg_name']] = noisy_df[row['arg_name']].apply(
                     lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
@@ -146,11 +133,6 @@ class ValueObfuscator():
             df.rename(columns={col: f'connectable_{col}'}, inplace=True)
         df.index = df.index.map(lambda i: f'{i}_N')
         return df
-
-    def get_x_from_r(self, row: pd.Series) -> float:
-        line_id = str(row.name)[:3]
-        line_length = row['r']/LINE_DATA.loc[line_id, 'r_ohm_per_km']
-        return line_length*LINE_DATA.loc[line_id, 'x_ohm_per_km']
 
 
 if __name__ == '__main__':
