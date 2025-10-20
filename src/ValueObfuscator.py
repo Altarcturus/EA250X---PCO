@@ -4,6 +4,7 @@ import pandas as pd
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
+from copy import deepcopy
 from SimData import SimData
 from ScenarioAnalyser import ScenarioAnalyser
 from SimUtils import apply_ln, fill_false, get_real_bus_id, save_record
@@ -22,20 +23,9 @@ class ValueObfuscator():
         next_id = int(self.scen_id[-3:])+1
         self.scen_id = f'{self.scen_id[:-3]}{next_id:03d}'
 
-    def set_base_variant(self, new_base_variant) -> None:
+    def set_base_variant(self, new_base_variant: str) -> None:
         self.base_variant = new_base_variant
         self.scen_id = f'{new_base_variant}_N000'
-
-    def set_noise_params(self, tweaks: pd.DataFrame) -> pd.DataFrame:
-        tweaks.loc[len(tweaks)] = [
-            self.scen_id, 'line', 'length', 0.3*int(self.scen_id[-3:]), 0.01
-        ]
-        # self.noise_params.loc[len(self.noise_params)] = [
-        #     self.scen_id, 'line', 'x', 0.0, scale_noise]
-        # self.noise_params.loc[len(self.noise_params)] = [
-        #     self.scen_id, 'load', 'p0', 0.0, 0.0
-        # ]
-        return tweaks
 
     def save_noise_params(self) -> None:
         # save_record(self.noise_params, 'noise')
@@ -46,11 +36,22 @@ class ValueObfuscator():
         for _ in range(n_scen):
             self.update_scen_id()
             print(self.scen_id)
-            self.sim_data.update_data('tweaks', self.set_noise_params)
-            # self.set_noise_params()
+            self.sim_data.update_data('tweaks', self.set_noise_params, 10)
+            self.sim_data.update_data('noise_choices', self.select_noisy_ids)
             self.run_iterations(analyser, n_iter)
         self.sim_data.update_data('noise_choices', fill_false)
-        # self.selected_noisy.fillna(value=False, inplace=True)
+
+    def set_noise_params(self, tweaks: pd.DataFrame, pct: float) -> pd.DataFrame:
+        noise_mag = pct*int(self.scen_id[-3:])/100
+        tweaks.loc[len(tweaks)] = [
+            self.scen_id, 'line', 'length', noise_mag, noise_mag/100
+        ]
+        # self.noise_params.loc[len(self.noise_params)] = [
+        #     self.scen_id, 'line', 'x', 0.0, scale_noise]
+        # self.noise_params.loc[len(self.noise_params)] = [
+        #     self.scen_id, 'load', 'p0', 0.0, 0.0
+        # ]
+        return tweaks
 
     def select_noisy_ids(self, noise_choices: pd.DataFrame) -> pd.DataFrame:
         noisy_elts_ids = noise_choices.sample(
@@ -59,10 +60,6 @@ class ValueObfuscator():
         return noise_choices
 
     def run_iterations(self, analyser: ScenarioAnalyser, n_iter: int) -> None:
-        self.sim_data.update_data('noise_choices', self.select_noisy_ids)
-        tmp = self.sim_data.get_noise_choices().loc[self.scen_id].notna()
-        noisy_elts_ids = tmp[tmp].index.to_list()  # type: ignore
-
         elt_df = self.get_update_df('line')
         scen_noise_params = self.sim_data.get_tweaks().loc[self.sim_data.get_tweaks()[
             'scenario_id'] == self.scen_id]
@@ -77,39 +74,31 @@ class ValueObfuscator():
                 noisy_elt_df = apply_ln(elt_df, params)
                 getattr(self.net, f'create_{elt_name}s')(noisy_elt_df)
 
-            for nid in noisy_elts_ids:
+            for nid in elt_df.index:
                 self.net.connect(nid)
                 self.net.disconnect(nid[:-2])
 
             # Performing calculations on the whole network
             analyser.analyse(self.scen_id, i)
 
-            for nid in self.net.get_lines().index:
-                if nid[-2:] == '_N':
-                    self.net.remove_elements(nid)
-                    if nid in noisy_elts_ids:
-                        self.net.connect(nid[:-2])
+            for nid in elt_df.index:
+                self.net.remove_elements(nid)
+                self.net.connect(nid[:-2])
 
         self.sim_data.update_data('cap_results', analyser.agg_results)
-        print(self.sim_data.cap_results)
         self.net.set_working_variant(self.base_variant)
         self.net.remove_variant(self.scen_id)
-
-    def remove_duplicates(self) -> None:
-        for elt_name in self.sim_data.get_tweaks()['elt_name']:
-            # Deleting noisy, reconnecting real elts
-            for i in getattr(self.net, f'get_{elt_name}s')().index:
-                if i[-2:] == '_N':
-                    self.net.remove_elements(i)
-                    self.net.connect(i[:-2])
 
     def get_update_df(self, elt_name: str) -> pd.DataFrame:
         cols_to_keep = {
             'line': ['voltage_level1_id', 'bus1_id', 'voltage_level2_id', 'bus2_id', 'r', 'x', 'b1', 'g1', 'b2', 'g2'],
             'load': ['voltage_level_id', 'bus_id', 'p0', 'q0']
         }
-        df: pd.DataFrame = getattr(self.net, f'get_{elt_name}s')()
-        df = df.loc[df.loc[:, df.columns.str.startswith('connected')].all(axis=1)]
+        df: pd.DataFrame = deepcopy(getattr(self.net, f'get_{elt_name}s')())
+        df = df.loc[df.loc[:, df.columns.str.startswith(
+            'connected')].all(axis=1)]
+        # The fraction of noisy elements has to be chosen from outside
+        df = df.sample(frac=0.5)
         df = df[cols_to_keep[elt_name]]
         for col in df.columns[df.columns.str.startswith('bus')]:
             df[col] = df[col].apply(get_real_bus_id, args=(self.net,))

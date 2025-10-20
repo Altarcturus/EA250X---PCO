@@ -18,8 +18,8 @@ class TopologyObfuscator():
         self.net = sim_data.get_net()
         self.scen_id = 'T000'
         self.value_obf = ValueObfuscator(sim_data)
-        self.created_elts = []
         self.sim_data = sim_data
+        self.created_elts = self.sim_data.get_modified_ids()
 
     def update_scen_id(self) -> None:
         next_id = int(self.scen_id[-3:])+1
@@ -28,36 +28,20 @@ class TopologyObfuscator():
 
     def save_obf_params(self) -> None:
         self.value_obf.save_noise_params()
-        #save_record(self.sim_data, 'fake_elt_selection')
+        # save_record(self.sim_data, 'fake_elt_selection')
 
     def obfuscate(self, analyser: ScenarioAnalyser, n_topo: int, n_noise: int, n_iter: int) -> None:
-        self.create_elts()
         for _ in range(n_topo):
             self.update_scen_id()
             self.net.clone_variant('InitialState', self.scen_id)
             self.net.set_working_variant(self.scen_id)
 
-            #self.connect_fakes()
             self.sim_data.update_data('topo_choices', self.connect_fakes)
             self.value_obf.obfuscate(analyser, n_noise, n_iter)
 
             self.net.set_working_variant('InitialState')
             self.net.remove_variant(self.scen_id)
         self.sim_data.update_data('topo_choices', fill_false)
-        # selected_fakes.fillna(value=False, inplace=True)
-
-# TODO - Use an input file to create the fake elements, csv or json
-    def create_elts(self) -> None:
-        created_ids = []
-        for fname in os.listdir('data/params'):
-            if fname.endswith('creation.csv'):
-                elt_name = fname.split('_')[0]
-                creator = getattr(self.net, f'create_{elt_name}s')
-                data = pd.read_csv(
-                    f'data/params/{elt_name}_creation.csv', index_col='id')
-                creator(data)
-                created_ids += data.index.to_list()
-        self.created_elts = created_ids
 
     def disconnect_elts(self):
         # Disconnecting a random number of elts in the network ?
