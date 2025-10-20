@@ -4,13 +4,9 @@ import argparse
 from SimData import SimData
 from SimUtils import load_network
 from ScenarioAnalyser import ScenarioAnalyser
-from TopologyObfuscator import TopologyObfuscator
+from NetObfuscator import NetObfuscator
 from ResultsAnalyser import ResultsAnalyser
 
-
-def save_obf_results(top_obf: TopologyObfuscator, analyser: ScenarioAnalyser) -> None:
-    top_obf.save_obf_params()
-    # analyser.save_results()
 
 
 def print_runtimes(runtimes: dict[str, float]) -> None:
@@ -27,9 +23,9 @@ def main():
     net = load_network('data/CIGRE_LV.zip', 'CIGRE')
     sim_data = SimData(net, 'data/params')
     analyser = ScenarioAnalyser(sim_data, args.cap[0], args.cap[1])
-    top_obf = TopologyObfuscator(sim_data)
-    analyser.calculate_capacity()
-    top_obf.obfuscate(
+    obfuscator = NetObfuscator(sim_data)
+    analyser.analyse()
+    obfuscator.obfuscate(
         analyser, args.simloops[0], args.simloops[1], args.simloops[2])
     obf_time = time.time()
     runtimes['Obfuscation'] = obf_time - start
@@ -41,10 +37,12 @@ def main():
     res_analyser = ResultsAnalyser(sim_data)
     best_scen, score = res_analyser.find_best_result()
     obf_net = res_analyser.update_net_from_params(best_scen)
-    print(sim_data.cap_results)
-    print(sim_data.tweaks)
+    
+    print('Best scenario: ', best_scen)
     print(res_analyser.distances)
-    # print(obf_net.get_lines())
+    
+    obf_net.save('data/obf_net/obf_net.xml', format='CGMES')
+    sim_data.save_data('data/save')
 
 
 parser = argparse.ArgumentParser()

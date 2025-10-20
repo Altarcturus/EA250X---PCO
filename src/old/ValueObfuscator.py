@@ -79,7 +79,7 @@ class ValueObfuscator():
                 self.net.disconnect(nid[:-2])
 
             # Performing calculations on the whole network
-            analyser.analyse(self.scen_id, i)
+            # analyser.analyse(self.scen_id, i)
 
             for nid in elt_df.index:
                 self.net.remove_elements(nid)

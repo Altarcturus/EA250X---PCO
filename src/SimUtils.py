@@ -4,6 +4,7 @@ import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
 from zipfile import ZipFile
+from typing import Iterable
 
 LINE_DATA = pd.DataFrame({
     'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -17,19 +18,21 @@ def apply_ln(df: pd.DataFrame, params: pd.DataFrame) -> pd.DataFrame:
     noisy_df = df.copy()
     for _, row in params.iterrows():
         # Line length is specific because not stored directly
-        if row['elt_name'] == 'line' and row['arg_name'] == 'length':
+        if row.elt_name == 'line' and row.arg_name == 'length':
             noisy_df['r'] = noisy_df['r'].apply(
-                lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
+                lambda x: x*(1+np.random.laplace(row.avg_pct, row.scale)))
             noisy_df['x'] = noisy_df.apply(get_x_from_r, axis=1)
         else:
-            noisy_df[row['arg_name']] = noisy_df[row['arg_name']].apply(
-                lambda x: x*(1+np.random.laplace(row['loc'], row['scale'])))
+            noisy_df[row.arg_name] = noisy_df[row.arg_name].apply(
+                lambda x: x*(1+np.random.laplace(row.avg_pct, row.scale)))
     return noisy_df
 
+def connect_elts(net: nw.Network, elts) -> None:
+    for e in elts:
+        net.connect(e)
 
 # TODO - Check for operational limits in the pandapower creation file -> used as limits for us too
 def create_cigre_lv(filepath: str) -> nw.Network:
-
     with ZipFile(filepath) as z:
         data_files = [f for f in z.namelist() if f.endswith('.csv')]
         df_list = []
@@ -51,8 +54,20 @@ def create_cigre_lv(filepath: str) -> nw.Network:
     lf.run_ac(net)
     return net
 
+
 def fill_false(df: pd.DataFrame) -> pd.DataFrame:
     return df.fillna(value=False, inplace=False)
+
+
+def get_noise_args(n_args: pd.Series) -> list[str]:
+    res = []
+    for arg in n_args:
+        if arg == 'length':
+            res.extend(['r', 'x'])
+        else:
+            res.append(arg)
+    return res
+
 
 def get_real_bus_id(bus_id: str, net: nw.Network) -> str:
     if bus_id == '':
@@ -61,7 +76,7 @@ def get_real_bus_id(bus_id: str, net: nw.Network) -> str:
         bus_list = net.get_buses()
         vl_id = str(bus_list.loc[bus_id, 'voltage_level_id'])
         buses_at_voltage = net.get_bus_breaker_topology(vl_id).buses
-        return buses_at_voltage.index[buses_at_voltage['bus_id'] == bus_id][0]
+        return buses_at_voltage.index[buses_at_voltage.bus_id == bus_id][0]
 
 
 def get_x_from_r(row: pd.Series) -> float:
@@ -104,10 +119,3 @@ def save_record(data: pd.DataFrame, name: str) -> None:
     filepath = f'data/save/{name}.csv'
     data.to_csv(filepath, index_label='id')
 
-
-if __name__ == '__main__':
-    net = create_cigre_lv('data/CIGRE_LV.zip')
-    net.update_loads(id='LDC19', p0=0.5)
-    print(lf.Parameters())
-    res = lf.run_ac(net)[0]
-    print(res.status)

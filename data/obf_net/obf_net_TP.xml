@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rdf:RDF xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#">
-    <md:FullModel rdf:about="urn:uuid:Default_N_TOPOLOGY_2025-10-16T12:06:12Z_1_1D__FM">
-        <md:Model.scenarioTime>2025-10-16T12:06:12Z</md:Model.scenarioTime>
-        <md:Model.created>2025-10-16T12:06:12Z</md:Model.created>
+    <md:FullModel rdf:about="urn:uuid:Default_N_TOPOLOGY_2025-10-20T14:31:38Z_1_1D__FM">
+        <md:Model.scenarioTime>2025-10-20T14:31:38Z</md:Model.scenarioTime>
+        <md:Model.created>2025-10-20T14:34:00Z</md:Model.created>
         <md:Model.description>TP Model</md:Model.description>
         <md:Model.version>1</md:Model.version>
-        <md:Model.DependentOn rdf:resource="urn:uuid:Default_N_EQUIPMENT_2025-10-16T12:06:12Z_1_1D__FM"/>
+        <md:Model.DependentOn rdf:resource="urn:uuid:Default_N_EQUIPMENT_2025-10-20T14:31:38Z_1_1D__FM"/>
         <md:Model.profile>http://entsoe.eu/CIM/Topology/4/1</md:Model.profile>
         <md:Model.modelingAuthoritySet>powsybl.org</md:Model.modelingAuthoritySet>
     </md:FullModel>
@@ -295,11 +295,20 @@
     <cim:Terminal rdf:about="#_OH3_C09_C20_ACLS_T_2">
         <cim:Terminal.TopologicalNode rdf:resource="#_C20"/>
     </cim:Terminal>
+    <cim:Terminal rdf:about="#_UG2_R17_I02_ACLS_T_1">
+        <cim:Terminal.TopologicalNode rdf:resource="#_R17"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:about="#_UG2_R17_I02_ACLS_T_2">
+        <cim:Terminal.TopologicalNode rdf:resource="#_I02"/>
+    </cim:Terminal>
     <cim:Terminal rdf:about="#_LDR16_EC_T_1">
         <cim:Terminal.TopologicalNode rdf:resource="#_R16"/>
     </cim:Terminal>
     <cim:Terminal rdf:about="#_LDR15_EC_T_1">
         <cim:Terminal.TopologicalNode rdf:resource="#_R15"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:about="#_LDR13_EC_T_1">
+        <cim:Terminal.TopologicalNode rdf:resource="#_R13"/>
     </cim:Terminal>
     <cim:Terminal rdf:about="#_LDR11_EC_T_1">
         <cim:Terminal.TopologicalNode rdf:resource="#_R11"/>
@@ -346,6 +355,9 @@
     <cim:Terminal rdf:about="#_OH2_C15_C16_ACLS_T_2">
         <cim:Terminal.TopologicalNode rdf:resource="#_C16"/>
     </cim:Terminal>
+    <cim:Terminal rdf:about="#_LDC09_EC_T_1">
+        <cim:Terminal.TopologicalNode rdf:resource="#_C09"/>
+    </cim:Terminal>
     <cim:Terminal rdf:about="#_UG2_R14_C12_ACLS_T_1">
         <cim:Terminal.TopologicalNode rdf:resource="#_R14"/>
     </cim:Terminal>
@@ -378,6 +390,12 @@
     </cim:Terminal>
     <cim:Terminal rdf:about="#_OH3_C11_C12_ACLS_T_2">
         <cim:Terminal.TopologicalNode rdf:resource="#_C12"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:about="#_UG1_R06_R15_ACLS_T_1">
+        <cim:Terminal.TopologicalNode rdf:resource="#_R06"/>
+    </cim:Terminal>
+    <cim:Terminal rdf:about="#_UG1_R06_R15_ACLS_T_2">
+        <cim:Terminal.TopologicalNode rdf:resource="#_R15"/>
     </cim:Terminal>
     <cim:Terminal rdf:about="#_OH3_C11_C13_ACLS_T_1">
         <cim:Terminal.TopologicalNode rdf:resource="#_C11"/>

@@ -1,109 +1,100 @@
 import random
 import numpy as np
 import pandas as pd
-import pypowsybl.network as nw
-import pypowsybl.loadflow as lf
 
+from RuntimeTracker import RuntimeTracker
 from copy import deepcopy
 from SimData import SimData
 from ScenarioAnalyser import ScenarioAnalyser
-from SimUtils import apply_ln, fill_false, get_real_bus_id, save_record
-
-MAX_NB_NOISE = 1000
-# TODO - Rework the process to avoid useless repetitions and df creations
+from SimUtils import apply_ln, connect_elts, fill_false, get_real_bus_id
 
 
-class ValueObfuscator():
+COLS_TO_KEEP = {
+    'line': ['voltage_level1_id', 'bus1_id', 'voltage_level2_id', 'bus2_id', 'r', 'x', 'b1', 'g1', 'b2', 'g2'],
+    'load': ['voltage_level_id', 'bus_id', 'p0', 'q0'],
+    'generator': ['voltage_level_id', 'bus_id', 'max_p', 'min_p', 'target_p', 'target_q', 'target_v', 'rated_s', 'voltage_regulator_on']
+}
+
+
+class NetObfuscator():
     def __init__(self, sim_data: SimData) -> None:
         self.net = sim_data.get_net()
-        self.base_variant = 'InitialState'
-        self.scen_id = 0
+        self.top_id = 0
+        self.val_id = 0
         self.sim_data = sim_data
-        self.created_elts = self.sim_data.get_modified_ids()
 
-    def update_scen_id(self) -> None:
-        next_id = int(self.scen_id[-3:])+1
-        # self.scen_id = f'{self.scen_id[:-3]}{next_id:03d}'
-
-    def set_base_variant(self, new_base_variant: str) -> None:
-        self.base_variant = new_base_variant
-        # self.scen_id = f'{new_base_variant}_N000'
-
-    def save_noise_params(self) -> None:
-        # save_record(self.noise_params, 'noise')
-        # save_record(self.selected_noisy, 'noisy_elt_selection')
-        pass
+    def get_scen_id(self) -> str:
+        if self.val_id != 0:
+            return f'T{self.top_id:03d}_N{self.val_id:03d}'
+        else:
+            return f'T{self.top_id:03d}'
 
     def obfuscate(self, analyser: ScenarioAnalyser, n_topo: int, n_noise: int, n_iter: int) -> None:
         for t in range(n_topo):
-            self.update_scen_id()
-            self.scen_id = (t+1)*(MAX_NB_NOISE**2)
+            self.top_id = t+1
             self.net.clone_variant('InitialState', 'TopObf')
             self.net.set_working_variant('TopObf')
+            connect_elts(self.net, self.select_ids('topo_choices'))
 
-            self.sim_data.update_data('topo_choices', self.connect_fakes)
             for n in range(n_noise):
-                self.scen_id
-                self.update_scen_id()
-                print(self.scen_id)
-                self.sim_data.update_data('tweaks', self.set_noise_params, 10)
-                self.sim_data.update_data(
-                    'noise_choices', self.select_noisy_ids)
+                self.val_id = n+1
                 self.run_iterations(analyser, n_iter)
-            self.sim_data.update_data('noise_choices', fill_false)
 
+            self.sim_data.update_data('noise_choices', fill_false)
             self.net.set_working_variant('InitialState')
             self.net.remove_variant('TopObf')
+            self.val_id = 0
+
         self.sim_data.update_data('topo_choices', fill_false)
+        self.top_id = 0
 
-    def connect_fakes(self, topo_choices) -> pd.DataFrame:
-        for elt_id in random.sample(self.created_elts, int(0.5*len(self.created_elts))):
-            self.net.connect(elt_id)
-            topo_choices.loc[self.scen_id//(MAX_NB_NOISE**2), elt_id] = True
-        return topo_choices
+    def select_ids(self, df_name: str) -> list[str]:
+        choices: pd.DataFrame = getattr(self.sim_data, df_name)
+        selected_elts_ids = choices.sample(
+            frac=0.5, axis=1).columns.to_list()
+        choices.loc[self.get_scen_id(), selected_elts_ids] = True
+        setattr(self.sim_data, df_name, choices)
+        return selected_elts_ids
 
-    def set_noise_params(self, tweaks: pd.DataFrame, pct: float) -> pd.DataFrame:
-        noise_mag = pct*((self.scen_id//MAX_NB_NOISE) % MAX_NB_NOISE)/100
-        tweaks.loc[len(tweaks)] = [
-            self.scen_id//MAX_NB_NOISE, 'line', 'length', noise_mag, noise_mag/100
-        ]
-        # self.noise_params.loc[len(self.noise_params)] = [
-        #     self.scen_id, 'line', 'x', 0.0, scale_noise]
-        # self.noise_params.loc[len(self.noise_params)] = [
-        #     self.scen_id, 'load', 'p0', 0.0, 0.0
-        # ]
-        return tweaks
+    def set_noise_params(self, pct: float) -> pd.DataFrame:
+        tweaks = self.sim_data.get_tweaks()
+        noise_mag = pct*self.val_id/100
+        noise_args = pd.read_csv(
+            'data/params/noise_args.csv', index_col='id')
+        for idx, args in noise_args.iterrows():
+            tweaks.loc[f'{self.get_scen_id()}_{idx}'] = [
+                args.elt_name, args.arg_name, noise_mag, noise_mag/100
+            ]
+        self.sim_data.set_tweaks(tweaks)
+        return tweaks.filter(like=self.get_scen_id(), axis=0)
 
-    def select_noisy_ids(self, noise_choices: pd.DataFrame) -> pd.DataFrame:
-        noisy_elts_ids = noise_choices.sample(
-            frac=0.5, axis='columns').columns.to_list()
-        noise_choices.loc[self.scen_id//MAX_NB_NOISE, noisy_elts_ids] = True
-        return noise_choices
-
+    @RuntimeTracker
     def run_iterations(self, analyser: ScenarioAnalyser, n_iter: int) -> None:
-        elt_df = self.get_update_df('line')
-        scen_noise_params = self.sim_data.get_tweaks().loc[self.sim_data.get_tweaks()[
-            'scenario_id'] == self.scen_id//MAX_NB_NOISE]
-
+        noisy_idx = []
+        update_dict = {}
+        noise_params = self.set_noise_params(10)
+        selected_idx = self.select_ids('noise_choices')
+    
+        for elt_name in noise_params.elt_name.unique():
+            update_df = self.get_update_df(elt_name, selected_idx)
+            update_dict[elt_name] = update_df
+            noisy_idx += update_df.index.to_list()
+        
         self.net.clone_variant('TopObf', 'ValObf')
         self.net.set_working_variant('ValObf')
 
         for i in range(n_iter):
-            variant = f'{self.scen_id}_I{i+1:03d}'
-            variant =
-            print(variant)
-            for elt_name, params in scen_noise_params.groupby('elt_name'):
-                noisy_elt_df = apply_ln(elt_df, params)
+            for elt_name, params in noise_params.groupby('elt_name'):
+                noisy_elt_df = apply_ln(update_dict[elt_name], params)
                 getattr(self.net, f'create_{elt_name}s')(noisy_elt_df)
 
-            for nid in elt_df.index:
+            for nid in noisy_idx:
                 self.net.connect(nid)
                 self.net.disconnect(nid[:-2])
 
-            # Performing calculations on the whole network
-            analyser.analyse(self.scen_id, i)
+            analyser.analyse(f'{self.get_scen_id()}_I{i+1:03d}', 'ValObf')
 
-            for nid in elt_df.index:
+            for nid in noisy_idx:
                 self.net.remove_elements(nid)
                 self.net.connect(nid[:-2])
 
@@ -111,17 +102,12 @@ class ValueObfuscator():
         self.net.set_working_variant('TopObf')
         self.net.remove_variant('ValObf')
 
-    def get_update_df(self, elt_name: str) -> pd.DataFrame:
-        cols_to_keep = {
-            'line': ['voltage_level1_id', 'bus1_id', 'voltage_level2_id', 'bus2_id', 'r', 'x', 'b1', 'g1', 'b2', 'g2'],
-            'load': ['voltage_level_id', 'bus_id', 'p0', 'q0']
-        }
+    def get_update_df(self, elt_name: str, sel_idx: list[str]) -> pd.DataFrame:
         df: pd.DataFrame = deepcopy(getattr(self.net, f'get_{elt_name}s')())
-        df = df.loc[df.loc[:, df.columns.str.startswith(
-            'connected')].all(axis=1)]
-        # The fraction of noisy elements has to be chosen from outside
-        df = df.sample(frac=0.5)
-        df = df[cols_to_keep[elt_name]]
+        connected_cols = df.columns[df.columns.str.startswith('connected')]
+        df = df.loc[df[connected_cols].all(axis=1)].filter(sel_idx, axis=0)
+        df = df[COLS_TO_KEEP[elt_name]]
+
         for col in df.columns[df.columns.str.startswith('bus')]:
             df[col] = df[col].apply(get_real_bus_id, args=(self.net,))
             df.rename(columns={col: f'connectable_{col}'}, inplace=True)

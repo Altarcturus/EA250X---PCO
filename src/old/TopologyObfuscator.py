@@ -7,7 +7,7 @@ import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
 from SimData import SimData
-from ValueObfuscator import ValueObfuscator
+from old.ValueObfuscator import ValueObfuscator
 from old.cigre_lv import create_cigre_lv
 from ScenarioAnalyser import ScenarioAnalyser
 from SimUtils import fill_false
