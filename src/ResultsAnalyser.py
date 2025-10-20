@@ -13,22 +13,21 @@ from SimUtils import apply_ln, connect_elts, get_noise_args, load_network, minko
 class ResultsAnalyser:
     def __init__(self, sim_data: SimData) -> None:
         self.net = sim_data.get_net()
-        self.sim_data = sim_data
+        self.cap_results = sim_data.get_cap_results()
         self.distances = self.calculate_distances()
         self.noise_values = sim_data.get_tweaks()
         self.noise_params = sim_data.get_noise_choices()
         self.topo_params = sim_data.get_topo_choices()
 
     def calculate_distances(self) -> pd.DataFrame:
-        agg_res_df = self.sim_data.get_cap_results()
         distances = pd.DataFrame(
-            index=agg_res_df.index,
+            index=self.cap_results.index,
             columns=['distance'],
             dtype=float
         )
-        for idx in agg_res_df.index:
+        for idx in self.cap_results.index:
             distances.loc[idx] = minkowski_rel(
-                agg_res_df.iloc[0], agg_res_df.loc[idx])
+                self.cap_results.iloc[0], self.cap_results.loc[idx])
         distances.drop('InitialState', inplace=True)
         return distances
 
