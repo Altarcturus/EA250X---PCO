@@ -1,11 +1,3 @@
 ,UG1_R06_R15,UG2_R14_C12,UG2_R17_I02,UG2_I02_C09,LDR07,LDR13,LDC04,LDC09
-T001,False,False,False,True,True,True,False,True
-T002,False,True,False,True,False,False,True,True
-T003,True,False,True,False,False,True,False,True
-T004,False,False,False,True,True,True,False,True
-T005,True,False,True,True,True,False,False,False
-T006,True,False,True,False,False,True,False,True
-T007,False,True,False,False,True,True,True,False
-T008,False,True,False,True,False,False,True,True
-T009,True,True,False,True,True,False,False,False
-T010,True,False,True,False,True,True,False,False
+T001,True,True,False,False,False,True,True,False
+T002,False,True,True,False,False,False,True,True

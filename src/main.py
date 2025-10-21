@@ -8,7 +8,6 @@ from NetObfuscator import NetObfuscator
 from ResultsAnalyser import ResultsAnalyser
 
 
-
 def print_runtimes(runtimes: dict[str, float]) -> None:
     res = 'Runtimes: \n'
     for k, v in runtimes.items():
@@ -37,10 +36,10 @@ def main():
     res_analyser = ResultsAnalyser(sim_data)
     best_scen, score = res_analyser.find_best_result()
     obf_net = res_analyser.update_net_from_params(best_scen)
-    
+
     print('Best scenario: ', best_scen)
     print(res_analyser.distances)
-    
+
     obf_net.save('data/obf_net/obf_net.xml', format='CGMES')
     sim_data.save_data('data/save')
 

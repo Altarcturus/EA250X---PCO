@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rdf:RDF xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#">
-    <md:FullModel rdf:about="urn:uuid:Default_N_EQUIPMENT_2025-10-20T14:31:38Z_1_1D__FM">
-        <md:Model.scenarioTime>2025-10-20T14:31:38Z</md:Model.scenarioTime>
-        <md:Model.created>2025-10-20T14:34:00Z</md:Model.created>
+    <md:FullModel rdf:about="urn:uuid:Default_N_EQUIPMENT_2025-10-21T13:30:48Z_1_1D__FM">
+        <md:Model.scenarioTime>2025-10-21T13:30:48Z</md:Model.scenarioTime>
+        <md:Model.created>2025-10-21T13:30:54Z</md:Model.created>
         <md:Model.description>EQ Model</md:Model.description>
         <md:Model.version>1</md:Model.version>
         <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/1</md:Model.profile>
@@ -1009,36 +1009,36 @@
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R02_R03">
         <cim:IdentifiedObject.name>Line R02-R03</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.00793848898306</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00407705113204</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00734978545645</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00377470462949</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R03_R04">
         <cim:IdentifiedObject.name>Line R03-R04</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.00567</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002912</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00734066481396</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00377002044766</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R04_R05">
         <cim:IdentifiedObject.name>Line R04-R05</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.0079297786255</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00407257766445</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00567</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.002912</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R05_R06">
         <cim:IdentifiedObject.name>Line R05-R06</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.00567</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002912</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00738166555002</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00379107761581</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R06_R07">
         <cim:IdentifiedObject.name>Line R06-R07</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.00567</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002912</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00736550034491</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00378277548578</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
@@ -1058,29 +1058,29 @@
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R09_R10">
         <cim:IdentifiedObject.name>Line R09-R10</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.00794212382606</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00407891791561</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.00567</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.002912</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R03_R11">
         <cim:IdentifiedObject.name>Line R03-R11</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02466</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002541</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.03224504392902</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.0033225732613</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R04_R12">
         <cim:IdentifiedObject.name>Line R04-R12</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02877</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002965</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.03738338047261</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00385203445989</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R12_R13">
         <cim:IdentifiedObject.name>Line R12-R13</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.0401925348568</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.0041414935552</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.03735554519728</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00384916627519</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
@@ -1093,15 +1093,15 @@
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R14_R15">
         <cim:IdentifiedObject.name>Line R14-R15</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.03455664484693</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00356076376951</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.03192626097192</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00328972543105</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R06_R16">
         <cim:IdentifiedObject.name>Line R06-R16</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.03451801447389</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00355678324323</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.03199575309882</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00329688599449</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
@@ -1114,85 +1114,85 @@
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG3_R10_R18">
         <cim:IdentifiedObject.name>Line R10-R18</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02466</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.002541</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.0320925414174</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.00330685919471</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG2_I01_I02">
         <cim:IdentifiedObject.name>Line I01-I02</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.07415704978662</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.02305676311839</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.05294</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01646</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C01_C02">
         <cim:IdentifiedObject.name>Line C01-C02</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02055956148832</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.0119042244371</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.01907039607769</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.0110419804013</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C02_C03">
         <cim:IdentifiedObject.name>Line C02-C03</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02056607168832</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01190799391838</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.014751</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.008541</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C03_C04">
         <cim:IdentifiedObject.name>Line C03-C04</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02063953388123</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01195052937967</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.014751</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.008541</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C04_C05">
         <cim:IdentifiedObject.name>Line C04-C05</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02073301041142</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01200465337428</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.01909505780734</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01105625982865</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C05_C06">
         <cim:IdentifiedObject.name>Line C05-C06</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02065317818164</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01195842958778</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.014751</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.008541</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C06_C07">
         <cim:IdentifiedObject.name>Line C06-C07</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02052623102404</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01188492571191</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.01910811816564</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01106382192751</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C07_C08">
         <cim:IdentifiedObject.name>Line C07-C08</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02063447493483</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01194760019106</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.014751</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.008541</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH1_C08_C09">
         <cim:IdentifiedObject.name>Line C08-C09</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.02069339590448</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01198171611553</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.014751</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.008541</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH2_C03_C10">
         <cim:IdentifiedObject.name>Line C03-C10</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.039621</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00963</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.05133402111882</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01247688406083</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH2_C10_C11">
         <cim:IdentifiedObject.name>Line C10-C11</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.039621</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00963</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.05118995133724</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.0124418674788</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
@@ -1212,78 +1212,78 @@
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH3_C10_C14">
         <cim:IdentifiedObject.name>Line C10-C14</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.08497063004015</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01408522914783</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.07875095307074</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01305421907648</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH2_C05_C15">
         <cim:IdentifiedObject.name>Line C05-C15</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.039621</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00963</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.05154699881049</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01252864891207</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH2_C15_C16">
         <cim:IdentifiedObject.name>Line C15-C16</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.039621</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.00963</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.05101752277318</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.0123999582117</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH3_C15_C17">
         <cim:IdentifiedObject.name>Line C15-C17</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.060501</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.010029</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.07877228937783</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01305775590767</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH3_C16_C18">
         <cim:IdentifiedObject.name>Line C16-C18</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.060501</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.010029</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.07854202593342</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01301958609091</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH3_C08_C19">
         <cim:IdentifiedObject.name>Line C08-C19</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.08471434258093</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.014042745438</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.060501</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.010029</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_OH3_C09_C20">
         <cim:IdentifiedObject.name>Line C09-C20</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.0852341903366</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01412891844574</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.060501</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.010029</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG1_R06_R15">
         <cim:IdentifiedObject.name>Fake Line 1</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.03168358354688</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01627206266111</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.02924506898636</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01501968975102</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG2_R14_C12">
         <cim:IdentifiedObject.name>Fake Line 2</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.05188088268479</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01613070134098</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.04808215924313</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01494960976845</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG2_R17_I02">
         <cim:IdentifiedObject.name>Fake Line 3</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.03891484215867</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.01209932568817</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.0277935</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.0086415</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>
     <cim:ACLineSegment rdf:ID="_UG2_I02_C09">
         <cim:IdentifiedObject.name>Fake Line 4</cim:IdentifiedObject.name>
-        <cim:ACLineSegment.r>0.037058</cim:ACLineSegment.r>
-        <cim:ACLineSegment.x>0.011522</cim:ACLineSegment.x>
+        <cim:ACLineSegment.r>0.04822654855487</cim:ACLineSegment.r>
+        <cim:ACLineSegment.x>0.01499450300743</cim:ACLineSegment.x>
         <cim:ACLineSegment.bch>0</cim:ACLineSegment.bch>
         <cim:ConductingEquipment.BaseVoltage rdf:resource="#_0.4_BV"/>
     </cim:ACLineSegment>

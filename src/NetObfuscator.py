@@ -22,6 +22,8 @@ class NetObfuscator():
         self.top_id = 0
         self.val_id = 0
         self.sim_data = sim_data
+        self.noise_args = pd.read_csv(
+            'data/params/noise_args.csv', index_col='id')
 
     def get_scen_id(self) -> str:
         if self.val_id != 0:
@@ -34,7 +36,7 @@ class NetObfuscator():
             self.top_id = t+1
             self.net.clone_variant('InitialState', 'TopObf')
             self.net.set_working_variant('TopObf')
-            connect_elts(self.net, self.select_ids('topo_choices'))
+            connect_elts(self.net, self.select_ids('topo_choices', 0.5))
 
             for n in range(n_noise):
                 self.val_id = n+1
@@ -48,10 +50,10 @@ class NetObfuscator():
         self.sim_data.update_data('topo_choices', fill_false)
         self.top_id = 0
 
-    def select_ids(self, df_name: str) -> list[str]:
+    def select_ids(self, df_name: str, prop: float) -> list[str]:
         choices: pd.DataFrame = getattr(self.sim_data, df_name)
         selected_elts_ids = choices.sample(
-            frac=0.5, axis=1).columns.to_list()
+            frac=prop, axis=1).columns.to_list()
         choices.loc[self.get_scen_id(), selected_elts_ids] = True
         setattr(self.sim_data, df_name, choices)
         return selected_elts_ids
@@ -59,27 +61,24 @@ class NetObfuscator():
     def set_noise_params(self, pct: float) -> pd.DataFrame:
         tweaks = self.sim_data.get_tweaks()
         noise_mag = pct*self.val_id/100
-        noise_args = pd.read_csv(
-            'data/params/noise_args.csv', index_col='id')
-        for idx, args in noise_args.iterrows():
+        for idx, args in self.noise_args.iterrows():
             tweaks.loc[f'{self.get_scen_id()}_{idx}'] = [
                 args.elt_name, args.arg_name, noise_mag, noise_mag/100
             ]
         self.sim_data.set_tweaks(tweaks)
         return tweaks.filter(like=self.get_scen_id(), axis=0)
 
-    @RuntimeTracker
     def run_iterations(self, analyser: ScenarioAnalyser, n_iter: int) -> None:
         noisy_idx = []
         update_dict = {}
         noise_params = self.set_noise_params(10)
-        selected_idx = self.select_ids('noise_choices')
-    
+        selected_idx = self.select_ids('noise_choices', 0.5)
+
         for elt_name in noise_params.elt_name.unique():
             update_df = self.get_update_df(elt_name, selected_idx)
             update_dict[elt_name] = update_df
             noisy_idx += update_df.index.to_list()
-        
+
         self.net.clone_variant('TopObf', 'ValObf')
         self.net.set_working_variant('ValObf')
 
