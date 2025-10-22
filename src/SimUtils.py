@@ -27,11 +27,14 @@ def apply_ln(df: pd.DataFrame, params: pd.DataFrame) -> pd.DataFrame:
                 lambda x: x*(1+np.random.laplace(row.avg_pct, row.scale)))
     return noisy_df
 
+
 def connect_elts(net: nw.Network, elts) -> None:
     for e in elts:
         net.connect(e)
 
 # TODO - Check for operational limits in the pandapower creation file -> used as limits for us too
+
+
 def create_cigre_lv(filepath: str) -> nw.Network:
     with ZipFile(filepath) as z:
         data_files = [f for f in z.namelist() if f.endswith('.csv')]
@@ -96,7 +99,7 @@ def load_network(filepath: str, format: str) -> nw.Network:
 
 
 def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
-    mag = sum(np.sqrt(sum(x**2 for x in v)) for v in [vec1, vec2])
+    mag = sum(np.sqrt(sum(x**2 for x in v)) for v in (vec1, vec2))
 
     def minkowski(vec1: pd.Series, vec2: pd.Series, p: int) -> float:
         if p != 0:
@@ -118,4 +121,3 @@ def read_cim(filepath: str) -> nw.Network:
 def save_record(data: pd.DataFrame, name: str) -> None:
     filepath = f'data/save/{name}.csv'
     data.to_csv(filepath, index_label='id')
-

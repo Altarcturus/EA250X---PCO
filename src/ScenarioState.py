@@ -4,6 +4,8 @@ import os
 from typing import Any
 import pandas as pd
 import pypowsybl.network as nw
+import random
+import numpy as np
 
 
 class ScenarioState:
@@ -27,6 +29,15 @@ class ScenarioState:
         self.topo_choices = topo_choices
         self.noise_choices = noise_choices
         self.noise_params = noise_params
+
+    def __str__(self) -> str:
+        res = "Selected elements: \n"
+        selected_fakes = str(self.get_choices_list('topo_choices'))
+        res += f" - Topology: {selected_fakes}\n"
+        selected_noisy = str(self.get_choices_list('noise_choices'))
+        res += f" - Noise: {selected_noisy}\n"
+        res += f"Noise params: \n{self.noise_params}"
+        return res
 
     @classmethod
     def from_json(cls, filepath: str) -> "ScenarioState":
@@ -69,8 +80,19 @@ class ScenarioState:
         """
         lines = net.get_lines()
         topo_choices = lines.connected1 | lines.connected2
+
         noise_choices = pd.Series(False, index=lines.index)
         noise_params = pd.read_csv(f"{params_folder}/noise_args2.csv")
+
+        fake_idx = topo_choices[~topo_choices].index
+        flip_idx = np.random.choice(fake_idx,
+                                    size=int(len(fake_idx)*np.random.random()),
+                                    replace=False)
+        topo_choices.loc[flip_idx] = True
+        noise_choices = noise_choices.combine(
+            topo_choices.sample(frac=random.random()),
+            lambda x, y: x or y, fill_value=False)
+
         return cls(topo_choices, noise_choices, noise_params)
 
     def _create_payload(self) -> dict[str, Any]:
@@ -157,3 +179,4 @@ if __name__ == "__main__":
     scenario_state.to_json()
     key2 = scenario_state.from_json('data/scenario_state.json').get_key()
     print(key1 == key2)
+    print(scenario_state)

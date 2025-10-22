@@ -61,7 +61,7 @@ class Obfucsator:
 
             df = df.loc[df.index.str.endswith('_N')]
 
-            try:
+            if len(df) > 0:
                 for _, row in params.iterrows():
                     # Line length is specific because not stored directly
                     if row.elt_name == 'line' and row.arg_name == 'length':
@@ -75,8 +75,6 @@ class Obfucsator:
                         df = pd.DataFrame(df[row.arg_name])
 
                 getattr(self.net, f'update_{elt_name}s')(df)
-            except ValueError:
-                print("Got a ValueError")
         return self.net
 
     def remove_state(self) -> None:

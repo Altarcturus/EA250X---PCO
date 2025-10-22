@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from copy import deepcopy
 import pandas as pd
 import numpy as np
@@ -8,7 +8,8 @@ from CapacityCalculator import CapacityCalculator
 from ScenarioState import ScenarioState
 from Obfuscator import Obfucsator
 from SimData import SimData
-from SimUtils import load_network
+from ScenarioScore import ScenarioScore
+from SimUtils import load_network, minkowski_rel
 
 
 class BeamSearcher:
@@ -17,37 +18,45 @@ class BeamSearcher:
         self.net = net
         self.obfuscator = Obfucsator(net)
         self.calculator = CapacityCalculator(0.3, 0.1)
-        self.beam_width = 8
-        self.cache: Dict[str, float] = {}
+        self.beam_width = 4
+        self.cache: Dict[str, ScenarioScore] = {}
 
-    def evaluate(self, state: ScenarioState) -> float:
+    def evaluate(self, state: ScenarioState) -> ScenarioScore:
         key = state.get_key()
         if key in self.cache:
             return self.cache[key]
 
+        distances = []
         self.obfuscator.apply_state(state)
-        results = []
         for i in range(10):
             obf_net = self.obfuscator.apply_noise()
-            results.append(self.calculator.analyse(obf_net))
+            distances.append(self.calculator.analyse(obf_net))
         self.obfuscator.remove_state()
 
-        res_df = pd.DataFrame(results)
-        distance = np.sqrt(sum(x**2 for x in res_df.mean()))
-        self.cache[key] = distance
-        return distance
+        obf_sel = (len(state.get_choices_list('noise_choices')) +
+                   len(state.get_choices_list('topo_choices')))
+        obf_tot = (len(state.noise_choices) + len(state.topo_choices))
+
+        score = ScenarioScore(
+            sum(distances)/len(distances),
+            obf_sel/obf_tot,
+            state.noise_params.avg_pct.mean())
+
+        self.cache[key] = score
+        return score
 
     def neighbours(self, state: ScenarioState) -> list[ScenarioState]:
         # Currently, there are 4 new neighbours every time
         neighs = []
+
+        def _flip_elts(choices: pd.Series, nb_flips: Optional[int] = 1):
+            flips = np.random.choice(
+                choices.index, size=nb_flips, replace=False)
+            choices.loc[flips] = ~choices.loc[flips]
+            return choices
+
         # flip one topo element
-        flip_tc = state.topo_choices.copy()
-        flip_topo_elt: str = np.random.choice(flip_tc.index)
-
-        flip_tc.loc[flip_topo_elt] = not flip_tc.loc[flip_topo_elt]
-        print(
-            f"Flipping {flip_topo_elt} from {not flip_tc.loc[flip_topo_elt]} to {flip_tc.loc[flip_topo_elt]}")
-
+        flip_tc = _flip_elts(state.topo_choices.copy())
         new_state = ScenarioState(flip_tc,
                                   state.noise_choices.copy(),
                                   state.noise_params.copy())
@@ -55,10 +64,7 @@ class BeamSearcher:
         neighs.append(new_state)
 
         # flip one noise element
-        flip_nc = state.noise_choices.copy()
-        flip_noise_elt: str = np.random.choice(flip_nc.index)
-        print(f"Flipping {flip_noise_elt}")
-        flip_nc.loc[flip_topo_elt] = not flip_nc.loc[flip_noise_elt]
+        flip_nc = _flip_elts(state.noise_choices.copy())
         new_state = ScenarioState(state.topo_choices.copy(),
                                   flip_nc,
                                   state.noise_params.copy())
@@ -71,45 +77,50 @@ class BeamSearcher:
         np_down = state.noise_params.copy()
         np_down.avg_pct *= 0.9
         neighs.append(ScenarioState(state.topo_choices.copy(),
-                                    state.topo_choices.copy(),
+                                    state.noise_choices.copy(),
                                     np_up))
         neighs.append(ScenarioState(state.topo_choices.copy(),
-                                    state.topo_choices.copy(),
+                                    state.noise_choices.copy(),
                                     np_down))
+
         return neighs
 
     def search(self, depth, param_folder):
 
         def _read_params(folder) -> ScenarioState:
             self.obfuscator.create_fakes(folder)
-            return ScenarioState.from_json("data/scenario_state.json")
+            return ScenarioState.from_net(self.net, folder)
+            # return ScenarioState.from_json("data/scenario_state.json")
 
         start_state = _read_params(param_folder)
+        self.calculator.store_base_result(self.net)
 
-        beam = [(start_state, self.evaluate(start_state))]
+        start_score = self.evaluate(start_state)
+        print(start_score)
+
+        beam = [(start_state, start_score)]
         best = beam[0]
 
-        for _ in range(depth):
-            print("New depth level")
-            candidates: list[tuple[ScenarioState, float]] = []
+        for level in range(depth):
+            print(f"Depth level {level}")
+            candidates: list[tuple[ScenarioState, ScenarioScore]] = []
             for state, _ in beam:
                 for nb in self.neighbours(state):
-                    print(f"New neighbour: {nb}")
                     score = self.evaluate(nb)
                     candidates.append((nb, score))
 
-            candidates.sort(key=lambda x: x[1])
+            candidates.sort(key=lambda x: x[1].score, reverse=True)
             beam = [c for c in candidates[:self.beam_width]]
-            print(beam)
-            if beam[0][1] < best[1]:
+            if beam[0][1].score > best[1].score:
                 best = beam[0]
                 best[0].to_json()
-                print("Saving the network!")
+
         return best
 
 
 if __name__ == '__main__':
     net = load_network('data/CIGRE_LV.zip', 'CIGRE')
     searcher = BeamSearcher(net)
-    res = searcher.search(2, "data/params")
-    print(res)
+    res = searcher.search(10, "data/params")
+    print(res[0])
+    print(res[1])
