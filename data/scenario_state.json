@@ -1,118 +1,307 @@
 {
-    "topo": {
-        "False": [
-            "UG1_R06_R15",
-            "UG2_I02_C09",
-            "UG2_R14_C12",
-            "UG2_R17_I02",
-            "UG3_R10_R18"
-        ],
-        "True": [
-            "OH1_C01_C02",
-            "OH1_C02_C03",
-            "OH1_C03_C04",
-            "OH1_C04_C05",
-            "OH1_C05_C06",
-            "OH1_C06_C07",
-            "OH1_C07_C08",
-            "OH1_C08_C09",
-            "OH2_C03_C10",
-            "OH2_C05_C15",
-            "OH2_C10_C11",
-            "OH2_C15_C16",
-            "OH3_C08_C19",
-            "OH3_C09_C20",
-            "OH3_C10_C14",
-            "OH3_C11_C12",
-            "OH3_C11_C13",
-            "OH3_C15_C17",
-            "OH3_C16_C18",
-            "UG1_R01_R02",
-            "UG1_R02_R03",
-            "UG1_R03_R04",
-            "UG1_R04_R05",
-            "UG1_R05_R06",
-            "UG1_R06_R07",
-            "UG1_R07_R08",
-            "UG1_R08_R09",
-            "UG1_R09_R10",
-            "UG2_I01_I02",
-            "UG3_R03_R11",
-            "UG3_R04_R12",
-            "UG3_R06_R16",
-            "UG3_R09_R17",
-            "UG3_R12_R13",
-            "UG3_R13_R14",
-            "UG3_R14_R15"
-        ]
+    "selection": {
+        "0": {
+            "elt_name": "line",
+            "elt_id": "OH1_C01_C02",
+            "connected": true,
+            "noisy": false
+        },
+        "1": {
+            "elt_name": "line",
+            "elt_id": "OH1_C02_C03",
+            "connected": true,
+            "noisy": false
+        },
+        "2": {
+            "elt_name": "line",
+            "elt_id": "OH1_C03_C04",
+            "connected": true,
+            "noisy": false
+        },
+        "3": {
+            "elt_name": "line",
+            "elt_id": "OH1_C04_C05",
+            "connected": true,
+            "noisy": false
+        },
+        "4": {
+            "elt_name": "line",
+            "elt_id": "OH1_C05_C06",
+            "connected": true,
+            "noisy": false
+        },
+        "5": {
+            "elt_name": "line",
+            "elt_id": "OH1_C06_C07",
+            "connected": true,
+            "noisy": true
+        },
+        "6": {
+            "elt_name": "line",
+            "elt_id": "OH1_C07_C08",
+            "connected": true,
+            "noisy": false
+        },
+        "7": {
+            "elt_name": "line",
+            "elt_id": "OH1_C08_C09",
+            "connected": true,
+            "noisy": true
+        },
+        "8": {
+            "elt_name": "line",
+            "elt_id": "OH2_C03_C10",
+            "connected": true,
+            "noisy": false
+        },
+        "9": {
+            "elt_name": "line",
+            "elt_id": "OH2_C05_C15",
+            "connected": true,
+            "noisy": false
+        },
+        "10": {
+            "elt_name": "line",
+            "elt_id": "OH2_C10_C11",
+            "connected": true,
+            "noisy": false
+        },
+        "11": {
+            "elt_name": "line",
+            "elt_id": "OH2_C15_C16",
+            "connected": true,
+            "noisy": false
+        },
+        "12": {
+            "elt_name": "line",
+            "elt_id": "OH3_C08_C19",
+            "connected": true,
+            "noisy": false
+        },
+        "13": {
+            "elt_name": "line",
+            "elt_id": "OH3_C09_C20",
+            "connected": true,
+            "noisy": false
+        },
+        "14": {
+            "elt_name": "line",
+            "elt_id": "OH3_C10_C14",
+            "connected": true,
+            "noisy": false
+        },
+        "15": {
+            "elt_name": "line",
+            "elt_id": "OH3_C11_C12",
+            "connected": true,
+            "noisy": true
+        },
+        "16": {
+            "elt_name": "line",
+            "elt_id": "OH3_C11_C13",
+            "connected": true,
+            "noisy": true
+        },
+        "17": {
+            "elt_name": "line",
+            "elt_id": "OH3_C15_C17",
+            "connected": true,
+            "noisy": false
+        },
+        "18": {
+            "elt_name": "line",
+            "elt_id": "OH3_C16_C18",
+            "connected": true,
+            "noisy": true
+        },
+        "19": {
+            "elt_name": "line",
+            "elt_id": "UG1_C03_C15",
+            "connected": false,
+            "noisy": false
+        },
+        "20": {
+            "elt_name": "line",
+            "elt_id": "UG1_C08_C17",
+            "connected": false,
+            "noisy": false
+        },
+        "21": {
+            "elt_name": "line",
+            "elt_id": "UG1_C14_C19",
+            "connected": false,
+            "noisy": false
+        },
+        "22": {
+            "elt_name": "line",
+            "elt_id": "UG1_R01_R02",
+            "connected": true,
+            "noisy": false
+        },
+        "23": {
+            "elt_name": "line",
+            "elt_id": "UG1_R02_R03",
+            "connected": true,
+            "noisy": false
+        },
+        "24": {
+            "elt_name": "line",
+            "elt_id": "UG1_R03_R04",
+            "connected": true,
+            "noisy": false
+        },
+        "25": {
+            "elt_name": "line",
+            "elt_id": "UG1_R03_R13",
+            "connected": false,
+            "noisy": false
+        },
+        "26": {
+            "elt_name": "line",
+            "elt_id": "UG1_R04_R05",
+            "connected": true,
+            "noisy": false
+        },
+        "27": {
+            "elt_name": "line",
+            "elt_id": "UG1_R05_R06",
+            "connected": true,
+            "noisy": false
+        },
+        "28": {
+            "elt_name": "line",
+            "elt_id": "UG1_R06_R07",
+            "connected": true,
+            "noisy": true
+        },
+        "29": {
+            "elt_name": "line",
+            "elt_id": "UG1_R06_R15",
+            "connected": false,
+            "noisy": false
+        },
+        "30": {
+            "elt_name": "line",
+            "elt_id": "UG1_R07_R08",
+            "connected": true,
+            "noisy": false
+        },
+        "31": {
+            "elt_name": "line",
+            "elt_id": "UG1_R07_R16",
+            "connected": true,
+            "noisy": false
+        },
+        "32": {
+            "elt_name": "line",
+            "elt_id": "UG1_R08_R09",
+            "connected": true,
+            "noisy": false
+        },
+        "33": {
+            "elt_name": "line",
+            "elt_id": "UG1_R09_R10",
+            "connected": true,
+            "noisy": false
+        },
+        "34": {
+            "elt_name": "line",
+            "elt_id": "UG1_R09_R18",
+            "connected": false,
+            "noisy": false
+        },
+        "35": {
+            "elt_name": "line",
+            "elt_id": "UG1_R10_R17",
+            "connected": false,
+            "noisy": false
+        },
+        "36": {
+            "elt_name": "line",
+            "elt_id": "UG1_R16_R18",
+            "connected": false,
+            "noisy": false
+        },
+        "37": {
+            "elt_name": "line",
+            "elt_id": "UG2_I01_I02",
+            "connected": true,
+            "noisy": false
+        },
+        "38": {
+            "elt_name": "line",
+            "elt_id": "UG2_I02_C09",
+            "connected": false,
+            "noisy": false
+        },
+        "39": {
+            "elt_name": "line",
+            "elt_id": "UG2_R14_C12",
+            "connected": true,
+            "noisy": false
+        },
+        "40": {
+            "elt_name": "line",
+            "elt_id": "UG2_R17_I02",
+            "connected": false,
+            "noisy": false
+        },
+        "41": {
+            "elt_name": "line",
+            "elt_id": "UG3_R03_R11",
+            "connected": true,
+            "noisy": false
+        },
+        "42": {
+            "elt_name": "line",
+            "elt_id": "UG3_R04_R12",
+            "connected": true,
+            "noisy": false
+        },
+        "43": {
+            "elt_name": "line",
+            "elt_id": "UG3_R06_R16",
+            "connected": true,
+            "noisy": true
+        },
+        "44": {
+            "elt_name": "line",
+            "elt_id": "UG3_R09_R17",
+            "connected": true,
+            "noisy": false
+        },
+        "45": {
+            "elt_name": "line",
+            "elt_id": "UG3_R10_R18",
+            "connected": true,
+            "noisy": false
+        },
+        "46": {
+            "elt_name": "line",
+            "elt_id": "UG3_R12_R13",
+            "connected": true,
+            "noisy": true
+        },
+        "47": {
+            "elt_name": "line",
+            "elt_id": "UG3_R13_R14",
+            "connected": true,
+            "noisy": false
+        },
+        "48": {
+            "elt_name": "line",
+            "elt_id": "UG3_R14_R15",
+            "connected": true,
+            "noisy": true
+        }
     },
-    "noise": {
-        "False": [
-            "OH1_C01_C02",
-            "OH1_C02_C03",
-            "OH1_C03_C04",
-            "OH1_C04_C05",
-            "OH1_C05_C06",
-            "OH1_C06_C07",
-            "OH1_C07_C08",
-            "OH1_C08_C09",
-            "OH2_C03_C10",
-            "OH2_C05_C15",
-            "OH2_C15_C16",
-            "OH3_C08_C19",
-            "OH3_C09_C20",
-            "OH3_C10_C14",
-            "OH3_C15_C17",
-            "UG1_R01_R02",
-            "UG1_R02_R03",
-            "UG1_R03_R04",
-            "UG1_R05_R06",
-            "UG1_R06_R07",
-            "UG1_R06_R15",
-            "UG1_R07_R08",
-            "UG1_R08_R09",
-            "UG1_R09_R10",
-            "UG2_I01_I02",
-            "UG2_I02_C09",
-            "UG2_R14_C12",
-            "UG2_R17_I02",
-            "UG3_R03_R11",
-            "UG3_R04_R12",
-            "UG3_R06_R16",
-            "UG3_R09_R17",
-            "UG3_R10_R18",
-            "UG3_R12_R13",
-            "UG3_R13_R14",
-            "UG3_R14_R15"
-        ],
-        "True": [
-            "OH2_C10_C11",
-            "OH3_C11_C12",
-            "OH3_C11_C13",
-            "OH3_C16_C18",
-            "UG1_R04_R05"
-        ]
-    },
-    "noise_params": {
-        "id": {
-            "0": "P001",
-            "1": "P002"
-        },
-        "elt_name": {
-            "0": "line",
-            "1": "load"
-        },
-        "arg_name": {
-            "0": "length",
-            "1": "p0"
-        },
-        "avg_pct": {
-            "0": 0.14641,
-            "1": 0.29282
-        },
-        "scale": {
-            "0": 0.001,
-            "1": 0.002
+    "params": {
+        "0": {
+            "id": "P001",
+            "elt_name": "line",
+            "arg_name": "length",
+            "avg_pct": 11.0,
+            "scale": 1.0
         }
     }
 }

@@ -1,11 +1,12 @@
 import time
 from functools import wraps
+from typing import Callable, TypeVar
 
 # Dig this to help optimisation of loops
 
 
 class RuntimeTracker:
-    def __init__(self, func):
+    def __init__(self, func: Callable):
         self.func = func
         self.total_time = 0
         self.call_count = 0
@@ -20,10 +21,11 @@ class RuntimeTracker:
         self.call_count += 1
 
         print(f"{self.func.__name__} call {self.call_count} took {elapsed:.4f} seconds")
-        print(f"Total time spent on {self.func.__name__}: {self.total_time:.4f} seconds")
+        print(
+            f"Total time spent on {self.func.__name__}: {self.total_time:.4f} seconds")
 
         return result
-    
+
     def __get__(self, instance, owner):
         """Support instance methods."""
         # Return a method bound to the instance

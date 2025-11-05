@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import networkx as nx
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
@@ -88,6 +89,26 @@ def get_x_from_r(row: pd.Series) -> float:
     return line_length*LINE_DATA.loc[line_id, 'x_ohm_per_km']
 
 
+def graph_from_net(net) -> nx.Graph:
+    topo_graph = nx.Graph()
+
+    # Connected lines become edges, vertices are automatically created
+    net_lines: pd.DataFrame = net.get_lines()
+    connected_lines = net_lines.loc[net_lines['connected1']
+                                    & net_lines['connected2']]
+    edges = list(
+        zip(connected_lines['voltage_level1_id'], connected_lines['voltage_level2_id']))
+    topo_graph.add_edges_from(edges)
+
+    # Merging vertices for the trafos, since there is no line between the two sides
+    net_trafos = net.get_2_windings_transformers()
+    for b1, b2 in zip(net_trafos['voltage_level1_id'], net_trafos['voltage_level2_id']):
+        topo_graph = nx.contracted_nodes(
+            topo_graph, b1, b2, self_loops=False)
+
+    return topo_graph
+
+
 def load_network(filepath: str, format: str) -> nw.Network:
     match format:
         case 'CIGRE':
@@ -99,18 +120,23 @@ def load_network(filepath: str, format: str) -> nw.Network:
 
 
 def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
-    mag = sum(np.sqrt(sum(x**2 for x in v)) for v in (vec1, vec2))
+    def _mag():
+        if p != 0:
+            return sum((sum(x**p for x in v)) for v in (vec1, vec2))**(1/p)
+        else:
+            return max(max(x for x in v) for v in zip(vec1, vec2))
 
-    def minkowski(vec1: pd.Series, vec2: pd.Series, p: int) -> float:
+    def minkowski() -> float:
         if p != 0:
             return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
         else:
             return max(np.abs(x-y) for x, y in zip(vec1, vec2))
 
+    mag = _mag()
     if mag != 0.0:
-        return 2*minkowski(vec1, vec2, p)/(mag)
+        return 2*minkowski()/(mag)
     else:
-        return 0.0
+        return mag
 
 
 def read_cim(filepath: str) -> nw.Network:

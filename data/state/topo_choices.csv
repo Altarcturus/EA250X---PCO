@@ -1,0 +1,4 @@
+id,connected,weight
+L1,True,0.1
+L2,False,0.1
+L3,True,0.2
