@@ -45,10 +45,18 @@ class Obfuscator:
         topo_graph = TopologyGraph(self.net)
         res_df = pd.DataFrame()
         pairs = list(combinations(topo_graph.select_vl(qtile=sensitivity), 2))
+        selected_pairs = set()
 
-        for pair in random.sample(pairs, k=nb_lines):
-            line_id, line_data = self.create_fake_line(*pair, type)
-            res_df[line_id] = line_data
+        while len(selected_pairs) < nb_lines:
+            pair = random.choice(pairs)
+            if not topo_graph.get_graph().has_edge(*pair) and pair not in selected_pairs:
+                selected_pairs.add(pair)
+                line_id, line_data = self.create_fake_line(*pair, type)
+                res_df[line_id] = line_data
+
+        # for pair in random.sample(pairs, k=nb_lines):
+        #     line_id, line_data = self.create_fake_line(*pair, type)
+        #     res_df[line_id] = line_data
         self.net.create_lines(res_df.transpose())
 
     def create_fake_line(self, vl1_id: str, vl2_id: str, type: str = 'UG1') -> tuple[str, dict[str, Any]]:

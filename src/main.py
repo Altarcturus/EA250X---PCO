@@ -4,8 +4,8 @@ import argparse
 from SimData import SimData
 from SimUtils import load_network
 from ScenarioAnalyser import ScenarioAnalyser
-from NetObfuscator import NetObfuscator
-from ResultsAnalyser import ResultsAnalyser
+from old.NetObfuscator import NetObfuscator
+from old.ResultsAnalyser import ResultsAnalyser
 
 
 def print_runtimes(runtimes: dict[str, float]) -> None:

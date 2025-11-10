@@ -137,7 +137,7 @@ class ScenarioScore:
 
     @property
     def score(self) -> float:
-        return self.topo_dist + self.noise_dist + self.noise_mag - self.cap_dist
+        return self.topo_dist + (self.noise_dist * self.noise_mag) - self.cap_dist
 
 
 if __name__ == '__main__':

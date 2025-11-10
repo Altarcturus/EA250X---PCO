@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 import networkx as nx
 import pypowsybl.network as nw
+import matplotlib.pyplot as plt
+
+from SimUtils import load_network, normalize
 
 
 class TopologyGraph:
@@ -32,10 +35,11 @@ class TopologyGraph:
 
         # Line weights are impedances
         connected_lines['z'] = connected_lines['r'] + 1j * connected_lines['x']
+        connected_lines['y'] = 1 / connected_lines['z']
 
         # Adding lines as edges
         edges = [(row['voltage_level1_id'], row['voltage_level2_id'],
-                  {'z': row['z']}) for _, row in connected_lines.iterrows()]
+                  {'z': row['z'], 'y': row['y']}) for _, row in connected_lines.iterrows()]
         topo_graph.add_edges_from(edges)
 
         # Merging vertices for the trafos, since there is no line between the two sides
@@ -52,6 +56,7 @@ class TopologyGraph:
 
     def draw(self):
         nx.draw(self.topology, with_labels=True)
+        plt.show()
 
     def choose_topo_flips(self, nb_flips: int = 1) -> list[str]:
         """
@@ -59,14 +64,14 @@ class TopologyGraph:
             The flips must keep the network's connectivity.
         """
 
-        print(f"Flipping {nb_flips} elts (topo).")
+        # print(f"Flipping {nb_flips} elts (topo).")
         while True:
             chosen = set()
             for _ in range(nb_flips):
                 while True:
                     vl_id = self.select_vl(nb=1)[0]
                     tmp = self._substation_elts(vl_id, False)
-                    if tmp not in chosen:
+                    if (tmp not in chosen) and (tmp is not None):
                         break
                 chosen.add(tmp)
             chosen_list = list(chosen)
@@ -74,7 +79,7 @@ class TopologyGraph:
                 return chosen_list
 
     def choose_noise_flips(self, nb_flips: int = 1) -> list[str]:
-        print(f"Flipping {nb_flips} elts (noise).")
+        # print(f"Flipping {nb_flips} elts (noise).")
         chosen = []
         for _ in range(nb_flips):
             vl_id = self.select_vl(qtile=0.8, nb=1)[0]
@@ -82,17 +87,18 @@ class TopologyGraph:
         return chosen
 
     def _analyse_topo(self) -> pd.DataFrame:
-        ctr_names = ['Betweenness', 'Closeness', 'Degree']
-        btw_ctrs = nx.betweenness_centrality(self.topology)
-        cls_ctrs = nx.closeness_centrality(self.topology)
-        deg_ctrs = nx.degree_centrality(self.topology)
-        centralities = [btw_ctrs, cls_ctrs, deg_ctrs]
+        centralities = {}
+        node_ids = pd.Index(self.topology.nodes)
 
-        agg_ctrs = {}
-        for ctr_idx in range(len(ctr_names)):
-            agg_ctrs[ctr_names[ctr_idx]] = centralities[ctr_idx].values()
+        btw_raw = nx.betweenness_centrality(self.topology, weight='r')
+        centralities['Betweenness'] = normalize(pd.Series(btw_raw)).to_dict()
 
-        return pd.DataFrame(agg_ctrs, index=pd.Index(btw_ctrs.keys()))
+        lap_raw = nx.laplacian_centrality(self.topology, weight='r')
+        centralities['Laplacian'] = normalize(pd.Series(lap_raw)).to_dict()
+
+        centralities['Thevenin_Closeness'] = self._thevenin_closeness()
+
+        return pd.DataFrame(centralities, index=node_ids)
 
     def select_vl(self, qtile: float = 0.5, nb: int = 0) -> list[str]:
         """
@@ -106,7 +112,7 @@ class TopologyGraph:
         else:
             return lower_vl.index.to_list()
 
-    def _substation_elts(self, vl_id: str, connected_only: bool) -> str:
+    def _substation_elts(self, vl_id: str, connected_only: bool) -> str | None:
         """
             Get all the elements that are existing at the specified voltage level.
             If connected_only is True, only get the energised elements.
@@ -123,7 +129,7 @@ class TopologyGraph:
                     'connected')]
                 mask = mask & df[connected_cols].all(axis=1)
             res.extend(df.index[mask].unique())
-        return np.random.choice(res)
+        return np.random.choice(res) if len(res) > 0 else None
 
     def _check_flips(self, elts_id: list[str]) -> bool:
         """
@@ -155,3 +161,35 @@ class TopologyGraph:
                 new_topo.add_edge(node1, node2)
 
         return nx.is_connected(new_topo)
+
+    def _thevenin_closeness(self) -> dict:
+        nodes = sorted(list(self.topology.nodes))
+        N = len(nodes)
+        Y_matrix = np.zeros((N, N), dtype=complex)
+
+        for i, ni in enumerate(nodes):
+            for j, nj in enumerate(nodes):
+                if i == j:
+                    # Diagonal: sum of all admittances connected to node
+                    Y_matrix[i, i] = sum(
+                        data['y'] for _, _, data in self.topology.edges(ni, data=True))
+                else:
+                    # Off-diagonals: negative sum of admittances between ni and nj
+                    if self.topology.has_edge(ni, nj):
+                        Y_matrix[i, j] = -self.topology[ni][nj]['y']
+                    else:
+                        Y_matrix[i, j] = 0
+
+        Zth_matrix = np.linalg.pinv(Y_matrix)
+        Zth_df = pd.DataFrame(np.abs(Zth_matrix), index=nodes, columns=nodes)
+        C_raw = (N-1)/Zth_df.sum()
+        # C_norm: pd.Series = (C_raw - min(C_raw)) / (max(C_raw) - min(C_raw))
+        return normalize(C_raw).to_dict()
+
+
+if __name__ == '__main__':
+    net = load_network('data/CIGRE_LV_3.zip', 'CIGRE')
+    graph = TopologyGraph(net)
+    kpis = graph._analyse_topo()
+    kpis['mean'] = kpis.mean(axis=1)
+    print(kpis.sort_values('mean'))

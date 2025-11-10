@@ -185,6 +185,10 @@ def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
         return mag
 
 
+def normalize(dataset: pd.Series) -> pd.Series:
+    return (dataset - min(dataset)) / (max(dataset) - min(dataset))
+
+
 def read_cim(filepath: str) -> nw.Network:
     # 'data/example_cim/CGMES_v2.4.15_SmallGridTestConfiguration_BaseCase_Complete_v3.0.0.zip'
     return nw.load(filepath, {'iidm.import.cgmes.post-processors': 'cgmesGLImport'})
