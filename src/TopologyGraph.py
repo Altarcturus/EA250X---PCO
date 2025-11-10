@@ -9,6 +9,7 @@ class TopologyGraph:
         self.net = net
         self.merges = {}
         self.topology = self.graph_from_net(net)
+        self.kpis = self._analyse_topo()
 
     def graph_from_net(self, net: nw.Network) -> nx.Graph:
         """
@@ -24,12 +25,17 @@ class TopologyGraph:
         net_vl: pd.DataFrame = net.get_voltage_levels()
         topo_graph.add_nodes_from(net_vl.index)
 
-        # Connected lines become edges
-        net_lines: pd.DataFrame = net.get_lines()
+        # Keeping only connected lines
+        net_lines: pd.DataFrame = net.get_lines().copy()
         connected_lines = net_lines.loc[net_lines['connected1']
                                         & net_lines['connected2']]
-        edges = list(
-            zip(connected_lines['voltage_level1_id'], connected_lines['voltage_level2_id']))
+
+        # Line weights are impedances
+        connected_lines['z'] = connected_lines['r'] + 1j * connected_lines['x']
+
+        # Adding lines as edges
+        edges = [(row['voltage_level1_id'], row['voltage_level2_id'],
+                  {'z': row['z']}) for _, row in connected_lines.iterrows()]
         topo_graph.add_edges_from(edges)
 
         # Merging vertices for the trafos, since there is no line between the two sides
@@ -47,17 +53,18 @@ class TopologyGraph:
     def draw(self):
         nx.draw(self.topology, with_labels=True)
 
-    def choose_topo_flips(self, nb_flips: int) -> list[str]:
+    def choose_topo_flips(self, nb_flips: int = 1) -> list[str]:
         """
             Choose a list of topological elements to flip, i.e. connect if disconnected or the opposite.
             The flips must keep the network's connectivity.
         """
 
+        print(f"Flipping {nb_flips} elts (topo).")
         while True:
             chosen = set()
             for _ in range(nb_flips):
                 while True:
-                    vl_id = self._analyse_topo()
+                    vl_id = self.select_vl(nb=1)[0]
                     tmp = self._substation_elts(vl_id, False)
                     if tmp not in chosen:
                         break
@@ -67,33 +74,37 @@ class TopologyGraph:
                 return chosen_list
 
     def choose_noise_flips(self, nb_flips: int = 1) -> list[str]:
+        print(f"Flipping {nb_flips} elts (noise).")
         chosen = []
         for _ in range(nb_flips):
-            vl_id = self._analyse_topo()
+            vl_id = self.select_vl(qtile=0.8, nb=1)[0]
             chosen.append(self._substation_elts(vl_id, True))
         return chosen
 
-    def _analyse_topo(self) -> str:
+    def _analyse_topo(self) -> pd.DataFrame:
+        ctr_names = ['Betweenness', 'Closeness', 'Degree']
+        btw_ctrs = nx.betweenness_centrality(self.topology)
+        cls_ctrs = nx.closeness_centrality(self.topology)
+        deg_ctrs = nx.degree_centrality(self.topology)
+        centralities = [btw_ctrs, cls_ctrs, deg_ctrs]
+
+        agg_ctrs = {}
+        for ctr_idx in range(len(ctr_names)):
+            agg_ctrs[ctr_names[ctr_idx]] = centralities[ctr_idx].values()
+
+        return pd.DataFrame(agg_ctrs, index=pd.Index(btw_ctrs.keys()))
+
+    def select_vl(self, qtile: float = 0.5, nb: int = 0) -> list[str]:
         """
             Analyse the topology to select a voltage level that fulfills the requirements
         """
-
-        # TODO: fine tune the method using centralities to determine the best voltage level to target.
-
-        # Returns a VL with low centrality that can be used to apply changes
-        btw_ctrs = nx.betweenness_centrality(self.topology)
-        cls_ctrs = nx.closeness_centrality(self.topology)
-        # egv_ctrs = nx.eigenvector_centrality(self.topology)
-        deg_ctrs = nx.degree_centrality(self.topology)
-
-        agg_ctrs = {}
-        centralities = [btw_ctrs, cls_ctrs, deg_ctrs]
-        for vl_id in btw_ctrs.keys():
-            values = [d[vl_id] for d in centralities]
-            agg_ctrs[vl_id] = np.mean(values)
-
-        candidates = sorted(agg_ctrs, key=agg_ctrs.get)  # type: ignore
-        return np.random.choice(candidates[:-10])
+        avg_kpis = self.kpis.mean(axis=1)
+        cutoff = avg_kpis.quantile(q=qtile)
+        lower_vl = avg_kpis[avg_kpis <= cutoff]
+        if nb > 0 and nb <= len(lower_vl):
+            return lower_vl.sample(nb, replace=False).index.to_list()
+        else:
+            return lower_vl.index.to_list()
 
     def _substation_elts(self, vl_id: str, connected_only: bool) -> str:
         """
@@ -144,7 +155,3 @@ class TopologyGraph:
                 new_topo.add_edge(node1, node2)
 
         return nx.is_connected(new_topo)
-
-    def _create_fake_line(self, vl_id):
-        # TODO: Create a function to determine a list of fake lines from this voltage level
-        pass

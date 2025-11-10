@@ -20,7 +20,7 @@ class CapacityCalculator:
         self.base_res = pd.Series(index=pd.Index([], dtype=str))
         self.max_dist = max_dist
 
-    def store_base_result(self, net: nw.Network):
+    def store_base_result(self, net: nw.Network) -> None:
         net.set_working_variant('InitialState')
         self.base_res = self._calculate(net, init=True)[0]
 

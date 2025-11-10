@@ -1,0 +1,43 @@
+{
+    "beam":{
+        "dft_depth": 5,
+        "dft_width": 4,
+        "topo_max_speed": 5,
+        "noise_max_speed": 10
+    },
+    "network": {
+        "filepath": "data/CIGRE_LV_3.zip",
+        "format": "CIGRE"
+    },
+    "cap_load": {
+        "p_mw": 0.3,
+        "q_mvar": 0.1,
+        "max_dist": 0.2
+    },
+    "topo": [
+        {
+            "elt_name": "line",
+            "nb_fakes": 15,
+            "sensitivity": 0.5
+        },
+        {
+            "elt_name": "load",
+            "nb_fakes": 15,
+            "sensitivity": 0.5
+        }
+    ],
+    "noise": [
+        {
+            "elt_name": "line",
+            "arg_name": "length",
+            "avg_pct": 10.0,
+            "scale_pct": 1.0
+        },
+        {
+            "elt_name": "load",
+            "arg_name": "p0",
+            "avg_pct": 10.0,
+            "scale_pct": 1.0
+        }
+    ]
+}

@@ -4,7 +4,7 @@ import pandas as pd
 import pypowsybl.network as nw
 
 from typing import Any
-from SimUtils import load_network
+from functools import total_ordering
 
 
 class ScenarioState:
@@ -38,6 +38,24 @@ class ScenarioState:
 
         noise_params = pd.read_csv(filepath)
 
+        return cls(selections, noise_params)
+
+    @classmethod
+    def from_params(cls, net: nw.Network, noise_params: pd.DataFrame):
+        tmp_sel = {}
+        elts_to_select = ['line']
+
+        for elt_name in elts_to_select:
+            df: pd.DataFrame = getattr(net, f"get_{elt_name}s")()
+            connected_cols = df.columns[df.columns.str.startswith('connected')]
+            for idx in df.index:
+                tmp_sel[(elt_name, idx)] = {
+                    'connected': df.loc[idx, connected_cols].all(),
+                    'noisy': False}
+
+        index = pd.MultiIndex.from_tuples(
+            tmp_sel.keys(), names=['elt_name', 'elt_id'])
+        selections = pd.DataFrame(tmp_sel.values(), index=index, dtype=bool)
         return cls(selections, noise_params)
 
     @classmethod
@@ -88,6 +106,38 @@ class ScenarioState:
             "params": np_df.transpose().to_dict()
         }
         return payload
+
+
+@total_ordering
+class ScenarioScore:
+    def __init__(self, topo_dist: float, noise_dist: float, noise_mag: float, cap_dist: float):
+        self.topo_dist = topo_dist
+        self.noise_dist = noise_dist
+        self.noise_mag = noise_mag
+        self.cap_dist = cap_dist
+
+    def __str__(self) -> str:
+        res = "Values:\n"
+        res += f" - distance: {self.cap_dist:.3f}\n"
+        res += f" - obf_topo: {self.topo_dist:.3f}\n"
+        res += f" - obf_noise: {self.noise_dist:.3f}\n"
+        res += f" - noise_mag: {self.noise_mag:.3f}\n"
+        res += f"Score: {self.score:.3f}"
+        return res
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ScenarioScore):
+            return NotImplemented
+        return self.score == other.score
+
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, ScenarioScore):
+            return NotImplemented
+        return self.score < other.score
+
+    @property
+    def score(self) -> float:
+        return self.topo_dist + self.noise_dist + self.noise_mag - self.cap_dist
 
 
 if __name__ == '__main__':

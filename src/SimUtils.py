@@ -46,7 +46,7 @@ def create_cigre_lv(filepath: str) -> nw.Network:
                 df_list.append(df)
 
     net = nw.create_empty()
-    net.create_substations(id='S1')
+    net.create_substations(df_list[8])
     net.create_voltage_levels(df_list[6])
     net.create_buses(df_list[0])
     net.create_lines(df_list[2])
@@ -54,6 +54,7 @@ def create_cigre_lv(filepath: str) -> nw.Network:
     net.create_2_windings_transformers(df_list[5])
     net.create_generators(df_list[1])
     net.create_switches(df_list[4])
+    net.create_extensions('substationPosition', df_list[7])
 
     lf.run_ac(net)
     return net
@@ -61,6 +62,51 @@ def create_cigre_lv(filepath: str) -> nw.Network:
 
 def fill_false(df: pd.DataFrame) -> pd.DataFrame:
     return df.fillna(value=False, inplace=False)
+
+
+def get_bus_in_vl(net: nw.Network, vl_id: str) -> str:
+    buses = net.get_buses()
+    buses_at_voltage = buses.loc[buses['voltage_level_id'] == vl_id]
+    return np.random.choice(buses_at_voltage.index)
+
+
+def create_fake_line(net, vl1_id: str, vl2_id: str, type: str = 'UG1') -> None:
+    def _get_random_bus_and_substation(vl_id):
+        buses = net.get_bus_breaker_topology(vl_id).buses
+        bus_id = np.random.choice(buses.index)
+        sub_id = net.get_voltage_levels().loc[vl_id, 'substation_id']
+        return bus_id, sub_id
+
+    def _haversine(lat1, lon1, lat2, lon2):
+        R = 6371  # Radius of Earth in kilometers
+        lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
+
+        sin_dlat = np.sin((lat2 - lat1) / 2)**2
+        sin_dlon = np.sin((lon2 - lon1) / 2)**2
+        a = sin_dlat + np.cos(lat1) * np.cos(lat2) * sin_dlon
+        c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
+        distance = R * c
+        return distance
+
+    bus1_id, sub1 = _get_random_bus_and_substation(vl1_id)
+    bus2_id, sub2 = _get_random_bus_and_substation(vl2_id)
+
+    positions = net.get_extensions('substationPosition')
+    lat1, lon1 = positions.loc[sub1]
+    lat2, lon2 = positions.loc[sub2]
+    length = _haversine(lat1, lon1, lat2, lon2)
+
+    line_id = f"{type}_{bus1_id}_{bus2_id}"
+    r = LINE_DATA.loc[type, 'r_ohm_per_km']*length
+    x = LINE_DATA.loc[type, 'x_ohm_per_km']*length
+
+    net.create_lines(
+        id=line_id,
+        voltage_level1_id=vl1_id, connectable_bus1_id=bus1_id,
+        voltage_level2_id=vl2_id, connectable_bus2_id=bus2_id,
+        r=r, x=x, g1=0.0, b1=0.0, g2=0.0, b2=0.0
+    )
+    print(f"Created Line {line_id} of length {length:.03f} km.")
 
 
 def get_noise_args(n_args: pd.Series) -> list[str]:
