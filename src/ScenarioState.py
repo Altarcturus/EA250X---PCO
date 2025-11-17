@@ -3,7 +3,7 @@ import hashlib
 import pandas as pd
 import pypowsybl.network as nw
 
-from typing import Any
+from typing import Any, Optional
 from functools import total_ordering
 
 
@@ -69,6 +69,9 @@ class ScenarioState:
             noise_params = np_flat.set_index(np_flat.columns[0])
         return cls(selections, noise_params)
 
+    def add_centralities(self, centralities):
+        self.centralities = centralities
+
     def get_key(self) -> str:
         """
             Returns a hash key representing the state
@@ -110,8 +113,9 @@ class ScenarioState:
 
 @total_ordering
 class ScenarioScore:
-    def __init__(self, topo_dist: float, noise_dist: float, noise_mag: float, cap_dist: float):
+    def __init__(self, topo_dist: float, ctrs_dist: float, noise_dist: float, noise_mag: float, cap_dist: float):
         self.topo_dist = topo_dist
+        self.ctrs_dist = ctrs_dist
         self.noise_dist = noise_dist
         self.noise_mag = noise_mag
         self.cap_dist = cap_dist
@@ -119,6 +123,7 @@ class ScenarioScore:
     def __str__(self) -> str:
         res = "Values:\n"
         res += f" - distance: {self.cap_dist:.3f}\n"
+        res += f" - centralities: {self.ctrs_dist:.3f}\n"
         res += f" - obf_topo: {self.topo_dist:.3f}\n"
         res += f" - obf_noise: {self.noise_dist:.3f}\n"
         res += f" - noise_mag: {self.noise_mag:.3f}\n"
@@ -137,7 +142,10 @@ class ScenarioScore:
 
     @property
     def score(self) -> float:
-        return self.topo_dist + (self.noise_dist * self.noise_mag) - self.cap_dist
+        if self.cap_dist == 0:
+            return 20*self.topo_dist + (self.noise_dist * self.noise_mag)
+        else:
+            return (2*self.topo_dist + (self.noise_dist * self.noise_mag) - self.cap_dist) / self.cap_dist
 
 
 if __name__ == '__main__':

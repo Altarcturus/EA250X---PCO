@@ -5,12 +5,13 @@ import numpy as np
 import pandas as pd
 import pypowsybl.network as nw
 
-from typing import Any
+from typing import Any, Optional
 from copy import deepcopy
 from SimUtils import get_real_bus_id
 from ScenarioState import ScenarioState
 from itertools import combinations
 from TopologyGraph import TopologyGraph
+from ScenarioGraph import ScenarioGraph
 
 LINE_DATA = pd.DataFrame({
     'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -39,27 +40,25 @@ class Obfuscator:
     def create_fake_elts(self, params: pd.DataFrame):
         for _, row in params.iterrows():
             if row.elt_name == 'line':
-                self.create_fake_lines(row.nb_fakes, row.sensitivity)
+                self._create_fake_lines(row.nb_fakes, row.sensitivity)
 
-    def create_fake_lines(self, nb_lines: int, sensitivity: float, type: str = 'UG1'):
-        topo_graph = TopologyGraph(self.net)
+    def _create_fake_lines(self, nb_lines: int, sensitivity: float, type: str = 'UG1') -> None:
+        topo_graph = ScenarioGraph(self.net)
         res_df = pd.DataFrame()
-        pairs = list(combinations(topo_graph.select_vl(qtile=sensitivity), 2))
+        pairs = list(combinations(topo_graph.select_vl(
+            qtile=sensitivity, side='LOWER'), 2))
         selected_pairs = set()
 
         while len(selected_pairs) < nb_lines:
             pair = random.choice(pairs)
-            if not topo_graph.get_graph().has_edge(*pair) and pair not in selected_pairs:
+            if not topo_graph.graph.has_edge(*pair) and pair not in selected_pairs:
                 selected_pairs.add(pair)
-                line_id, line_data = self.create_fake_line(*pair, type)
+                line_id, line_data = self._create_fake_line(*pair, type)
                 res_df[line_id] = line_data
 
-        # for pair in random.sample(pairs, k=nb_lines):
-        #     line_id, line_data = self.create_fake_line(*pair, type)
-        #     res_df[line_id] = line_data
         self.net.create_lines(res_df.transpose())
 
-    def create_fake_line(self, vl1_id: str, vl2_id: str, type: str = 'UG1') -> tuple[str, dict[str, Any]]:
+    def _create_fake_line(self, vl1_id: str, vl2_id: str, type: str = 'UG1') -> tuple[str, dict[str, Any]]:
         data = {
             'voltage_level1_id': vl1_id, 'voltage_level2_id': vl2_id,
             'g1': 0.0, 'b1': 0.0, 'g2': 0.0, 'b2': 0.0
@@ -116,39 +115,79 @@ class Obfuscator:
             self.remove_state()
         return result
 
-    def apply_state(self, state: ScenarioState, topo_only: bool = False) -> None:
+    # def apply_state(self, state: ScenarioState, topo_only: bool = False) -> None:
+    #     """
+    #         Apply a ScenarioState to the network by creating a variant and applying topology/noise
+    #         If an exception occurs, the network is restored to InitialState and the exception re-raised.
+    #     """
+
+    #     self.state = state
+    #     variant = self.state.get_key()
+    #     self.net.clone_variant('InitialState', variant)
+    #     try:
+    #         logger.debug(f"Applying state variant {variant}")
+    #         self.net.set_working_variant(variant)
+
+    #         # Connecting the selected fake elements
+    #         self._update_connections()
+
+    #         if not topo_only:
+    #             # Creating the noisy elements
+    #             self._create_noisy_elts()
+    #     except Exception:
+    #         try:
+    #             self.net.set_working_variant('InitialState')
+    #             self.net.remove_variant(variant)
+    #         except Exception as e:
+    #             logger.warning(f"Failed to cleanup variant after error: {e}")
+    #         raise
+
+    def load_state(self, state: ScenarioState):
+        self.state = state
+
+    def apply_state(self, state_flag: str) -> None:
         """
             Apply a ScenarioState to the network by creating a variant and applying topology/noise
             If an exception occurs, the network is restored to InitialState and the exception re-raised.
         """
 
-        self.state = state
         variant = self.state.get_key()
-        self.net.clone_variant('InitialState', variant)
         try:
-            logger.debug(f"Applying state variant {variant}")
-            self.net.set_working_variant(variant)
-
-            # Connecting the selected fake elements
-            self._update_connections()
-
-            if not topo_only:
-                # Creating the noisy elements
-                self._create_noisy_elts()
+            self.net.clone_variant(
+                'InitialState', variant, may_overwrite=False)
         except Exception:
+            logger.info(
+                f"The variant {variant} already exists, switching to it.")
+        finally:
             try:
-                self.net.set_working_variant('InitialState')
-                self.net.remove_variant(variant)
-            except Exception as e:
-                logger.warning(f"Failed to cleanup variant after error: {e}")
-            raise
+                logger.debug(f"Applying state variant {variant}")
+                self.net.set_working_variant(variant)
+
+                match state_flag:
+                    case 'TOPO':
+                        # Connecting the selected fake elements
+                        self._update_connections()
+                    case 'NOISE':
+                        # Creating the noisy elements
+                        self._create_noisy_elts()
+                    case _:
+                        # Running both modifications at the same time
+                        self._update_connections()
+                        self._create_noisy_elts()
+            except Exception:
+                try:
+                    self.net.set_working_variant('InitialState')
+                    self.net.remove_variant(variant)
+                except Exception as e:
+                    logger.warning(
+                        f"Failed to cleanup variant after error: {e}")
+                raise
 
     def apply_noise(self) -> nw.Network:
         """
             Apply random perturbations to the fake ('_N' suffixed) elements according to state.noise_params.
             Returns the network with updates applied.
         """
-
         n_params = self.state.noise_params
         for elt_name, params in n_params.groupby('elt_name'):
             df: pd.DataFrame = getattr(self.net, f'get_{elt_name}s')().copy()
@@ -171,7 +210,6 @@ class Obfuscator:
                     df[row.arg_name] = df[row.arg_name].apply(
                         lambda x: x + np.random.laplace(x*loc, x*loc*scale))
                     df = pd.DataFrame(df[row.arg_name])
-
             getattr(self.net, f'update_{elt_name}s')(df)
 
         return self.net
@@ -222,7 +260,6 @@ class Obfuscator:
             for col in df.columns[df.columns.str.startswith('bus')]:
                 df[col] = df[col].map(lambda b: get_real_bus_id(b, self.net))
             df.index = df.index.map(lambda i: f'{i}_N')
-
             getattr(self.net, f"create_{elt_name}s")(df)
 
         for nid in sel_idx:

@@ -1,7 +1,7 @@
 {
     "beam":{
         "dft_depth": 10,
-        "dft_width": 4,
+        "dft_width": 6,
         "topo_max_speed": 3,
         "noise_max_speed": 10
     },
@@ -12,13 +12,13 @@
     "cap_load": {
         "p_mw": 0.3,
         "q_mvar": 0.1,
-        "max_dist": 0.2
+        "max_dist": 1.0
     },
     "topo": [
         {
             "elt_name": "line",
-            "nb_fakes": 15,
-            "sensitivity": 0.5
+            "nb_fakes": 30,
+            "sensitivity": 1.0
         },
         {
             "elt_name": "load",

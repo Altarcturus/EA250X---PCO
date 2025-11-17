@@ -8,6 +8,6 @@ net = load_network(
 print(net.get_extensions('substationPosition'))
 obf = Obfuscator(net)
 start = time.time()
-obf.create_fake_lines(nb_lines=15, sensitivity=0.5)
+obf._create_fake_lines(nb_lines=15, sensitivity=0.5)
 print(f"Done in {time.time()-start} s.")
 print(net.get_lines())

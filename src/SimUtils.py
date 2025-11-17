@@ -168,7 +168,7 @@ def load_network(filepath: str, format: str) -> nw.Network:
 def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
     def _mag():
         if p != 0:
-            return sum((sum(x**p for x in v)) for v in (vec1, vec2))**(1/p)
+            return sum((sum(x**p for x in v)) for v in zip(vec1, vec2))**(1/p)
         else:
             return max(max(x for x in v) for v in zip(vec1, vec2))
 
@@ -186,7 +186,8 @@ def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
 
 
 def normalize(dataset: pd.Series) -> pd.Series:
-    return (dataset - min(dataset)) / (max(dataset) - min(dataset))
+    return round(100 * abs(dataset / sum(dataset)), 3)
+    # return round((dataset - min(dataset)) / (max(dataset) - min(dataset)), 3)
 
 
 def read_cim(filepath: str) -> nw.Network:

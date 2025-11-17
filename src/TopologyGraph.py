@@ -11,10 +11,10 @@ class TopologyGraph:
     def __init__(self, net: nw.Network) -> None:
         self.net = net
         self.merges = {}
-        self.topology = self.graph_from_net(net)
-        self.kpis = self._analyse_topo()
+        self.topology = self.graph_from_net()
+        self.centralities = self._analyse_topo()
 
-    def graph_from_net(self, net: nw.Network) -> nx.Graph:
+    def graph_from_net(self) -> nx.Graph:
         """
             Create a graph representing the net's topology: 
              - vertices are voltage levels
@@ -25,11 +25,11 @@ class TopologyGraph:
         topo_graph = nx.Graph()
 
         # Adding voltage_levels as vertices
-        net_vl: pd.DataFrame = net.get_voltage_levels()
+        net_vl: pd.DataFrame = self.net.get_voltage_levels()
         topo_graph.add_nodes_from(net_vl.index)
 
         # Keeping only connected lines
-        net_lines: pd.DataFrame = net.get_lines().copy()
+        net_lines: pd.DataFrame = self.net.get_lines().copy()
         connected_lines = net_lines.loc[net_lines['connected1']
                                         & net_lines['connected2']]
 
@@ -43,7 +43,7 @@ class TopologyGraph:
         topo_graph.add_edges_from(edges)
 
         # Merging vertices for the trafos, since there is no line between the two sides
-        net_trafos = net.get_2_windings_transformers()
+        net_trafos = self.net.get_2_windings_transformers()
         for b1, b2 in zip(net_trafos['voltage_level1_id'], net_trafos['voltage_level2_id']):
             topo_graph = nx.contracted_nodes(
                 topo_graph, b1, b2, self_loops=False)
@@ -53,6 +53,9 @@ class TopologyGraph:
 
     def get_graph(self):
         return self.topology
+
+    def get_centralities(self):
+        return self.centralities
 
     def draw(self):
         nx.draw(self.topology, with_labels=True)
@@ -93,8 +96,8 @@ class TopologyGraph:
         btw_raw = nx.betweenness_centrality(self.topology, weight='r')
         centralities['Betweenness'] = normalize(pd.Series(btw_raw)).to_dict()
 
-        lap_raw = nx.laplacian_centrality(self.topology, weight='r')
-        centralities['Laplacian'] = normalize(pd.Series(lap_raw)).to_dict()
+        # lap_raw = nx.laplacian_centrality(self.topology, weight='y')
+        # centralities['Laplacian'] = normalize(pd.Series(lap_raw)).to_dict()
 
         centralities['Thevenin_Closeness'] = self._thevenin_closeness()
 
@@ -104,7 +107,7 @@ class TopologyGraph:
         """
             Analyse the topology to select a voltage level that fulfills the requirements
         """
-        avg_kpis = self.kpis.mean(axis=1)
+        avg_kpis = self.centralities.mean(axis=1)
         cutoff = avg_kpis.quantile(q=qtile)
         lower_vl = avg_kpis[avg_kpis <= cutoff]
         if nb > 0 and nb <= len(lower_vl):
@@ -163,6 +166,10 @@ class TopologyGraph:
         return nx.is_connected(new_topo)
 
     def _thevenin_closeness(self) -> dict:
+        """
+            Calculate the Z-bus matrix of the net to use it as shortest distance between two nodes of the graph for closeness computation
+        """
+
         nodes = sorted(list(self.topology.nodes))
         N = len(nodes)
         Y_matrix = np.zeros((N, N), dtype=complex)
@@ -183,7 +190,6 @@ class TopologyGraph:
         Zth_matrix = np.linalg.pinv(Y_matrix)
         Zth_df = pd.DataFrame(np.abs(Zth_matrix), index=nodes, columns=nodes)
         C_raw = (N-1)/Zth_df.sum()
-        # C_norm: pd.Series = (C_raw - min(C_raw)) / (max(C_raw) - min(C_raw))
         return normalize(C_raw).to_dict()
 
 
