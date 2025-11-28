@@ -4,7 +4,7 @@ import networkx as nx
 import pypowsybl.network as nw
 import matplotlib.pyplot as plt
 
-from SimUtils import normalize, minkowski_rel, load_network
+from SimUtils import normalize, minkowski, load_network
 
 
 class ScenarioGraph:
@@ -28,8 +28,20 @@ class ScenarioGraph:
             raise ValueError(
                 f"{cat} is not recognized as a type of centrality")
 
-    def distance(self, cat: str, name: str, other: "ScenarioGraph") -> float:
-        return minkowski_rel(self.get_centralities(cat, name), other.get_centralities(cat, name), p=2)
+    def distance(self, cat: str, name: str, bus_list: list[str], other: "ScenarioGraph") -> float:
+        if cat == 'NODE':
+            vl_list = list(map(lambda x: self.merges.get(x, x), bus_list))
+            own_filtered_ctrs = self.get_centralities(cat, name)
+            own_filtered_ctrs = own_filtered_ctrs[~own_filtered_ctrs.index.isin(
+                vl_list)]
+            other_filtered_ctrs = other.get_centralities(
+                cat, name)
+            other_filtered_ctrs = other_filtered_ctrs[~other_filtered_ctrs.index.isin(
+                vl_list)]
+            res = minkowski(own_filtered_ctrs, other_filtered_ctrs, p=2)
+            return res
+        else:
+            return minkowski(self.get_centralities(cat, name), other.get_centralities(cat, name), p=2)
 
     def choose_topo_flips(self, net, nb_flips: int = 1) -> list[str]:
         """
@@ -42,7 +54,7 @@ class ScenarioGraph:
             chosen = set()
             for _ in range(nb_flips):
                 while True:
-                    vl_id = self.select_vl(nb=1)[0]
+                    vl_id = self.select_node(nb=1)[0]
                     tmp = self._substation_elts(net, vl_id, False)
                     if (tmp not in chosen) and (tmp is not None):
                         break
@@ -51,35 +63,66 @@ class ScenarioGraph:
             if self._check_flips(net, chosen_list):
                 return chosen_list
 
+    def choose_topo_line_flips(self, net, nb_flips):
+        while True:
+            chosen = set()
+            for _ in range(nb_flips):
+                while True:
+                    line = self.select_edge(nb=1)[0]
+                    # tmp = self._substation_elts(net, vl_id, False)
+                    if (line not in chosen) and (line is not None):
+                        break
+                chosen.add(line)
+            chosen_list = list(chosen)
+            if self._check_flips(net, chosen_list):
+                return chosen_list
+
     def choose_noise_flips(self, net, nb_flips: int = 1) -> list[str]:
         # print(f"Flipping {nb_flips} elts (noise).")
         chosen = []
         for _ in range(nb_flips):
-            vl_id = self.select_vl(qtile=0.8, nb=1)[0]
+            vl_id = self.select_node(qtile=0.8, nb=1)[0]
             new_choice = self._substation_elts(net, vl_id, True)
             if new_choice is not None:
                 chosen.append(new_choice)
         return chosen
 
-    def select_vl(self, qtile: float = 0.5, side: str = 'LOWER', nb: int = 0) -> list[str]:
+    def select_node(self, qtile: float = 0.5, side: str = 'LOWER', nb: int = 0) -> list[str]:
         """
-            Analyse the topology to select a voltage level that fulfills the requirements
+            Analyse the topology to select a node that fulfills the requirements
         """
         avg_kpis = self.node_ctrs.mean(axis=1)
         cutoff = avg_kpis.quantile(q=qtile)
 
         if side == 'LOWER':
-            sel_vl = avg_kpis[avg_kpis <= cutoff]
+            sel_node = avg_kpis[avg_kpis <= cutoff]
         elif side == 'UPPER':
-            sel_vl = avg_kpis[avg_kpis >= cutoff]
+            sel_node = avg_kpis[avg_kpis >= cutoff]
         else:
             raise ValueError(
                 f"{side} is not a recognised option for the side parameter")
 
-        if nb > 0 and nb <= len(sel_vl):
-            return sel_vl.sample(nb, replace=False).index.to_list()
+        if nb > 0 and nb <= len(sel_node):
+            return sel_node.sample(nb, replace=False).index.to_list()
         else:
-            return sel_vl.index.to_list()
+            return sel_node.index.to_list()
+
+    def select_edge(self, qtile: float = 0.5, side: str = 'LOWER', nb: int = 1) -> list[tuple[str, str]]:
+        avg_kpis = self.edge_ctrs['mean']
+        cutoff = avg_kpis.quantile(q=qtile)
+
+        if side == 'LOWER':
+            sel_edge = avg_kpis[avg_kpis <= cutoff]
+        elif side == 'UPPER':
+            sel_edge = avg_kpis[avg_kpis >= cutoff]
+        else:
+            raise ValueError(
+                f"{side} is not a recognised option for the side parameter")
+
+        if nb > 0 and nb <= len(sel_edge):
+            return sel_edge.sample(nb, replace=False).index.to_list()
+        else:
+            return sel_edge.index.to_list()
 
     def _substation_elts(self, net, vl_id: str, connected_only: bool) -> str | None:
         """
@@ -140,12 +183,12 @@ class ScenarioGraph:
         """
         graph = nx.Graph()
 
-        # Adding voltage_levels as vertices
-        net_vl: pd.DataFrame = net.get_voltage_levels()
-        graph.add_nodes_from(net_vl.index)
+        # Adding substations as vertices
+        net_sub = net.get_substations().copy()
+        graph.add_nodes_from(net_sub.index)
 
         # Keeping only connected lines
-        net_lines: pd.DataFrame = net.get_lines().copy()
+        net_lines = net.get_lines().copy()
         connected_lines = net_lines.loc[net_lines['connected1']
                                         & net_lines['connected2']]
 
@@ -154,16 +197,20 @@ class ScenarioGraph:
         connected_lines['y'] = 1 / connected_lines['z']
 
         # Adding lines as edges
-        edges = [(row['voltage_level1_id'], row['voltage_level2_id'],
-                  {'z': row['z'], 'y': row['y']}) for _, row in connected_lines.iterrows()]
+        edges = []
+        net_vl = net.get_voltage_levels().copy()
+        for _, row in connected_lines.iterrows():
+            sub1 = net_vl.loc[row['voltage_level1_id'], 'substation_id']
+            sub2 = net_vl.loc[row['voltage_level2_id'], 'substation_id']
+            edges.append((sub1, sub2, {'z': row['z'], 'y': row['y']}))
         graph.add_edges_from(edges)
 
-        # Merging vertices for the trafos, since there is no line between the two sides
-        net_trafos = net.get_2_windings_transformers()
-        for b1, b2 in zip(net_trafos['voltage_level1_id'], net_trafos['voltage_level2_id']):
-            graph = nx.contracted_nodes(
-                graph, b1, b2, self_loops=False)
-            self.merges[b2] = b1
+        # # Merging vertices for the trafos, since there is no line between the two sides
+        # net_trafos = net.get_2_windings_transformers()
+        # for b1, b2 in zip(net_trafos['voltage_level1_id'], net_trafos['voltage_level2_id']):
+        #     graph = nx.contracted_nodes(
+        #         graph, b1, b2, self_loops=False)
+        #     self.merges[b2] = b1
 
         return graph
 
@@ -325,19 +372,21 @@ if __name__ == '__main__':
     net = load_network('data/CIGRE_LV_3.zip', 'CIGRE')
     centralities = pd.DataFrame()
     sgraph = ScenarioGraph(net)
-    A_matrix = sgraph.laplacian_matrix()
-    # print(A_matrix)
-    centralities['Laplacian'] = sgraph._node_laplacian_centrality(A_matrix)
-    centralities['Thevenin'] = sgraph._thevenin_closeness()
+    print(sgraph)
+    print(sgraph.select_edge(0.5, 'LOWER', 2))
+    # A_matrix = sgraph.laplacian_matrix()
+    # # print(A_matrix)
+    # centralities['Laplacian'] = sgraph._node_laplacian_centrality(A_matrix)
+    # centralities['Thevenin'] = sgraph._thevenin_closeness()
 
-    btw_raw = nx.betweenness_centrality(sgraph.graph, weight='z_mod')
-    centralities['Betweenness'] = normalize(pd.Series(btw_raw)).to_dict()
+    # btw_raw = nx.betweenness_centrality(sgraph.graph, weight='z_mod')
+    # centralities['Betweenness'] = normalize(pd.Series(btw_raw)).to_dict()
 
-    centralities['mean'] = centralities.mean(axis=1)
+    # centralities['mean'] = centralities.mean(axis=1)
 
-    # print(centralities.sort_values(by='mean'))
+    # # print(centralities.sort_values(by='mean'))
 
-    edge_ctrs = nx.edge_betweenness_centrality(sgraph.graph, weight='z_mod')
-    # print(edge_ctrs)
+    # edge_ctrs = nx.edge_betweenness_centrality(sgraph.graph, weight='z_mod')
+    # # print(edge_ctrs)
 
-    print(sgraph._edge_ctrs().sort_values('mean'))
+    # print(sgraph._edge_ctrs().sort_values('mean'))

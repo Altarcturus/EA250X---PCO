@@ -1,66 +1,91 @@
+import os
 import pandas as pd
+import pypowsybl.network as nw
 
-import pypowsybl as pp
-import matplotlib.pyplot as plt
-
-from old.utils import minkowski_rel
+from typing import Callable, Any
+from SimUtils import get_real_bus_id
 
 
-class SimulationData:
-    def __init__(self) -> None:
-        self.modifications = pd.DataFrame(
-            columns=['scenario_id', 'modif_name', 'elt_name', 'elt_id'],
-            index=pd.RangeIndex(0, name='modifications'),
-            dtype=str)
-        self.movements = pd.DataFrame(
-            columns=['scenario_id', 'elt_name',
-                     'elt_id', 'from_bus_id', 'to_bus_id'],
-            index=pd.RangeIndex(0, name='movements'),
-            dtype=str)
-        self.noise_params = pd.DataFrame(
-            columns=['scenario_id', 'elt_name', 'arg_name', 'loc', 'scale'],
-            index=pd.RangeIndex(0, name='noise_params')
-        )
-        self.check_values = {
-            'load': ['p', 'q', 'i'],
-            'line': ['r', 'x', 'p1', 'q1', 'i1', 'p2', 'q2', 'i2'],
-            'generator': ['target_p', 'p', 'q', 'i']
-        }
-        self.scenario_distances = pd.DataFrame(dtype=float, columns=pd.MultiIndex.from_tuples(
-            [(elt_name, arg) for elt_name, args in self.check_values.items() for arg in args]))
-        self.init_elts_lists = {}
-        self.distances_per_elt = {}
+class SimData:
+    def __init__(self, net: nw.Network, param_folder: str) -> None:
+        self.net = net
+        self.modifications = self.read_modifications(param_folder)
+        self.topo_choices = self.init_topo_choices()
+        self.tweaks = self.init_tweaks()
+        self.noise_choices = self.init_noise_choices(param_folder)
+        self.cap_results = self.init_cap_results()
 
-    def get_scen_distances(self) -> pd.DataFrame:
-        return self.scenario_distances
+    def read_modifications(self, folder: str) -> dict[str, pd.DataFrame]:
+        # Reads modifications from the files and creates the disconnected elements
+        modifs = {}
+        for fname in os.listdir(folder):
+            if fname.endswith('creation.csv'):
+                elt_name = fname.split('_')[0]
+                creator = getattr(self.net, f'create_{elt_name}s')
+                data = pd.read_csv(
+                    f'data/params/{elt_name}_creation.csv', index_col='id')
+                modifs[elt_name] = data
+                creator(data)
+        return modifs
 
-    def plot_scen_distances(self) -> None:
-        self.scenario_distances.plot()
-        plt.show()
+    def init_topo_choices(self):
+        return pd.DataFrame(columns=[i for df in self.modifications.values() for i in df.index], dtype=bool)
 
-    def init_distance_frames(self, net: pp.network.Network) -> None:
-        for elt_name in self.check_values:
-            self.init_elts_lists[elt_name] = getattr(
-                net, f'get_{elt_name}s')().loc[:, self.check_values[elt_name]].add_prefix('init_')
-            self.distances_per_elt[elt_name] = pd.DataFrame(
-                columns=self.check_values[elt_name], dtype=float)
+    def init_tweaks(self):
+        return pd.DataFrame(columns=['elt_name', 'arg_name', 'avg_pct', 'scale'])
 
-    def save_iter_distances(self, net: pp.network.Network, variant: str) -> None:
-        for elt_name in self.check_values:
-            var_elt_list = getattr(
-                net, f'get_{elt_name}s')().loc[:, self.check_values[elt_name]].add_prefix('var_')
-            compare_df = pd.concat(
-                [self.init_elts_lists[elt_name], var_elt_list], axis=1)
-            self.distances_per_elt[elt_name].loc[variant] = {arg: minkowski_rel(
-                compare_df[f'init_{arg}'], compare_df[f'var_{arg}']) for arg in self.check_values[elt_name]}
+    def init_noise_choices(self, folder) -> pd.DataFrame:
+        elts = []
+        for elt_name in pd.read_csv(f'{folder}/noise_args.csv').elt_name.unique():
+            elts += getattr(self.net, f'get_{elt_name}s')().index.to_list()
+        return pd.DataFrame(columns=elts, dtype=bool)
 
-    def save_scen_distances(self, scen_id) -> None:
-        for elt_name in self.check_values:
-            self.scenario_distances.loc[
-                scen_id, (elt_name, self.check_values[elt_name])] = self.distances_per_elt[elt_name].mean(axis=0).values
+    def init_cap_results(self) -> pd.DataFrame:
+        selected_buses = self.net.get_buses().name.sample(frac=0.5).index
+        bus_ids = [get_real_bus_id(bid, self.net)
+                   for bid in selected_buses]
+        return pd.DataFrame(columns=bus_ids, dtype=int)
 
-    def save_record(self, data: pd.DataFrame):
-        attr_name = str(data.index.name)
-        attr_data = getattr(self, attr_name)
-        setattr(self, attr_name, pd.concat(
-            [attr_data, data], ignore_index=True))
+    def get_net(self) -> nw.Network:
+        return self.net
+
+    def get_modifications(self) -> dict[str, pd.DataFrame]:
+        return self.modifications
+
+    def get_topo_choices(self) -> pd.DataFrame:
+        return self.topo_choices
+
+    def get_tweaks(self) -> pd.DataFrame:
+        return self.tweaks
+
+    def get_noise_choices(self) -> pd.DataFrame:
+        return self.noise_choices
+
+    def get_cap_results(self) -> pd.DataFrame:
+        return self.cap_results
+
+    def set_tweaks(self, val: pd.DataFrame) -> None:
+        self.tweaks = val
+
+    def update_data(self, name: str, func: Callable[..., Any], *args) -> Any:
+        result = func(getattr(self, name), *args)
+        if isinstance(result, tuple):
+            # Expecting (DataFrame, other_value)
+            df, *others = result
+            setattr(self, name, df)
+            if others:
+                # Return the extra value(s), single or tuple
+                return others[0] if len(others) == 1 else tuple(others)
+            else:
+                return None
+        else:
+            # Only DataFrame returned
+            setattr(self, name, result)
+            return None
+
+    def save_data(self, folder: str):
+        self.topo_choices.to_csv(f'{folder}/topo_choices.csv')
+        self.tweaks.to_csv(f'{folder}/noise_values.csv')
+        self.noise_choices.to_csv(f'{folder}/noise_choices.csv')
+        self.cap_results.to_csv(f'{folder}/calc_results.csv')
+

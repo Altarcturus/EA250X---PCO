@@ -1,97 +1,143 @@
 import json
 import hashlib
+import logging
+import numpy as np
 import pandas as pd
-import pypowsybl.network as nw
 
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any, Optional, Dict, Set, Union
 from functools import total_ordering
+from Network import ObfNetwork, ElementType
+
+logger = logging.getLogger('Logger')
 
 
 class ScenarioState:
+
+    _selections: pd.DataFrame
+    _noise_params: pd.DataFrame
+
     def __init__(self, selections: pd.DataFrame, params: pd.DataFrame) -> None:
-        self.selections = selections
-        self.noise_params = params
+        self._selections = selections.sort_index()
+        self._noise_params = params.sort_index()
+        self._validate_dataframes()
 
     def __str__(self) -> str:
         res = "Selected elements: \n"
-        res += f" - Topology: {self.selections['connected']}\n"
-        res += f" - Noise: {self.selections['noisy']}\n"
-        res += f"Noise params: \n{self.noise_params}"
+        res += f" - Topology: {self._selections[self._selections['connected']]}\n"
+        res += f" - Noise: {self._selections[self._selections['noisy']]}\n"
+        res += f"Noise params: \n{self._noise_params}"
         return res
 
-    @classmethod
-    def from_net(cls, net: nw.Network, filepath: str):
-        tmp_sel = {}
-        elts_to_select = ['line']
+    def __hash__(self) -> int:
+        return hash(self.get_key())
 
-        for elt_name in elts_to_select:
-            df: pd.DataFrame = getattr(net, f"get_{elt_name}s")()
-            connected_cols = df.columns[df.columns.str.startswith('connected')]
-            for idx in df.index:
-                tmp_sel[(elt_name, idx)] = {
-                    'connected': df.loc[idx, connected_cols].all(),
-                    'noisy': False}
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ScenarioState):
+            return False
+        return self.get_key() == other.get_key()
+
+    @property
+    def selections(self) -> pd.DataFrame:
+        return self._selections.copy()
+
+    @property
+    def noise_params(self) -> pd.DataFrame:
+        return self._noise_params.copy()
+
+    @classmethod
+    def from_net(cls, net: ObfNetwork, np: pd.DataFrame) -> "ScenarioState":
+        """
+            Initialise the ScenarioState using an existing network and some noise parameters.
+
+            Parameters
+            ----------
+            net: ObfNetwork
+                The network to use to build the selection DataFrame
+            np: pd.DataFrame
+                The frame containing the noise parameters
+        """
+
+        tmp_sel: Dict[tuple[str, str], Dict[str, Any]] = {}
+
+        for etype in ElementType:
+            try:
+                df: pd.DataFrame = net.net_method(
+                    f'get_{etype.value}s')().copy()
+                connected_cols = df.columns[df.columns.str.startswith(
+                    'connected')]
+                for idx in df.index:
+                    tmp_sel[(etype.name, idx)] = {
+                        'connected': df.loc[idx, connected_cols].all(),
+                        'noisy': False}
+            except Exception as e:
+                logger.warning(
+                    f"Failed to process {etype}: {e} ; skipping")
+                continue
 
         index = pd.MultiIndex.from_tuples(
-            tmp_sel.keys(), names=['elt_name', 'elt_id'])
+            tmp_sel.keys(), names=['elt_type', 'elt_id'])
         selections = pd.DataFrame(tmp_sel.values(), index=index, dtype=bool)
 
-        noise_params = pd.read_csv(filepath)
-
-        return cls(selections, noise_params)
+        return cls(selections, np)
 
     @classmethod
-    def from_params(cls, net: nw.Network, noise_params: pd.DataFrame):
-        tmp_sel = {}
-        elts_to_select = ['line']
+    def from_json(cls, filepath: Union[str, Path]) -> "ScenarioState":
+        """
+            Initialise the ScenarioState using an JSON represetnation of it.
 
-        for elt_name in elts_to_select:
-            df: pd.DataFrame = getattr(net, f"get_{elt_name}s")()
-            connected_cols = df.columns[df.columns.str.startswith('connected')]
-            for idx in df.index:
-                tmp_sel[(elt_name, idx)] = {
-                    'connected': df.loc[idx, connected_cols].all(),
-                    'noisy': False}
+            Parameters
+            ----------
+            filepath: str
+                The path to the JSON file
+        """
+        filepath = Path(filepath)
 
-        index = pd.MultiIndex.from_tuples(
-            tmp_sel.keys(), names=['elt_name', 'elt_id'])
-        selections = pd.DataFrame(tmp_sel.values(), index=index, dtype=bool)
-        return cls(selections, noise_params)
+        try:
+            with open(filepath, 'r') as f:
+                data = json.load(f)
+                sel_flat = pd.DataFrame(data['selection']).T
+                selections = sel_flat.set_index(
+                    [sel_flat.columns[0], sel_flat.columns[1]])
+                np_flat = pd.DataFrame(data['params']).T
+                noise_params = np_flat.set_index(np_flat.columns[0])
 
-    @classmethod
-    def from_json(cls, filepath: str) -> "ScenarioState":
-        with open(filepath, 'r') as f:
-            data = json.load(f)
-            sel_flat = pd.DataFrame(data['selection']).transpose()
-            selections = sel_flat.set_index(
-                [sel_flat.columns[0], sel_flat.columns[1]])
-            np_flat = pd.DataFrame(data['params']).transpose()
-            noise_params = np_flat.set_index(np_flat.columns[0])
-        return cls(selections, noise_params)
+            return cls(selections, noise_params)
 
-    def add_centralities(self, centralities):
-        self.centralities = centralities
+        except (json.JSONDecodeError, KeyError, ValueError) as e:
+            logger.error(f"Failed to load JSON from {filepath}: {e}")
+            raise ValueError(f"Invalid ScenarioState JSON: {e}") from e
+
+    def to_json(self, folder: Union[str, Path] = 'data/states') -> None:
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+
+        filepath = folder / f"{self.get_key()}.json"
+        with filepath.open('w', encoding='utf-8') as f:
+            json.dump(self._create_payload(), f, indent=4, default=str)
+
+        # with open(f"{folder}/{self.get_key()}.json", 'w', encoding='utf-8') as f:
+        #     json.dump(self._create_payload(), f, indent=4)
 
     def get_key(self) -> str:
         """
-            Returns a hash key representing the state
+            Returns a hash key representing the ScenarioState
         """
         payload_bytes = json.dumps(self._create_payload()).encode('utf-8')
         return hashlib.sha256(payload_bytes).hexdigest()
 
-    def get_connected(self) -> list[str]:
-        filtered = self.selections.loc[self.selections['connected']]
-        return filtered.index.get_level_values('elt_id').unique().to_list()
+    def _validate_dataframes(self) -> None:
+        """
+            Validate DataFrame structure and types.
+        """
+        if not isinstance(self._selections.index, pd.MultiIndex):
+            raise ValueError(
+                "Selections must have MultiIndex (elt_type, elt_id)")
+        if len(self._selections.index.names) != 2 or set(self._selections.index.names) != {'elt_type', 'elt_id'}:
+            raise ValueError(
+                "Selections index must be named ['elt_type', 'elt_id']")
 
-    def get_noisy(self) -> list[str]:
-        filtered = self.selections.loc[self.selections['noisy']]
-        return filtered.index.get_level_values('elt_id').unique().to_list()
-
-    def to_json(self):
-        with open("data/scenario_state.json", 'w', encoding='utf-8') as f:
-            json.dump(self._create_payload(), f, indent=4)
-
-    def _create_payload(self) -> dict[str, dict]:
+    def _create_payload(self) -> Dict[str, Dict]:
         def _norm_val(v: Any) -> Any:
             if pd.isna(v):
                 return None
@@ -101,14 +147,47 @@ class ScenarioState:
                 return v
             return round(f, 6)
 
-        sel_df = self.selections.sort_index().reset_index()
-        np_df = self.noise_params.map(_norm_val).sort_index()
+        sel_df = self._selections.sort_index().reset_index()
+        np_df = self._noise_params.map(_norm_val).sort_index()
 
         payload = {
-            "selection": sel_df.transpose().to_dict(),
-            "params": np_df.transpose().to_dict()
+            "selection": sel_df.T.to_dict(),
+            "params": np_df.T.to_dict()
         }
         return payload
+
+    def get_selection(self, key: str, bool_flag: bool = True) -> Dict[ElementType, Set[str]]:
+        """
+            Return a dictionary mapping ElementType to sets of affected IDs based on a boolean column selection.
+
+            Parameters
+            ----------
+            key : str
+                Name of the column in `self.selections` to filter by.
+            bool_flag : bool, optional
+                Whether to select rows where the column value is True (default) or False.
+
+            Returns
+            -------
+            Dict[ElementType, Set[str]]
+                Dictionary with ElementType keys and sets of corresponding unique second-level index IDs.
+        """
+
+        try:
+            res_dict = {}
+            mask = self._selections[key]
+            filtered = self._selections.loc[mask if bool_flag else ~mask]
+
+            for etype, data in filtered.groupby(level=0):
+                elt_key = ElementType[etype]  # type: ignore
+                res_dict[elt_key] = set(
+                    data.index.get_level_values(1).unique())
+            return res_dict
+
+        except KeyError as e:
+            logger.exception(
+                f"Selection key '{key}' not found: {e}; returning empty dict.")
+            return {}
 
 
 @total_ordering
@@ -142,10 +221,10 @@ class ScenarioScore:
 
     @property
     def score(self) -> float:
-        if self.cap_dist == 0:
-            return 20*self.topo_dist + (self.noise_dist * self.noise_mag)
+        if self.cap_dist != 0.0:
+            return (2*self.topo_dist + 10*(self.noise_dist * self.noise_mag) - self.cap_dist) / self.cap_dist
         else:
-            return (2*self.topo_dist + (self.noise_dist * self.noise_mag) - self.cap_dist) / self.cap_dist
+            return np.exp(self.topo_dist + 10*(self.noise_dist * self.noise_mag))
 
 
 if __name__ == '__main__':
@@ -153,5 +232,5 @@ if __name__ == '__main__':
     # test = ScenarioState.from_net(net, 'data/params/noise_args2.csv')
     # print(test.get_noisy())
     test = ScenarioState.from_json('data/scenario_state.json')
-    print(test.selections)
-    print(test.noise_params)
+    print(test._selections)
+    print(test._noise_params)

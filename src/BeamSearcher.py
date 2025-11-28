@@ -1,176 +1,186 @@
-import pandas as pd
-import numpy as np
-import random as rd
-import pypowsybl.network as nw
-import networkx as nx
-import matplotlib.pyplot as plt
-import logging
 import json
+import logging
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import log_config
 
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from SimUtils import minkowski
+from Network import ObfNetwork
+from Obfuscator import Obfuscator
+from FakesGenerator import FakesGenerator
+from NetworkAnalyser import NetworkAnalyser
+from typing import Any, Dict, List, Optional, Union, Set, Tuple
 from CapacityCalculator import CapacityCalculator
 from ScenarioState import ScenarioState, ScenarioScore
-from Obfuscator import Obfuscator
-from SimUtils import load_network, minkowski_rel
-from TopologyGraph import TopologyGraph
-from ScenarioGraph import ScenarioGraph
 
-MAX_DISTANCE = 0.2
+
 logger = logging.getLogger('Logger')
 
 
 class BeamSearcher:
-    def __init__(self, net: nw.Network, obfuscator: Obfuscator, calculator: CapacityCalculator, start_state: ScenarioState, beam_params: Dict[str, int]):
-        self.net = net
-        self.obfuscator = obfuscator
-        self.calculator = calculator
-        self.start_state = start_state
-        self.start_graph = ScenarioGraph(net)
-        self.beam_params = beam_params
-        self.start_score = ScenarioScore(0.0, 0.0, 0.0, 0.0, 0.0)
-        self.cache = self.init_cache()
-        # self.sensitivity = ([], [])
-        self.sensitivity = pd.DataFrame(
-            columns=['Capacity', 'CF_Betweenness', 'TV_Closeness', 'CF_Closeness', 'Laplacian', 'Avg_Ctrs', 'CF_Edge_Betweenness', 'Edge_Laplacian', 'Avg_Edge_Ctrs'])
+    def __init__(
+            self,
+            analyser: NetworkAnalyser,
+            obfuscator: Obfuscator,
+            calculator: CapacityCalculator,
+            start_state: ScenarioState,
+            beam_params: Dict[str, int]):
+
+        self._obfuscator = obfuscator
+        self._calculator = calculator
+        self._start_state = start_state
+        self._analyser = analyser
+        self._beam_params = beam_params
+        self._start_score = ScenarioScore(0.0, 0.0, 0.0, 0.0, 0.0)
+        self._cache = self._init_cache()
+        self._sensitivity = pd.DataFrame(
+            columns=['Capacity', 'Topo_Dist', 'Score', 'Noise'], index=pd.Index([], dtype=str))
 
     @classmethod
-    def read_json(cls, filepath: str) -> "BeamSearcher":
+    def read_json(cls, filepath: Union[str, Path]) -> "BeamSearcher":
+        filepath = Path(filepath)
+
         with open(filepath, 'r') as f:
             params = json.load(f)
             beam_params = params['beam']
-            net = load_network(**params['network'])
+            net = ObfNetwork.load(**params['network'])
 
-            cap_calc = CapacityCalculator(**params['cap_load'])
-            cap_calc.store_base_result(net)
+            test_buses = net.select_random_buses(
+                params['cap_load']['nb_tests'])
+            cap_calc = CapacityCalculator(
+                net=net._net, test_buses=test_buses, **params['cap_load'])
 
+            analyser = NetworkAnalyser(
+                net, net.get_substation_from_bus(test_buses))
             obfuscator = Obfuscator(net)
+
             topo_params = pd.DataFrame(params['topo'])
+            fgenerator = FakesGenerator(net, analyser, topo_params)
+            fgenerator.create_fake_elts()
+
             noise_params = pd.DataFrame(params['noise'])
+            start_state = ScenarioState.from_net(net, noise_params)
 
-            obfuscator.create_fake_elts(topo_params)
-            start_state = ScenarioState.from_params(net, noise_params)
+        return cls(analyser, obfuscator, cap_calc, start_state, beam_params)
 
-        return cls(net, obfuscator, cap_calc, start_state, beam_params)
+    def _init_cache(self) -> Dict[str, ScenarioScore]:
+        return {self._start_state.get_key(): self._start_score}
 
-    def init_cache(self) -> Dict[str, tuple[ScenarioGraph, ScenarioScore]]:
-        return {self.start_state.get_key(): (self.start_graph, self.start_score)}
-
-    def evaluate(self, state: ScenarioState) -> tuple[ScenarioGraph, ScenarioScore]:
+    def evaluate(self, state: ScenarioState) -> ScenarioScore:
         key = state.get_key()
-        if key in self.cache:
-            return self.cache[key]
+        if key in self._cache:
+            return self._cache[key]
 
         distances = []
-        self.obfuscator.load_state(state)
-        self.obfuscator.apply_state(state_flag='TOPO')
-        graph = ScenarioGraph(self.net)
-        self.obfuscator.apply_state(state_flag='NOISE')
+        self._obfuscator.state = state
+        self._obfuscator.apply_state(state_flag='TOPO')
+        node_distances = self._analyser.calc_ctrs_dist()
+        self._obfuscator.apply_state(state_flag='NOISE')
+        # self.obfuscator.apply_state()
         for _ in range(10):
-            obf_net = self.obfuscator.apply_noise()
-            dist = self.calculator.analyse(obf_net)
+            obf_net = self._obfuscator.apply_noise()
+            dist = self._calculator.analyse(obf_net.net)
             distances.append(dist)
-        self.obfuscator.remove_state()
+        self._obfuscator.remove_state()
 
-        topo_dist = minkowski_rel(
-            self.start_state.selections['connected'], state.selections['connected'], p=1)
+        topo_dist = minkowski(
+            self._start_state.selections['connected'], state.selections['connected'], p=1)
 
-        cfbtw_ctrs_dist = graph.distance(
-            'NODE', 'CF_Betweenness', self.start_graph)
-        tvcls_ctrs_dist = graph.distance(
-            'NODE', 'TV_Closeness', self.start_graph)
-        cfcls_ctrs_dist = graph.distance(
-            'NODE', 'CF_Closeness', self.start_graph)
-        lap_ctrs_dist = graph.distance('NODE', 'Laplacian', self.start_graph)
-        avg_ctrs_dist = graph.distance('NODE', 'mean', self.start_graph)
-
-        btw_edge_ctrs_dist = graph.distance(
-            'EDGE', 'CF_Betweenness', self.start_graph)
-        lap_edge_ctrs_dist = graph.distance(
-            'EDGE', 'Laplacian', self.start_graph)
-        avg_edge_ctrs_dist = graph.distance('EDGE', 'mean', self.start_graph)
+        # btw_edge_ctrs_dist = graph.distance(
+        #     'EDGE', 'CF_Betweenness', test_buses, self.start_graph)
+        # lap_edge_ctrs_dist = graph.distance(
+        #     'EDGE', 'Laplacian', test_buses, self.start_graph)
+        # avg_edge_ctrs_dist = graph.distance(
+        #     'EDGE', 'mean', test_buses, self.start_graph)
 
         noise_dist = sum(state.selections['noisy'])/len(state.selections)
         noise_mag = state.noise_params.avg_pct.mean()/100
         cap_dist = sum(distances)/len(distances)
 
+        score = ScenarioScore(topo_dist, 0.0,
+                              noise_dist, noise_mag, cap_dist)
+        self._cache[key] = score
+        logger.debug(score)
+
         # self.sensitivity[0].append(cap_dist)
         # self.sensitivity[1].append(ctrs_dist)
-        self.sensitivity.loc[len(self.sensitivity)] = {
+        self._sensitivity.loc[key] = {
             'Capacity': cap_dist,
-            'CF_Betweenness': cfbtw_ctrs_dist,
-            'TV_Closeness': tvcls_ctrs_dist,
-            'CF_Closeness': cfcls_ctrs_dist,
-            'Laplacian': lap_ctrs_dist,
-            'Avg_Ctrs': avg_ctrs_dist,
-            'CF_Edge_Betweenness': btw_edge_ctrs_dist,
-            'Edge_Laplacian': lap_edge_ctrs_dist,
-            'Avg_Edge_Ctrs': avg_edge_ctrs_dist
+            'Topo_Dist': topo_dist,
+            'Noise': 10*noise_dist*noise_mag,
+            'Score': max(0, score.score)
         }
+        self._sensitivity.loc[key, list(node_distances.keys())] = list(
+            node_distances.values())
+        self._sensitivity.loc[key, 'Avg_Ctrs_Dist'] = np.mean(
+            list(node_distances.values()))
 
-        score = ScenarioScore(topo_dist, cfbtw_ctrs_dist,
-                              noise_dist, noise_mag, cap_dist)
-        self.cache[key] = graph, score
-        print(score)
-        return graph, score
+        return score
 
-    def neighbours(self, state: ScenarioState) -> list[ScenarioState]:
+    def neighbours(self, state: ScenarioState) -> Set[ScenarioState]:
         # Currently, there are 4 new neighbours every time -> beam_width
-        neighs = []
-        graph = self.cache[state.get_key()][0]
+
+        neighs = set()
         for _ in range(1):
-            self.obfuscator.load_state(state)
-            self.obfuscator.apply_state(state_flag='TOPO')
+            self._obfuscator.state = state
+            self._obfuscator.apply_state(state_flag='TOPO')
             # topo_graph = TopologyGraph(self.net)
-            t_chosen = graph.choose_topo_flips(self.net,
-                                               np.random.randint(1, self.beam_params['topo_max_speed']+1))
-            n_chosen = graph.choose_noise_flips(self.net,
-                                                np.random.randint(1, self.beam_params['noise_max_speed']+1))
-            self.obfuscator.remove_state(topo_only=True)
+            t_chosen = self._analyser.choose_topo_flips(
+                np.random.randint(1, self._beam_params['topo_max_speed']+1))
+            # print(t_chosen)
+            n_chosen = self._analyser.choose_noise_flips(
+                np.random.randint(1, self._beam_params['noise_max_speed']+1))
+            self._obfuscator.remove_state(topo_only=True)
 
-            t_idx = pd.IndexSlice[:, t_chosen]
-            new_top_sel = state.selections.copy()
-            new_top_sel.loc[t_idx,
-                            'connected'] = ~new_top_sel.loc[t_idx, 'connected']
+            new_top_sel = state.selections
+            t_idx = [(k.name, v) for k, values in t_chosen.items()
+                     for v in values]
+            tmp = new_top_sel.loc[t_idx, 'connected']  # type: ignore
+            new_top_sel.loc[t_idx, 'connected'] = ~tmp
             new_top_sel.loc[t_idx, 'noisy'] = False
-            new_state = ScenarioState(new_top_sel, state.noise_params.copy())
-            neighs.append(new_state)
+            new_state = ScenarioState(new_top_sel, state.noise_params)
+            neighs.add(new_state)
 
-            n_idx = pd.IndexSlice[:, n_chosen]
-            new_val_sel = state.selections.copy()
-            new_val_sel.loc[n_idx, 'noisy'] = ~new_val_sel.loc[n_idx, 'noisy']
-            new_state = ScenarioState(new_val_sel, state.noise_params.copy())
-            neighs.append(new_state)
+            new_val_sel = state.selections
+            n_idx = [(k.name, v) for k, values in n_chosen.items()
+                     for v in values]
+            tmp = new_val_sel.loc[n_idx, 'noisy']  # type: ignore
+            new_val_sel.loc[n_idx, 'noisy'] = ~tmp
+            new_state = ScenarioState(new_val_sel, state.noise_params)
+            neighs.add(new_state)
 
             # Modify the noise magnitude slightly
-            np_up = state.noise_params.copy()
+            np_up = state.noise_params
             np_up.avg_pct *= 1.1
-            np_down = state.noise_params.copy()
+            np_down = state.noise_params
             np_down.avg_pct *= 0.9
-            neighs.append(ScenarioState(state.selections.copy(), np_up))
-            neighs.append(ScenarioState(state.selections.copy(), np_down))
+            neighs.add(ScenarioState(state.selections, np_up))
+            neighs.add(ScenarioState(state.selections, np_down))
 
         return neighs
 
-    def search(self, depth: Optional[int] = None, width: Optional[int] = None) -> tuple[ScenarioState, ScenarioGraph, ScenarioScore]:
+    def search(self, depth: Optional[int] = None, width: Optional[int] = None) -> Tuple[ScenarioState, ScenarioScore]:
 
-        beam = [(self.start_state, self.start_graph, self.start_score)]
+        beam = [(self._start_state, self._start_score)]
         best = beam[0]
-        beam_depth = self.beam_params['dft_depth'] if depth is None else depth
-        beam_width = self.beam_params['dft_width'] if width is None else width
+        beam_depth = self._beam_params['dft_depth'] if depth is None else depth
+        beam_width = self._beam_params['dft_width'] if width is None else width
 
-        print("Searching ...")
+        logger.info("Searching ...")
         for level in range(beam_depth):
             logger.info(f"Depth level {level}")
-            candidates: list[tuple[ScenarioState,
-                                   ScenarioGraph, ScenarioScore]] = []
-            for state, _, _ in beam:
+            candidates: List[Tuple[ScenarioState, ScenarioScore]] = []
+            for state, _ in beam:
                 for nb in self.neighbours(state):
-                    graph, score = self.evaluate(nb)
-                    candidates.append((nb, graph, score))
+                    score = self.evaluate(nb)
+                    candidates.append((nb, score))
 
-            candidates.sort(key=lambda x: x[2].score, reverse=True)
+            candidates.sort(key=lambda x: x[1].score, reverse=True)
+            # rd.shuffle(candidates)
             beam = [c for c in candidates[:beam_width]]
-            if beam[0][2] > best[2]:
+            if beam[0][1] > best[1]:
                 # logger.info(f"New best: {best[1]}")
                 best = beam[0]
                 best[0].to_json()
@@ -188,20 +198,41 @@ if __name__ == '__main__':
 
     searcher = BeamSearcher.read_json('data/params/search_params.json')
     res = searcher.search()
-    sensitivity = searcher.sensitivity
+    sensitivity = searcher._sensitivity
     print(res[0])
     print(res[1])
-    print(res[2])
+    searcher._obfuscator.state = res[0]
+    searcher._obfuscator.apply_state(state_flag='TOPO')
+    print(searcher._analyser._base_nodes)
+    # print(res[2])
     # print(searcher.sensitivity)
 
-    # ['Capacity', 'Betweenness', 'Thevenin_Closeness', 'Laplacian', 'Avg_Ctrs', 'Edge_Betweenness', 'Edge_Laplacian', 'Avg_Edge_Ctrs']
-    # sensitivity = pd.read_csv('data/sensitivity9.csv')
-    sensitivity.to_csv('data/sensitivity10.csv', mode='w', header=True)
-    sensitivity.plot(x='Capacity', y='Avg_Ctrs', kind='scatter')
-    sensitivity.plot(x='Capacity', y='Avg_Edge_Ctrs', kind='scatter')
+    # ['Capacity', 'CF_Betweenness', 'TV_Closeness', 'CF_Closeness', 'Laplacian', 'Avg_Ctrs', 'CF_Edge_Betweenness', 'Edge_Laplacian', 'Avg_Edge_Ctrs']
+    # sensitivity = pd.read_csv('data/new_sensitivity1.csv', index_col='id')
+    # sensitivity.to_csv('data/new_sensitivity2.csv', mode='w', header=True)
+    print(sensitivity)
+    sensitivity['Capacity'] *= 100
+    sensitivity.plot(x='Capacity', y='Avg_Ctrs_Dist',
+                     kind='scatter', s='Score')
+    plt.xlim(0, 55)
+    # sensitivity.plot(x='Capacity', y='Avg_Ctrs', kind='scatter', s='Score')
+    # plt.xlim(0, 55)
+    plt.show()
 
+    sensitivity['Ctrs_Cat'] = np.floor(sensitivity['Avg_Ctrs_Dist']*1000)/1000
+
+    maxs = []
+    for _, data in sensitivity.groupby('Ctrs_Cat'):
+        maxs.append(data.max().Capacity)
+    plt.plot(range(0, len(maxs)), maxs)
+    plt.show()
+
+    avgs = []
+    for _, data in sensitivity.groupby('Ctrs_Cat'):
+        avgs.append(data.mean().Capacity)
+    plt.plot(range(0, len(avgs)), avgs)
     # sensitivity = pd.read_csv('data/sensitivity7.csv')
-    # # sensitivity.to_csv('data/sensitivity7.csv', mode='w', header=True)
+    # sensitivity.to_csv('data/sensitivity7.csv', mode='w', header=True)
     # sensitivity.plot(x='Capacity', y='Avg_Ctrs', kind='scatter')
     # sensitivity.plot(x='Capacity', y='Avg_Edge_Ctrs', kind='scatter')
 

@@ -3,8 +3,9 @@ import pandas as pd
 import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
-from SimUtils import get_real_bus_id, minkowski_rel
-from RuntimeTracker import RuntimeTracker
+from typing import Set
+from SimUtils import get_real_bus_id, minkowski
+from Network import ObfNetwork
 
 
 class CapacityCalculator:
@@ -14,15 +15,23 @@ class CapacityCalculator:
     base_res: pd.Series
     max_dist: float
 
-    def __init__(self, p_mw: float, q_mvar: float, max_dist: float) -> None:
+    def __init__(self, net: nw.Network, test_buses: Set[str], p_mw: float, q_mvar: float, max_dist: float, nb_tests: int) -> None:
         self.p = p_mw
         self.q = q_mvar
-        self.base_res = pd.Series(index=pd.Index([], dtype=str))
+        self.test_buses = test_buses
+        self.base_res = self.store_base_result(net)
         self.max_dist = max_dist
+        print(f"Selected buses: {self.test_buses}")
 
-    def store_base_result(self, net: nw.Network) -> None:
+    def store_base_result(self, net: nw.Network) -> pd.Series:
         net.set_working_variant('InitialState')
-        self.base_res = self._calculate(net, init=True)[0]
+        return self._calculate(net, init=True)[0]
+
+    # def _select_test_buses(self, net: nw.Network, nb_tests: int) -> list[str]:
+    #     return list(np.random.choice(net.get_buses().index, nb_tests, replace=False))
+
+    # def get_test_buses(self):
+    #     return self.test_buses
 
     def analyse(self, net: nw.Network) -> float:
         lf_result = lf.run_ac(net)[0]
@@ -40,24 +49,29 @@ class CapacityCalculator:
         """
 
         tmp_dist = 0.0
-        tmp_res = self.base_res.copy()
+        if init:
+            tmp_res = pd.Series(index=pd.Index([], dtype=str))
+        else:
+            tmp_res = self.base_res.copy()
 
         obf_variant = net.get_working_variant_id()
         net.clone_variant(obf_variant, 'CapCal')
         net.set_working_variant('CapCal')
 
-        for bus_id, bus_data in net.get_buses().iterrows():
-            real_bus_id = get_real_bus_id(str(bus_id), net)
+        bus_data = net.get_buses()
+
+        for bus_id in self.test_buses:
+            real_bus_id = get_real_bus_id(bus_id, net)
             cap_load_id = f'LD{real_bus_id}_C'
             net.create_loads(
-                id=cap_load_id, voltage_level_id=bus_data.voltage_level_id, bus_id=real_bus_id, p0=self.p, q0=self.q)
+                id=cap_load_id, voltage_level_id=bus_data.loc[bus_id].voltage_level_id, bus_id=real_bus_id, p0=self.p, q0=self.q)
             lf_result = lf.run_ac(net)[0]
             tmp_res[real_bus_id] = int(
                 lf_result.status == lf.ComponentStatus.CONVERGED)
             net.remove_elements(cap_load_id)
 
             if not init:
-                tmp_dist = minkowski_rel(self.base_res, tmp_res, p=1)
+                tmp_dist = minkowski(self.base_res, tmp_res, p=1)
                 if tmp_dist > self.max_dist:
                     tmp_dist = 1.0
                     break

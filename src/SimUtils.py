@@ -5,7 +5,8 @@ import pypowsybl.network as nw
 import pypowsybl.loadflow as lf
 
 from zipfile import ZipFile
-from typing import Iterable
+from typing import Iterable, Sized
+from collections.abc import Collection
 
 LINE_DATA = pd.DataFrame({
     'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -124,9 +125,14 @@ def get_real_bus_id(bus_id: str, net: nw.Network) -> str:
         return ''
     else:
         bus_list = net.get_buses()
-        vl_id = str(bus_list.loc[bus_id, 'voltage_level_id'])
-        buses_at_voltage = net.get_bus_breaker_topology(vl_id).buses
-        return buses_at_voltage.index[buses_at_voltage.bus_id == bus_id][0]
+        try:
+            vl_id = str(bus_list.loc[bus_id, 'voltage_level_id'])
+            buses_at_voltage = net.get_bus_breaker_topology(vl_id).buses
+            return buses_at_voltage.index[buses_at_voltage.bus_id == bus_id][0]
+        except KeyError as e:
+            print(f"The bus {bus_id} doesn't exist.")
+            print(bus_list)
+            raise e
 
 
 def get_x_from_r(row: pd.Series) -> float:
@@ -165,29 +171,35 @@ def load_network(filepath: str, format: str) -> nw.Network:
             return nw.create_empty()
 
 
-def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
-    def _mag():
-        if p != 0:
-            return sum((sum(x**p for x in v)) for v in zip(vec1, vec2))**(1/p)
-        else:
-            return max(max(x for x in v) for v in zip(vec1, vec2))
+# def minkowski_rel(vec1: pd.Series, vec2: pd.Series, p: int = 2) -> float:
+#     def _mag():
+#         if p != 0:
+#             return sum((sum(x**p for x in v)) for v in zip(vec1, vec2))**(1/p)
+#         else:
+#             return max(max(x for x in v) for v in zip(vec1, vec2))
 
-    def minkowski() -> float:
-        if p != 0:
-            return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
-        else:
-            return max(np.abs(x-y) for x, y in zip(vec1, vec2))
+#     def minkowski() -> float:
+#         if p != 0:
+#             return (sum(np.abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p)
+#         else:
+#             return max(np.abs(x-y) for x, y in zip(vec1, vec2))
 
-    mag = _mag()
-    if mag != 0.0:
-        return 2*minkowski()/(mag)
+#     mag = _mag()
+#     if mag != 0.0:
+#         return 2*minkowski()/(mag)
+#     else:
+#         return mag
+
+
+def minkowski(vec1: Collection, vec2: Collection, p: int = 2) -> float:
+    if p != 0:
+        return (sum(abs(x-y)**p for x, y in zip(vec1, vec2))/len(vec1))**(1/p)
     else:
-        return mag
+        return max(abs(x-y) for x, y in zip(vec1, vec2))
 
 
 def normalize(dataset: pd.Series) -> pd.Series:
     return round(100 * abs(dataset / sum(dataset)), 3)
-    # return round((dataset - min(dataset)) / (max(dataset) - min(dataset)), 3)
 
 
 def read_cim(filepath: str) -> nw.Network:
