@@ -1,9 +1,11 @@
 import time
 import logging
 import sys
+from typing import Any, Callable
 
 
-def configure_logging():
+def configure_logging() -> logging.Logger:
+    """Configure and return the shared logger."""
     logger = logging.getLogger('Logger')  # Shared logger name
     logger.setLevel(logging.INFO)
     if not logger.hasHandlers():  # Prevent duplicate handlers
@@ -15,8 +17,9 @@ def configure_logging():
     return logger
 
 
-def runtime(func):
-    def wrapper(*args, **kwargs):
+def runtime(func: Callable[..., Any]) -> Callable[..., Any]:
+    """Decorator to log the runtime of a function."""
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         start = time.time()
         res = func(*args, **kwargs)
         end = time.time()

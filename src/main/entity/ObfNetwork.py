@@ -15,6 +15,19 @@ from abstract.DistanceMeasuring import DMU
 
 logger = logging.getLogger('Logger')
 
+# Constants for CIGRE file loading
+CIGRE_FILE_NAMES = [
+    'Buses.csv',
+    'Coords.csv',
+    'Gens.csv',
+    'Lines.csv',
+    'Loads.csv',
+    'Substations.csv',
+    'Switches.csv',
+    'Trafos.csv',
+    'VoltageLevels.csv'
+]
+
 
 class ElementType(Enum):
     LINE = 'line'
@@ -70,6 +83,9 @@ class ObfNetwork:
         """
 
         filepath = Path(filepath)
+        if not filepath.exists():
+            raise ValueError(f"File does not exist: {filepath}")
+
         match format.upper():
             case 'CGMES':
                 try:
@@ -90,18 +106,6 @@ class ObfNetwork:
             Load CIGRE format from ZIP file using filenames.
         """
 
-        FILE_NAMES = [
-            'Buses.csv',
-            'Coords.csv',
-            'Gens.csv',
-            'Lines.csv',
-            'Loads.csv',
-            'Substations.csv',
-            'Switches.csv',
-            'Trafos.csv',
-            'VoltageLevels.csv'
-        ]
-
         try:
             with ZipFile(filepath) as z:
                 csv_files = [f for f in z.namelist() if f.endswith('.csv')]
@@ -121,7 +125,7 @@ class ObfNetwork:
 
                 # Validate required files exist
                 missing = [
-                    name for name in FILE_NAMES if name not in dfs_dict]
+                    name for name in CIGRE_FILE_NAMES if name not in dfs_dict]
                 if missing:
                     raise ValueError(f"Missing required CSV files: {missing}")
 
@@ -147,10 +151,6 @@ class ObfNetwork:
     @property
     def net(self) -> nw.Network:
         return self._net
-
-    # @property
-    # def active_id(self) -> str:
-    #     return self._net.get_working_variant_id()
 
     @property
     def active_graph(self) -> nx.Graph:
@@ -197,19 +197,24 @@ class ObfNetwork:
         return edges
 
     def register_observer(self, observer: DMU) -> None:
+        """Register an observer to be notified of network changes."""
         self._observers.add(observer)
 
     def notify_reset(self) -> None:
+        """Notify all observers to reset their cache."""
         for obs in self._observers:
             obs.reset_cache()
 
     def net_method(self, name: str) -> Any:
+        """Call a method on the underlying pypowsybl network."""
         return getattr(self._net, name)
 
     def graph_method(self, name: str) -> Any:
+        """Call a method on the active graph."""
         return getattr(self.active_graph, name)
 
     def get_real_bus_id(self, bus_id: str) -> str:
+        """Get the real bus ID from a given bus ID."""
         if bus_id == '':
             return ''
         else:
@@ -220,8 +225,7 @@ class ObfNetwork:
                     vl_id).buses
                 return buses_at_voltage.index[buses_at_voltage.bus_id == bus_id][0]
             except KeyError as e:
-                print(f"The bus {bus_id} doesn't exist.")
-                print(bus_list)
+                logger.warning(f"The bus {bus_id} doesn't exist.")
                 raise e
 
     def get_substation_from_bus(self, buses: Union[str, Set[str]]) -> Set[str]:
@@ -241,10 +245,12 @@ class ObfNetwork:
         return set(filter_subs)
 
     def select_random_buses(self, nb_buses: int) -> Set[str]:
+        """Select a random set of buses."""
         return set(np.random.choice(self._net.get_buses().index, nb_buses, replace=False))
 
-    def select_random_nodes(self, nb) -> Set[str]:
-        return set(np.random.choice(list(self.active_graph.nodes), nb, replace=False))
+    def select_random_nodes(self, nb_nodes: int) -> Set[str]:
+        """Select a random set of nodes from the graph."""
+        return set(np.random.choice(list(self.active_graph.nodes), nb_nodes, replace=False))
 
     def split_isolated(self) -> Tuple[nx.Graph, Set[str]]:
         """
@@ -267,22 +273,9 @@ class ObfNetwork:
         return (connectivity and no_iso_base)
 
     def radiality_check(self) -> bool:
-        """
-            Return True if the net is radial.
-        """
+        """Return True if the net is radial."""
 
         subgraph, _ = self.split_isolated()
-        # if not nx.is_connected(subgraph):
-        #     return False
-
-        # # Eccentricities of all nodes
-        # ecc = nx.eccentricity(subgraph)
-        # r = nx.radius(subgraph)
-
-        # if isinstance(ecc, int):
-        #     return (ecc == r)
-        # else:
-        #     return any(e == r for e in ecc.values())
         return nx.is_tree(subgraph)
 
     def flip(self, elts: Dict[ElementType, Set[str]]) -> None:
@@ -387,9 +380,11 @@ class ObfNetwork:
         nx.set_node_attributes(self.active_graph, pos_df.T.to_dict())
 
     def create_lines(self, lines_df: pd.DataFrame) -> None:
+        """Create lines in the network."""
         self._net.create_lines(lines_df)
 
     def create_loads(self, loads_df: pd.DataFrame) -> None:
+        """Create loads in the network."""
         self._net.create_loads(loads_df)
 
     def clone_variant(self, src: str, target: str, overwrite: bool = True, activate: bool = True) -> None:
@@ -419,11 +414,13 @@ class ObfNetwork:
                 self._net.set_working_variant(target)
 
     def remove_variant(self, variant: str, target: str = 'InitialState') -> None:
+        """Remove a variant and switch to the target variant."""
         self._net.set_working_variant(target)
         self._net.remove_variant(variant)
         self._graph.pop(variant)
 
     def save(self, folderpath: Union[str, Path], format: str = 'CGMES') -> None:
+        """Save the network and graph to a folder."""
         folder = Path(folderpath)
         folder.mkdir(parents=True, exist_ok=True)
         self._net.save(folder, format)
