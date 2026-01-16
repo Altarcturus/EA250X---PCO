@@ -1,52 +1,13 @@
-import time
-import argparse
-
-from SimData import SimData
-from SimUtils import load_network
-from ScenarioAnalyser import ScenarioAnalyser
-from old.NetObfuscator import NetObfuscator
-from old.ResultsAnalyser import ResultsAnalyser
-
-
-def print_runtimes(runtimes: dict[str, float]) -> None:
-    res = 'Runtimes: \n'
-    for k, v in runtimes.items():
-        res += f' - {k}: {v} s\n'
-    print(res)
+from BeamSearcher import BeamSearch
 
 
 def main():
-    args = parser.parse_args()
-    runtimes = {}
-    start = time.time()
-    net = load_network('data/CIGRE_LV.zip', 'CIGRE')
-    sim_data = SimData(net, 'data/params')
-    analyser = ScenarioAnalyser(sim_data, args.cap[0], args.cap[1])
-    obfuscator = NetObfuscator(sim_data)
-    analyser.analyse()
-    obfuscator.obfuscate(
-        analyser, args.simloops[0], args.simloops[1], args.simloops[2])
-    obf_time = time.time()
-    runtimes['Obfuscation'] = obf_time - start
-    # save_obf_results(top_obf, analyser)
-
-    save_time = time.time()
-    runtimes['Saving results'] = save_time - obf_time
-    print_runtimes(runtimes)
-    res_analyser = ResultsAnalyser(sim_data)
-    best_scen, score = res_analyser.find_best_result()
-    obf_net = res_analyser.update_net_from_params(best_scen)
-
-    print('Best scenario: ', best_scen)
-    print(res_analyser.distances)
-
-    obf_net.save('data/obf_net/obf_net.xml', format='CGMES')
-    sim_data.save_data('data/save')
+    for s in range(1):
+        searcher = BeamSearch.read_json(
+            f"data/params/search_params_5.json")
+        res = searcher.search()
+        searcher.save(f"data/results/sim_5", res)
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '--cap', '-c', nargs=2, help='A tuple containing p and q for the tested capacity', type=float)
-parser.add_argument(
-    '--simloops', '-sl', nargs=3, help='Number of topologies, noise an iterations', type=int)
-main()
+if __name__ == '__main__':
+    main()

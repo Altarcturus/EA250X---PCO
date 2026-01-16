@@ -1,3 +1,0 @@
-id,elt_name,arg_name,avg_loc_pct,stdev_loc_pct,avg_scale_pct,stdev_scale_pct
-1,load,p0,10.0,1.0,1.0,1.0
-2,line,length,10.0,1.0,1.0,1.0

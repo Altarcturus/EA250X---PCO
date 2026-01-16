@@ -1,0 +1,737 @@
+{
+    "selection": {
+        "0": {
+            "elt_type": "GENERATOR",
+            "elt_id": "GEN1",
+            "connected": false,
+            "noisy": false
+        },
+        "1": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C01_C02",
+            "connected": false,
+            "noisy": false
+        },
+        "2": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C02_C03",
+            "connected": true,
+            "noisy": true
+        },
+        "3": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C03_C04",
+            "connected": true,
+            "noisy": false
+        },
+        "4": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C04_C05",
+            "connected": false,
+            "noisy": false
+        },
+        "5": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C05_C06",
+            "connected": false,
+            "noisy": false
+        },
+        "6": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C06_C07",
+            "connected": false,
+            "noisy": false
+        },
+        "7": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C07_C08",
+            "connected": false,
+            "noisy": false
+        },
+        "8": {
+            "elt_type": "LINE",
+            "elt_id": "OH1_C08_C09",
+            "connected": false,
+            "noisy": false
+        },
+        "9": {
+            "elt_type": "LINE",
+            "elt_id": "OH2_C03_C10",
+            "connected": false,
+            "noisy": false
+        },
+        "10": {
+            "elt_type": "LINE",
+            "elt_id": "OH2_C05_C15",
+            "connected": true,
+            "noisy": false
+        },
+        "11": {
+            "elt_type": "LINE",
+            "elt_id": "OH2_C10_C11",
+            "connected": true,
+            "noisy": true
+        },
+        "12": {
+            "elt_type": "LINE",
+            "elt_id": "OH2_C15_C16",
+            "connected": true,
+            "noisy": false
+        },
+        "13": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C08_C19",
+            "connected": true,
+            "noisy": true
+        },
+        "14": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C09_C20",
+            "connected": false,
+            "noisy": false
+        },
+        "15": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C10_C14",
+            "connected": false,
+            "noisy": false
+        },
+        "16": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C11_C12",
+            "connected": true,
+            "noisy": false
+        },
+        "17": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C11_C13",
+            "connected": true,
+            "noisy": false
+        },
+        "18": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C15_C17",
+            "connected": true,
+            "noisy": false
+        },
+        "19": {
+            "elt_type": "LINE",
+            "elt_id": "OH3_C16_C18",
+            "connected": true,
+            "noisy": false
+        },
+        "20": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C03_C11",
+            "connected": true,
+            "noisy": false
+        },
+        "21": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C03_C12",
+            "connected": false,
+            "noisy": false
+        },
+        "22": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C05_C19",
+            "connected": true,
+            "noisy": true
+        },
+        "23": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C08_C15",
+            "connected": false,
+            "noisy": false
+        },
+        "24": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C08_C17",
+            "connected": true,
+            "noisy": true
+        },
+        "25": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C09_C17",
+            "connected": true,
+            "noisy": true
+        },
+        "26": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C10_C12",
+            "connected": true,
+            "noisy": false
+        },
+        "27": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C10_C13",
+            "connected": false,
+            "noisy": false
+        },
+        "28": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C10_C18",
+            "connected": true,
+            "noisy": true
+        },
+        "29": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C11_C16",
+            "connected": true,
+            "noisy": false
+        },
+        "30": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C12_C18",
+            "connected": true,
+            "noisy": true
+        },
+        "31": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C14_C18",
+            "connected": true,
+            "noisy": false
+        },
+        "32": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C16_C17",
+            "connected": false,
+            "noisy": false
+        },
+        "33": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_C17_C18",
+            "connected": false,
+            "noisy": false
+        },
+        "34": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R01_R02",
+            "connected": true,
+            "noisy": true
+        },
+        "35": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R02_C12",
+            "connected": true,
+            "noisy": false
+        },
+        "36": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R02_I02",
+            "connected": true,
+            "noisy": true
+        },
+        "37": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R02_R03",
+            "connected": false,
+            "noisy": false
+        },
+        "38": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R03_R04",
+            "connected": false,
+            "noisy": false
+        },
+        "39": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R04_R05",
+            "connected": false,
+            "noisy": false
+        },
+        "40": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_C05",
+            "connected": true,
+            "noisy": false
+        },
+        "41": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_C12",
+            "connected": true,
+            "noisy": false
+        },
+        "42": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_C17",
+            "connected": true,
+            "noisy": false
+        },
+        "43": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_R06",
+            "connected": true,
+            "noisy": true
+        },
+        "44": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_R11",
+            "connected": true,
+            "noisy": false
+        },
+        "45": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R05_R18",
+            "connected": true,
+            "noisy": false
+        },
+        "46": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R06_C04",
+            "connected": true,
+            "noisy": true
+        },
+        "47": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R06_C08",
+            "connected": false,
+            "noisy": false
+        },
+        "48": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R06_R07",
+            "connected": false,
+            "noisy": false
+        },
+        "49": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R06_R14",
+            "connected": true,
+            "noisy": false
+        },
+        "50": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R07_C05",
+            "connected": true,
+            "noisy": true
+        },
+        "51": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R07_C06",
+            "connected": true,
+            "noisy": true
+        },
+        "52": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R07_C15",
+            "connected": true,
+            "noisy": true
+        },
+        "53": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R07_R08",
+            "connected": false,
+            "noisy": false
+        },
+        "54": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R07_R10",
+            "connected": true,
+            "noisy": true
+        },
+        "55": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R08_R09",
+            "connected": false,
+            "noisy": false
+        },
+        "56": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R08_R11",
+            "connected": true,
+            "noisy": true
+        },
+        "57": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R08_R12",
+            "connected": true,
+            "noisy": true
+        },
+        "58": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R08_R13",
+            "connected": true,
+            "noisy": false
+        },
+        "59": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R09_C07",
+            "connected": true,
+            "noisy": true
+        },
+        "60": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R09_C13",
+            "connected": true,
+            "noisy": true
+        },
+        "61": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R09_R10",
+            "connected": false,
+            "noisy": false
+        },
+        "62": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R09_R14",
+            "connected": true,
+            "noisy": false
+        },
+        "63": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R10_C15",
+            "connected": true,
+            "noisy": false
+        },
+        "64": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R10_R16",
+            "connected": true,
+            "noisy": true
+        },
+        "65": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R11_C11",
+            "connected": true,
+            "noisy": false
+        },
+        "66": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R11_R12",
+            "connected": true,
+            "noisy": false
+        },
+        "67": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R12_C04",
+            "connected": true,
+            "noisy": false
+        },
+        "68": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R12_C12",
+            "connected": false,
+            "noisy": false
+        },
+        "69": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R12_C17",
+            "connected": true,
+            "noisy": false
+        },
+        "70": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R12_R17",
+            "connected": true,
+            "noisy": false
+        },
+        "71": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R13_C07",
+            "connected": true,
+            "noisy": false
+        },
+        "72": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R14_C03",
+            "connected": true,
+            "noisy": false
+        },
+        "73": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R14_R16",
+            "connected": false,
+            "noisy": false
+        },
+        "74": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R16_C07",
+            "connected": true,
+            "noisy": true
+        },
+        "75": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R16_C11",
+            "connected": false,
+            "noisy": false
+        },
+        "76": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R17_C06",
+            "connected": true,
+            "noisy": true
+        },
+        "77": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R17_C11",
+            "connected": false,
+            "noisy": false
+        },
+        "78": {
+            "elt_type": "LINE",
+            "elt_id": "UG1_R18_C13",
+            "connected": true,
+            "noisy": false
+        },
+        "79": {
+            "elt_type": "LINE",
+            "elt_id": "UG2_I01_I02",
+            "connected": true,
+            "noisy": false
+        },
+        "80": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R03_R11",
+            "connected": false,
+            "noisy": false
+        },
+        "81": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R04_R12",
+            "connected": false,
+            "noisy": false
+        },
+        "82": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R06_R16",
+            "connected": false,
+            "noisy": false
+        },
+        "83": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R09_R17",
+            "connected": false,
+            "noisy": false
+        },
+        "84": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R10_R18",
+            "connected": false,
+            "noisy": false
+        },
+        "85": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R12_R13",
+            "connected": true,
+            "noisy": false
+        },
+        "86": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R13_R14",
+            "connected": false,
+            "noisy": false
+        },
+        "87": {
+            "elt_type": "LINE",
+            "elt_id": "UG3_R14_R15",
+            "connected": true,
+            "noisy": false
+        },
+        "88": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C09",
+            "connected": true,
+            "noisy": false
+        },
+        "89": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C12",
+            "connected": false,
+            "noisy": false
+        },
+        "90": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C13",
+            "connected": false,
+            "noisy": false
+        },
+        "91": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C14",
+            "connected": true,
+            "noisy": false
+        },
+        "92": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C17",
+            "connected": false,
+            "noisy": false
+        },
+        "93": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C18",
+            "connected": false,
+            "noisy": false
+        },
+        "94": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C19",
+            "connected": true,
+            "noisy": false
+        },
+        "95": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_C20",
+            "connected": true,
+            "noisy": false
+        },
+        "96": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_I02",
+            "connected": true,
+            "noisy": true
+        },
+        "97": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R12",
+            "connected": false,
+            "noisy": false
+        },
+        "98": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R13",
+            "connected": true,
+            "noisy": false
+        },
+        "99": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R14",
+            "connected": false,
+            "noisy": false
+        },
+        "100": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R15",
+            "connected": true,
+            "noisy": true
+        },
+        "101": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R16",
+            "connected": true,
+            "noisy": true
+        },
+        "102": {
+            "elt_type": "LOAD",
+            "elt_id": "FL_R17",
+            "connected": true,
+            "noisy": false
+        },
+        "103": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC01",
+            "connected": false,
+            "noisy": false
+        },
+        "104": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC12",
+            "connected": true,
+            "noisy": false
+        },
+        "105": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC13",
+            "connected": true,
+            "noisy": false
+        },
+        "106": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC14",
+            "connected": false,
+            "noisy": false
+        },
+        "107": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC17",
+            "connected": true,
+            "noisy": false
+        },
+        "108": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC18",
+            "connected": false,
+            "noisy": false
+        },
+        "109": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC19",
+            "connected": false,
+            "noisy": false
+        },
+        "110": {
+            "elt_type": "LOAD",
+            "elt_id": "LDC20",
+            "connected": false,
+            "noisy": false
+        },
+        "111": {
+            "elt_type": "LOAD",
+            "elt_id": "LDI02",
+            "connected": false,
+            "noisy": false
+        },
+        "112": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR01",
+            "connected": true,
+            "noisy": true
+        },
+        "113": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR11",
+            "connected": false,
+            "noisy": false
+        },
+        "114": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR15",
+            "connected": false,
+            "noisy": false
+        },
+        "115": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR16",
+            "connected": true,
+            "noisy": false
+        },
+        "116": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR17",
+            "connected": false,
+            "noisy": false
+        },
+        "117": {
+            "elt_type": "LOAD",
+            "elt_id": "LDR18",
+            "connected": false,
+            "noisy": false
+        }
+    },
+    "params": {
+        "0": {
+            "elt_name": "line",
+            "arg_name": "length",
+            "avg_pct": 13.31,
+            "scale_pct": 1.0
+        },
+        "1": {
+            "elt_name": "load",
+            "arg_name": "p0",
+            "avg_pct": 13.31,
+            "scale_pct": 1.0
+        },
+        "2": {
+            "elt_name": "load",
+            "arg_name": "q0",
+            "avg_pct": 13.31,
+            "scale_pct": 1.0
+        }
+    },
+    "score": {
+        "obf_mag": 0.7253703389830509,
+        "Capacity_Distance": 0.75,
+        "score": 0.4006177966384559
+    }
+}

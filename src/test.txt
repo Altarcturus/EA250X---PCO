@@ -1,0 +1,53 @@
+evaluate:
+    modify_topo()
+    centralities = calculate_centralities()
+    modify_values()
+    noise_stats = calculate_noise_statistics()
+
+    calculate_capacity_distance()
+
+    calculate_centrality_distance() / similarity()
+    calculate_statistical_distance()
+
+    remove_modifications()
+
+    calculate_score()
+
+    store_similarity()
+    store_statistical_distance()
+
+    return score
+
+==> possiblement séparer evaluate_topo et evaluate_noise ?
+
+neighbours:
+    TOPO:
+    (loop)
+        modify_topo()
+        get_topo_modifs_to_apply()
+        update_state()
+        add_neighbour()
+    NOISE:
+        modify_topo()
+        get_noise_modifs_to_apply()
+        update_state()
+        add_neighbour()
+
+        modify_noise_mag()
+        add_neighbour()
+
+==> possiblement séparer en deux fonctions
+
+search:
+    initiate_search()
+
+    loop depth
+        loop candidates
+            get_neighbours()
+            evaluate_neighbours()
+            add_to_candidates()
+        
+        keep_best()
+
+    return best
+    
