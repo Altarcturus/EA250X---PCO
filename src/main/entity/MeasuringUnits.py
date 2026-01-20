@@ -53,17 +53,17 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
                 Series containing 1 if the calculation converges, 0 otherwise, for each test bus.
         """
 
-        # If _init_vals is not yet defined, tmp_res is jus an empty Series
+        # If _init_vals is not yet defined, tmp_res is just an empty Series
         try:
             tmp_res = self._init_vals.copy()
         except AttributeError:
             tmp_res = pd.Series(index=pd.Index([], dtype=str))
 
         obf_variant = self.net.net_method('get_working_variant_id')()
-        self.net.clone_variant(obf_variant, 'CapCal')
-
         bus_data = self.net.net_method('get_buses')()
+
         for bus_id in self._test_buses:
+            self.net.clone_variant(obf_variant, f'CapCal_{bus_id}')
             # Create the fake capacity test load
             real_bus_id = self.net.get_real_bus_id(bus_id)
             cap_load_id = f'LD{real_bus_id}_C'
@@ -83,6 +83,7 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
                 {ElementType.LOAD: {cap_load_id}},
                 NetAction.REMOVE
             )
+            self.net.remove_variant(f'CapCal_{bus_id}', obf_variant)
 
             # If the results are already too bad, break to gain time. Pass if _init_vals is not defined yet.
             try:
@@ -91,7 +92,6 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
             except AttributeError:
                 pass
 
-        self.net.remove_variant('CapCal', obf_variant)
         return tmp_res
 
 

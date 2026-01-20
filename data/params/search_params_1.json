@@ -1,8 +1,8 @@
 {
     "beam":{
-        "dft_tdepth": 200,
+        "dft_tdepth": 50,
         "dft_twidth": 10,
-        "dft_ndepth": 100,
+        "dft_ndepth": 50,
         "dft_nwidth": 10,
         "topo_max_speed": 5,
         "noise_max_speed": 10,
