@@ -8,9 +8,10 @@ from itertools import combinations
 from typing import Any, Dict, List, Optional, Set, Union
 from abstract.DistanceMeasuring import DMU
 from entity.MeasuringUnits import CapacityMU, CentralityMU, NoiseMU
-from entity.ScenarioState import ScenarioState
+from main.entity.ObfScenario import ScenarioState
 from entity.ObfNetwork import ObfNetwork, ElementType, NetAction
 
+# Extracted from the PandaPower package source code
 LINE_DATA = pd.DataFrame({
     'c_nf_per_km': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     'r_ohm_per_km': [0.162, 0.2647, 0.822, 0.4917, 1.3207, 2.0167],
@@ -29,6 +30,20 @@ logger = logging.getLogger('Logger')
 
 
 class Obfuscator:
+    """
+    Class for obfuscating network elements.
+
+    This class handles topology changes and noise addition to the network.
+
+    Attributes:
+        net (ObfNetwork): The network to obfuscate.
+        _cap_mu (CapacityMU): Capacity measuring unit.
+        _ctr_mu (CentralityMU): Centrality measuring unit.
+        _noise_mu (NoiseMU): Noise measuring unit.
+        _init_state (Optional[ScenarioState]): Initial state.
+        _curr_state (Optional[ScenarioState]): Current state.
+    """
+
     # Public
     net: ObfNetwork
 
@@ -40,6 +55,15 @@ class Obfuscator:
     _curr_state: Optional[ScenarioState]
 
     def __init__(self, net: ObfNetwork, cap_mu: CapacityMU, ctr_mu: CentralityMU, noise_mu: NoiseMU, init_state: Optional[ScenarioState] = None) -> None:
+        """Initialize the Obfuscator.
+
+        Args:
+            net (ObfNetwork): The network to obfuscate.
+            cap_mu (CapacityMU): Capacity measuring unit.
+            ctr_mu (CentralityMU): Centrality measuring unit.
+            noise_mu (NoiseMU): Noise measuring unit.
+            init_state (Optional[ScenarioState], optional): Initial state. Defaults to None.
+        """
         self.net = net
         self._cap_mu = cap_mu
         self._ctr_mu = ctr_mu
@@ -60,7 +84,7 @@ class Obfuscator:
             self._init_state = state
         self._curr_state = state
 
-    def reset_observers(self):
+    def reset_observers(self) -> None:
         self._cap_mu.reset_init()
         self._noise_mu.reset_init()
         self._ctr_mu.reset_init()
@@ -166,7 +190,7 @@ class Obfuscator:
         self.net.remove_variant(self.state.get_key())
         # Need to reinitialise the state here, maybe
 
-    def _update_topo(self):
+    def _update_topo(self) -> None:
         """
             Connect or disconnect elements based on the state's selections.
         """
@@ -280,7 +304,7 @@ class Obfuscator:
                 chosen[new_choice[0]].add(new_choice[1])
         return chosen
 
-    def create_fake_elts(self, gen_params) -> None:
+    def create_fake_elts(self, gen_params: pd.DataFrame) -> None:
         """
             Create all the fake elements from the generation params.
         """
@@ -288,7 +312,7 @@ class Obfuscator:
         for _, row in gen_params.iterrows():
             getattr(self, f"_create_fake_{row.elt_name}s")(**row)
 
-    def _create_fake_loads(self, **kwargs):
+    def _create_fake_loads(self, **kwargs) -> None:
         """
             Create the fake loads.
 
@@ -414,7 +438,7 @@ class Obfuscator:
 
         return line_id, data
 
-    def _create_fake_substations(self, nb_fakes: int, nominal_v: float, nb_buses: int, **kwargs):
+    def _create_fake_substations(self, nb_fakes: int, nominal_v: float, nb_buses: int) -> None:
         positions: pd.DataFrame = self.net.net_method(
             'get_extensions')('substationPosition')
         avg_lat = positions['latitude'].mean()
@@ -444,6 +468,6 @@ class Obfuscator:
 
         self.net.create_compartments(subs_df, pos_df, vl_df, bus_df)
 
-    def save_current_net(self, folder: Union[str, Path]):
+    def save_current_net(self, folder: Union[str, Path]) -> None:
         print(self.net)
         self.net.save(folder)

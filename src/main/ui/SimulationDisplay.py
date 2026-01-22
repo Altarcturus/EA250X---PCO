@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from pathlib import Path
-from entity.ScenarioState import ObfScenario, ScenarioScore
+from main.entity.ObfScenario import ObfScenario, ScenarioScore
 
 
 class SimulationDisplay:

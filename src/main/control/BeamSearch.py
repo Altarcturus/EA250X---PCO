@@ -3,20 +3,34 @@ import json
 import logging
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
-from meta.meta import runtime
 from pathlib import Path
+from meta.meta import runtime
 from entity.ObfNetwork import ObfNetwork
 from entity.Obfuscator import Obfuscator
 from typing import Any, Dict, List, Optional, Set, Union
 from entity.MeasuringUnits import CapacityMU, CentralityMU, NoiseMU
-from entity.ScenarioState import ObfScenario, ScenarioState, ScenarioScore
+from entity.ObfScenario import ObfScenario, ScenarioState, ScenarioScore
 
 logger = logging.getLogger('Logger')
 
 
 class BeamSearch:
+
+    """Beam search algorithm for obfuscation scenarios.
+
+    This class implements a beam search to find optimal obfuscation scenarios
+    by exploring topology and noise modifications.
+
+    Attributes:
+        _start_scen (ObfScenario): The initial scenario.
+        _obfuscator (Obfuscator): The obfuscator instance.
+        _cap_mu (CapacityMU): Capacity measuring unit.
+        _beam_params (Dict[str, int]): Beam search parameters.
+        _base_nodes (Set[str]): Base nodes for topology changes.
+        _cache (Dict[str, ScenarioScore]): Cache of evaluated states.
+        _kpis (Dict[str, List[Any]]): Key performance indicators.
+    """
 
     _start_scen: ObfScenario
     _obfuscator: Obfuscator
@@ -34,6 +48,15 @@ class BeamSearch:
         params: Dict[str, int],
         base_nodes: Set[str]
     ) -> None:
+        """Initialize the BeamSearch instance.
+
+        Args:
+            scenario (ObfScenario): The starting scenario.
+            obfuscator (Obfuscator): The obfuscator.
+            calculator (CapacityMU): Capacity measuring unit.
+            params (Dict[str, int]): Beam search parameters.
+            base_nodes (Set[str]): Base nodes.
+        """
 
         self._start_scen = scenario
         self._obfuscator = obfuscator
@@ -46,6 +69,15 @@ class BeamSearch:
 
     @classmethod
     def read_json(cls, filepath: Union[str, Path]) -> "BeamSearch":
+        """Create a BeamSearch instance from a JSON configuration file.
+
+        Args:
+            filepath (Union[str, Path]): Path to the JSON file.
+
+        Returns:
+            BeamSearch: The initialized instance.
+        """
+
         filepath = Path(filepath)
 
         with open(filepath, 'r') as f:
@@ -84,14 +116,32 @@ class BeamSearch:
 
     @property
     def kpis(self) -> pd.DataFrame:
+        """Get the KPIs as a DataFrame.
+
+        Returns:
+            pd.DataFrame: The KPIs.
+        """
         kpis = self._kpis.copy()
         idxs = kpis.pop('id')
         return pd.DataFrame(kpis, index=idxs)
 
     def _init_cache(self) -> Dict[str, ScenarioScore]:
+        """Initialize the evaluation cache.
+
+        Returns:
+            Dict[str, ScenarioScore]: The cache dictionary.
+        """
         return {self._start_scen.state.get_key(): self._start_scen.score}
 
     def evaluate(self, state: ScenarioState) -> ScenarioScore:
+        """Evaluate a scenario state.
+
+        Args:
+            state (ScenarioState): The state to evaluate.
+
+        Returns:
+            ScenarioScore: The score of the state.
+        """
         key = state.get_key()
         if key in self._cache:
             return self._cache[key]
@@ -101,12 +151,10 @@ class BeamSearch:
 
         # Collecting centrality distance
         ctrs_dist = self._obfuscator.apply_state(state_flag='TOPO') or {}
-        # ctrs_avg = sum(ctrs_dist.values()) / len(ctrs_dist)
         results |= ctrs_dist
 
         # Collecting noise statistical distance
         noise_dist = self._obfuscator.apply_state(state_flag='NOISE') or {}
-        # noise_avg = sum(noise_dist.values()) / len(noise_dist)
         results |= noise_dist
 
         results['KPIs_Distance'] = results['Avg_ctrs_dist'] + \
@@ -121,7 +169,6 @@ class BeamSearch:
         self._obfuscator.remove_state()
 
         obf_mag = self._obfuscator.get_obf_mag()
-        # logger.info(results)
         score = ScenarioScore(obf_mag, results)
 
         self._kpis['id'].append(key)
@@ -136,6 +183,15 @@ class BeamSearch:
         return score
 
     def neighbours(self, state: ScenarioState, flag: str) -> Set[ScenarioState]:
+        """Get neighboring states for a given state.
+
+        Args:
+            state (ScenarioState): The current state.
+            flag (str): The type of neighbors ('TOPO' or 'NOISE').
+
+        Returns:
+            Set[ScenarioState]: The neighboring states.
+        """
         self._obfuscator.state = state
         self._obfuscator.apply_state(state_flag='TOPO', results=False)
 
@@ -148,6 +204,14 @@ class BeamSearch:
         return res
 
     def _topo_nbs(self, state: ScenarioState) -> Set[ScenarioState]:
+        """Get topology neighbors.
+
+        Args:
+            state (ScenarioState): The current state.
+
+        Returns:
+            Set[ScenarioState]: Topology neighboring states.
+        """
         neighs = set()
 
         for _ in range(4):
@@ -168,6 +232,14 @@ class BeamSearch:
         return neighs
 
     def _noise_nbs(self, state: ScenarioState) -> Set[ScenarioState]:
+        """Get noisy neighbors.
+
+        Args:
+            state (ScenarioState): The current state.
+
+        Returns:
+            Set[ScenarioState]: Noisy neighboring states.
+        """
         neighs = set()
 
         n_chosen = self._obfuscator.choose_noise_flips(
@@ -195,7 +267,18 @@ class BeamSearch:
 
     @runtime
     def search(self, *, tdepth: Optional[int] = None, twidth: Optional[int] = None, ndepth: Optional[int] = None, nwidth: Optional[int] = None) -> ObfScenario:
+        """Perform the search to get the best obfuscation scenario.
+        The search is done in two steps, first through topology modifications, and then by applying noise.
 
+        Args:
+            tdepth (Optional[int]): depth of the topology search
+            twidth (Optional[int]): width of the topology search
+            ndepth (Optional[int]): depth of the noise search
+            nwidth (Optional[int]): width of the noise search
+
+        Returns:
+            ObfScenario: the best scenario found by the search
+        """
         beam_tdepth = self._beam_params['dft_tdepth'] if tdepth is None else tdepth
         beam_twidth = self._beam_params['dft_twidth'] if twidth is None else twidth
         beam_ndepth = self._beam_params['dft_ndepth'] if ndepth is None else ndepth
@@ -231,7 +314,13 @@ class BeamSearch:
 
         return best_scen
 
-    def save(self, root: Union[str, Path], scenario: ObfScenario):
+    def save(self, root: Union[str, Path], scenario: ObfScenario) -> None:
+        """Save the given scenario to a folder.
+
+        Args:
+            root (Union[str, Path]): the folder containing the scenario
+            scenario (ObfScenario): the scenario to save
+        """
 
         root = Path(root)
 

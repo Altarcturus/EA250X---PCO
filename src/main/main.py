@@ -6,12 +6,22 @@ import matplotlib.pyplot as plt
 
 from control.BeamSearch import BeamSearch
 from ui.SimulationDisplay import SimulationDisplay
-from entity.ScenarioState import ObfScenario, ScenarioScore
+from main.entity.ObfScenario import ObfScenario, ScenarioScore
 from entity.ObfNetwork import ObfNetwork
 from entity.Obfuscator import Obfuscator
 
 
 def main(*args, **kwargs):
+    """
+    Main entry point for the application.
+
+    This function initializes the logger, sets up the beam search, runs the search,
+    saves results, and optionally displays scenarios.
+
+    Args:
+        *args: Variable length argument list.
+        **kwargs: Arbitrary keyword arguments.
+    """
     logger = logging.getLogger('Logger')
     logger.setLevel('INFO')
     for s in range(1):

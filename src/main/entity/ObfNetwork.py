@@ -43,14 +43,15 @@ class NetAction(Enum):
 
 class ObfNetwork:
     """
-        Class representing the network to be obfuscated, with a pypowsybl network and an updtaed networkx graph alongside.
+    Class representing the network to be obfuscated.
 
-        Attributes
-        ----------
-        net: pypowsybl.network.Network
-            The network to be obfuscated
-        graph: Dict[str, networkx.Graph]
-            A dictionary mapping each variant of the net with a topological graph with substations and lines
+    This class wraps a pypowsybl network with an updated NetworkX graph for topology.
+    It supports observers for measuring changes.
+
+    Attributes:
+        _net (nw.Network): The pypowsybl network.
+        _graph (Dict[str, nx.Graph]): Dictionary of graphs for each variant.
+        _observers (Set[DMU]): Set of observer measuring units.
     """
 
     _net: nw.Network
@@ -58,11 +59,23 @@ class ObfNetwork:
     _observers: Set[DMU]
 
     def __init__(self, net: nw.Network) -> None:
+        """Initialize the ObfNetwork.
+
+        Args:
+            net (nw.Network): The pypowsybl network.
+        """
         self._net = net
         self._graph = self._init_graph()
         self._observers = set()
 
     def __str__(self) -> str:
+        """Return a string representation of the network.
+
+        Displays the graph and returns network string.
+
+        Returns:
+            str: String representation.
+        """
         pos = {n: (self.active_graph.nodes[n]['longitude'], self.active_graph.nodes[n]['latitude'])
                for n in self.active_graph.nodes}
         nx.draw(self.active_graph, with_labels=True)
@@ -72,14 +85,17 @@ class ObfNetwork:
     @classmethod
     def load(cls, filepath: Union[str, Path], format: str = 'CGMES') -> "ObfNetwork":
         """
-            Load a network from a file using a given file format. Creates an empty network if the format is unknown.
+        Load a network from a file.
 
-            Parameters
-            ----------
-            filepath: Union[str, Path]
-                Path of the network file.
-            format: str, default 'CGMES'
-                Specify the file format in order to load the file correctly.
+        Args:
+            filepath (Union[str, Path]): Path of the network file.
+            format (str, optional): File format. Defaults to 'CGMES'.
+
+        Returns:
+            ObfNetwork: Loaded network instance.
+
+        Raises:
+            ValueError: If file does not exist.
         """
 
         filepath = Path(filepath)
@@ -102,8 +118,16 @@ class ObfNetwork:
 
     @classmethod
     def _load_cigre(cls, filepath: Path) -> "ObfNetwork":
-        """
-            Load CIGRE format from ZIP file using filenames.
+        """Load CIGRE format from ZIP file.
+
+        Args:
+            filepath (Path): Path to the ZIP file.
+
+        Returns:
+            ObfNetwork: Loaded network.
+
+        Raises:
+            ValueError: If required files are missing or loading fails.
         """
 
         try:
@@ -150,17 +174,29 @@ class ObfNetwork:
 
     @property
     def net(self) -> nw.Network:
+        """Get the underlying pypowsybl network.
+
+        Returns:
+            nw.Network: The network instance.
+        """
         return self._net
 
     @property
     def active_graph(self) -> nx.Graph:
+        """Get the active NetworkX graph for the current variant.
+
+        Returns:
+            nx.Graph: The active graph.
+        """
         return self._graph[self._net.get_working_variant_id()]
 
     def _init_graph(self) -> Dict[str, nx.Graph]:
-        """
-            Create a graph representing the net's topology: 
-             - nodes are substations
-             - edges are lines
+        """Create a graph representing the network's topology.
+
+        Nodes are substations, edges are lines.
+
+        Returns:
+            Dict[str, nx.Graph]: Dictionary with 'InitialState' graph.
         """
 
         graph = nx.Graph()
@@ -179,6 +215,14 @@ class ObfNetwork:
         return {'InitialState': graph}
 
     def _new_edge_list(self, edge_data: pd.DataFrame) -> List[Tuple[str, str, Dict[str, complex]]]:
+        """Create a list of edges for the graph from line data.
+
+        Args:
+            edge_data (pd.DataFrame): DataFrame with line information.
+
+        Returns:
+            List[Tuple[str, str, Dict[str, complex]]]: List of edges.
+        """
         edges = []
         net_vl = self._net.get_voltage_levels().copy()
         for idx, row in edge_data.iterrows():
@@ -190,6 +234,14 @@ class ObfNetwork:
         return edges
 
     def _rmv_edge_set(self, edges_ids: Set[str]) -> Set[Tuple[str, str]]:
+        """Get the set of edges to remove based on edge IDs.
+
+        Args:
+            edges_ids (Set[str]): Set of edge IDs.
+
+        Returns:
+            Set[Tuple[str, str]]: Set of edge tuples.
+        """
         edges = set()
         for ni, nj, d in self.active_graph.edges(data=True):
             if d['id'] in edges_ids:
@@ -229,14 +281,19 @@ class ObfNetwork:
                 raise e
 
     def get_substation_from_bus(self, buses: Union[str, Set[str]]) -> Set[str]:
-        """
-            Given a list of buses, return the list of corresponding unique substations.
+        """Get unique substations from a set of buses.
 
-            Parameters
-            ----------
-            buses: Union[str, Set[str]]
-                Set of buses to analyse.
+        Args:
+            buses (Union[str, Set[str]]): Set of buses.
+
+        Returns:
+            Set[str]: Set of unique substations.
         """
+        bus_df = self._net.get_buses()
+        filter_vls = bus_df.loc[list(buses), 'voltage_level_id'].unique()
+        vl_df = self._net.get_voltage_levels()
+        filter_subs = vl_df.loc[filter_vls, 'substation_id'].unique()
+        return set(filter_subs)
 
         bus_df = self._net.get_buses()
         filter_vls = bus_df.loc[list(buses), 'voltage_level_id'].unique()
@@ -253,20 +310,25 @@ class ObfNetwork:
         return set(np.random.choice(list(self.active_graph.nodes), nb_nodes, replace=False))
 
     def split_isolated(self) -> Tuple[nx.Graph, Set[str]]:
-        """
-            Split the network graph between the connected subgraph and the set of isolated nodes.
-        """
+        """Split the network graph into connected subgraph and isolated nodes.
 
+        Returns:
+            Tuple[nx.Graph, Set[str]]: Connected subgraph and set of isolated nodes.
+        """
         isolated = set(nx.isolates(self.active_graph))
         connected_nodes = [
             n for n in self.active_graph.nodes if n not in isolated]
         return self.active_graph.subgraph(connected_nodes), isolated
 
     def connectivity_check(self, test_nodes: Set[str]) -> bool:
-        """
-            Return True if the given test nodes are part of the connected subgraph of the network.
-        """
+        """Check if test nodes are in the connected subgraph.
 
+        Args:
+            test_nodes (Set[str]): Nodes to check.
+
+        Returns:
+            bool: True if connected and no isolated test nodes.
+        """
         subgraph, _ = self.split_isolated()
         no_iso_base = test_nodes.issubset(subgraph.nodes)
         connectivity = nx.is_connected(subgraph)
@@ -279,16 +341,11 @@ class ObfNetwork:
         return nx.is_tree(subgraph)
 
     def flip(self, elts: Dict[ElementType, Set[str]]) -> None:
-        """
-            Flip the connection state of the given elements (connect if disconnected and the opposite).
-            Elements are given as a dictionary sorted by ElementType.
+        """Flip the connection state of given elements.
 
-            Parameters
-            ----------
-            elts: Dict[ElementType, Set[str]]
-                Elements to modify, by type and ID.
+        Args:
+            elts (Dict[ElementType, Set[str]]): Elements to flip by type and ID.
         """
-
         connected = {}
         disconnected = {}
 
@@ -306,22 +363,15 @@ class ObfNetwork:
         self.modify(connected, NetAction.DISCONNECT)
 
     def modify(self, elts: Dict[ElementType, Set[str]], action: NetAction) -> None:
+        """Perform bulk network element modification.
+
+        Args:
+            elts (Dict[ElementType, Set[str]]): Elements to modify by type and ID.
+            action (NetAction): Action to perform (CONNECT, DISCONNECT, REMOVE).
+
+        Raises:
+            ValueError: If invalid action or element not found.
         """
-            Perform bulk network element modification (connect/disconnect/remove).
-
-            Parameters
-            ----------
-            elts : Dict[ElementType, Set[str]]
-                Elements to modify by type and ID.
-            action : NetworkAction
-                Action to perform: CONNECT, DISCONNECT, or REMOVE.
-
-            Raises
-            ------
-            ValueError
-                If invalid action or element not found.
-        """
-
         action_map = {
             NetAction.CONNECT: {
                 'net_method': self._net.connect,
@@ -388,21 +438,14 @@ class ObfNetwork:
         self._net.create_loads(loads_df)
 
     def clone_variant(self, src: str, target: str, overwrite: bool = True, activate: bool = True) -> None:
-        """
-            Extend the variant cloning from pypowsybl to also create a copy of the graph at the same time.
+        """Clone a network variant and its graph.
 
-            Parameters
-            ----------
-            src: str
-                Source variant.
-            target: str
-                Clone variant.
-            overwrite: bool, default True
-                If True, overwrites an existing variant with the same name.
-            activate: bool, default True
-                If True, the clone is activated as the current variant.
+        Args:
+            src (str): Source variant.
+            target (str): Target variant name.
+            overwrite (bool, optional): Overwrite if exists. Defaults to True.
+            activate (bool, optional): Activate the clone. Defaults to True.
         """
-
         try:
             self._net.clone_variant(src, target, overwrite)
             self._graph[target] = self.active_graph.copy()

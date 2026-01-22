@@ -13,6 +13,19 @@ logger = logging.getLogger('Logger')
 
 
 class CapacityMeasuringUnit(DMU[pd.Series]):
+    """Measuring unit for capacity distances in the network.
+
+    This class calculates capacity distances based on load flow analysis
+    for test buses in the obfuscated network.
+
+    Attributes:
+        net (ObfNetwork): The obfuscated network.
+        _p (float): Active power in MW.
+        _q (float): Reactive power in MVAr.
+        _max_dist (float): Maximum distance.
+        _test_buses (Set[str]): Set of test buses.
+    """
+
     # Public
     net: ObfNetwork
 
@@ -23,6 +36,15 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
     _test_buses: Set[str]
 
     def __init__(self, net: ObfNetwork, test_buses: Set[str], p_mw: float, q_mvar: float, max_dist: float) -> None:
+        """Initialize the CapacityMeasuringUnit.
+
+        Args:
+            net (ObfNetwork): The obfuscated network.
+            test_buses (Set[str]): Set of test buses.
+            p_mw (float): Active power in MW.
+            q_mvar (float): Reactive power in MVAr.
+            max_dist (float): Maximum distance.
+        """
         self.net = net
         self._p = p_mw
         self._q = q_mvar
@@ -33,6 +55,11 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
 
     @property
     def distance(self):
+        """Calculate the capacity distance.
+
+        Returns:
+            Dict[str, float]: Dictionary with 'Capacity_Distance' key.
+        """
         try:
             return {'Capacity_Distance': self.minkowski(
                 self._init_vals.sort_index(),
@@ -45,12 +72,12 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
             return {'Capacity_Distance': self._max_dist}
 
     def _calculate(self) -> pd.Series:
-        """
-            Calculate the result of the capacity calculation, for each test bus required.
-            Returns
-            -------
-            tmp_res: pd.Series
-                Series containing 1 if the calculation converges, 0 otherwise, for each test bus.
+        """Calculate the capacity results for each test bus.
+
+        Performs load flow analysis by adding test loads to buses and checking convergence.
+
+        Returns:
+            pd.Series: Series with bus IDs as index and convergence (1/0) as values.
         """
 
         # If _init_vals is not yet defined, tmp_res is just an empty Series
@@ -96,6 +123,17 @@ class CapacityMeasuringUnit(DMU[pd.Series]):
 
 
 class CentralityMeasuringUnit(DMU[pd.DataFrame]):
+    """Measuring unit for centrality metrics in the network.
+
+    This class calculates various centrality measures for nodes in the network graph.
+
+    Attributes:
+        net (ObfNetwork): The obfuscated network.
+        _base_nodes (Set[str]): Base nodes for centrality calculation.
+        _selected_ctrs (List[str]): Selected centrality measures.
+        _node_ctrs_map (Dict[str, Callable]): Mapping of centrality names to functions.
+    """
+
     # Public
     net: ObfNetwork
 
@@ -105,6 +143,13 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
     _node_ctrs_map: Dict[str, Callable[[nx.Graph], Dict[str, float]]]
 
     def __init__(self, net: ObfNetwork, base_nodes: Set[str] = set(), ctrs_list: Optional[List[str]] = None) -> None:
+        """Initialize the CentralityMeasuringUnit.
+
+        Args:
+            net (ObfNetwork): The obfuscated network.
+            base_nodes (Set[str], optional): Base nodes for centrality. Defaults to empty set.
+            ctrs_list (Optional[List[str]], optional): List of centrality measures. Defaults to all.
+        """
         self._node_ctrs_map = {
             'NXNDC': nx.degree_centrality,
             'NXNBC': partial(nx.betweenness_centrality, weight='Yabs'),
@@ -131,13 +176,16 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
 
     @property
     def distance(self) -> Dict[str, float]:
+        """Calculate centrality distances.
+
+        Returns:
+            Dict[str, float]: Dictionary with centrality distances and average.
+        """
         distances = {'Avg_ctrs_dist': 0.0}
         init_fctrs = self._init_vals.loc[
             self._init_vals.index.isin(self._base_nodes)]
         curr_fctrs = self.magnitude.loc[
             self.magnitude.index.isin(self._base_nodes)]
-        # init_fctrs = self._init_vals
-        # curr_fctrs = self.magnitude
 
         for c in init_fctrs.columns:
             distances[c] = self.minkowski(
@@ -152,9 +200,22 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
 
     @staticmethod
     def _normalize(df: pd.DataFrame) -> pd.DataFrame:
+        """Normalize the DataFrame by column sums.
+
+        Args:
+            df (pd.DataFrame): Input DataFrame.
+
+        Returns:
+            pd.DataFrame: Normalized DataFrame.
+        """
         return df.div(df.sum(axis=0), axis=1).abs().round(3)
 
     def _calculate(self) -> pd.DataFrame:
+        """Calculate centrality measures for all nodes.
+
+        Returns:
+            pd.DataFrame: DataFrame with nodes as index and centralities as columns.
+        """
         node_ctrs = pd.DataFrame(
             columns=self._selected_ctrs,
             index=pd.Index(self.net.active_graph.nodes, dtype=str)
@@ -164,14 +225,6 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
             values = self._node_ctrs_map[name](subgraph)
             node_ctrs[name] = values
         node_ctrs.fillna(0.0, inplace=True)
-
-        # node_ctrs['Improved_Ctr'] = (
-        #     1/2) * node_ctrs['NXNDC'] * np.sqrt(node_ctrs['NXNCC'])
-        # for n in node_ctrs.index:
-        #     for m in nx.neighbors(self.net.active_graph, n):
-        #         node_ctrs.at[n, 'Improved_Ctr'] += (
-        #             # type: ignore
-        #             1/2) * node_ctrs.at[m, 'NXNDC'] * np.sqrt(node_ctrs.at[m, 'NXNCC'])
 
         return self._normalize(node_ctrs)
 
@@ -293,6 +346,15 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
 
 
 class NoiseMeasuringUnit(DMU[Dict[ElementType, pd.DataFrame]]):
+    """Measuring unit for noise parameters in the network.
+
+    This class calculates distances for noise parameters applied to network elements.
+
+    Attributes:
+        net (ObfNetwork): The obfuscated network.
+        _nparams (pd.DataFrame): Noise parameters DataFrame.
+    """
+
     # Public
     net: ObfNetwork
 
@@ -300,6 +362,12 @@ class NoiseMeasuringUnit(DMU[Dict[ElementType, pd.DataFrame]]):
     _nparams: pd.DataFrame
 
     def __init__(self, net: ObfNetwork, noise_params: pd.DataFrame) -> None:
+        """Initialize the NoiseMeasuringUnit.
+
+        Args:
+            net (ObfNetwork): The obfuscated network.
+            noise_params (pd.DataFrame): Noise parameters.
+        """
         self.net = net
         self._nparams = noise_params
 
@@ -307,6 +375,11 @@ class NoiseMeasuringUnit(DMU[Dict[ElementType, pd.DataFrame]]):
 
     @property
     def distance(self) -> Dict[str, float]:
+        """Calculate noise distances.
+
+        Returns:
+            Dict[str, float]: Dictionary with noise distances and average.
+        """
         distances = {'Avg_noise_dist': 0.0}
         for etype, values in self._init_vals.items():
             for arg in values.columns:
@@ -319,6 +392,11 @@ class NoiseMeasuringUnit(DMU[Dict[ElementType, pd.DataFrame]]):
         return distances
 
     def _calculate(self) -> Dict[ElementType, pd.DataFrame]:
+        """Calculate monitored values for noise parameters.
+
+        Returns:
+            Dict[ElementType, pd.DataFrame]: Dictionary of element types to DataFrames.
+        """
         monitored_vals = {}
         for elt_name, params in self._nparams.groupby('elt_name'):
             df: pd.DataFrame = self.net.net_method(
@@ -349,4 +427,4 @@ if __name__ == '__main__':
     network = ObfNetwork.load('data/CIGRE_LV_Last.zip', 'CIGRE')
     buses = set(network.net_method('get_buses')().index)
     test = CapacityMU(network, buses, 0.3, 0.1, 1.0)
-    print(test.magnitude)
+    logger.info(test.magnitude)
