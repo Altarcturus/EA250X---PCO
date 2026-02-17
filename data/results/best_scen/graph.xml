@@ -1,0 +1,722 @@
+<?xml version='1.0' encoding='utf-8'?>
+<gexf xmlns="http://www.gexf.net/1.2draft" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.gexf.net/1.2draft http://www.gexf.net/1.2draft/gexf.xsd" version="1.2">
+  <meta lastmodifieddate="2026-02-16">
+    <creator>NetworkX 3.5</creator>
+  </meta>
+  <graph defaultedgetype="undirected" mode="static" name="">
+    <attributes mode="static" class="edge">
+      <attribute id="2" title="Zabs" type="float" />
+      <attribute id="3" title="Yabs" type="float" />
+    </attributes>
+    <attributes mode="static" class="node">
+      <attribute id="0" title="latitude" type="double" />
+      <attribute id="1" title="longitude" type="double" />
+    </attributes>
+    <nodes>
+      <node id="S01" label="S01">
+        <attvalues>
+          <attvalue for="0" value="55.68" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S02" label="S02">
+        <attvalues>
+          <attvalue for="0" value="55.6801" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S03" label="S03">
+        <attvalues>
+          <attvalue for="0" value="55.6802" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S04" label="S04">
+        <attvalues>
+          <attvalue for="0" value="55.6803" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S05" label="S05">
+        <attvalues>
+          <attvalue for="0" value="55.6804" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S06" label="S06">
+        <attvalues>
+          <attvalue for="0" value="55.6805" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S07" label="S07">
+        <attvalues>
+          <attvalue for="0" value="55.6806" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S08" label="S08">
+        <attvalues>
+          <attvalue for="0" value="55.6807" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S09" label="S09">
+        <attvalues>
+          <attvalue for="0" value="55.6808" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S10" label="S10">
+        <attvalues>
+          <attvalue for="0" value="55.6809" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S11" label="S11">
+        <attvalues>
+          <attvalue for="0" value="55.6802" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="S12" label="S12">
+        <attvalues>
+          <attvalue for="0" value="55.6803" />
+          <attvalue for="1" value="12.5801" />
+        </attvalues>
+      </node>
+      <node id="S13" label="S13">
+        <attvalues>
+          <attvalue for="0" value="55.6803" />
+          <attvalue for="1" value="12.5802" />
+        </attvalues>
+      </node>
+      <node id="S14" label="S14">
+        <attvalues>
+          <attvalue for="0" value="55.6803" />
+          <attvalue for="1" value="12.5803" />
+        </attvalues>
+      </node>
+      <node id="S15" label="S15">
+        <attvalues>
+          <attvalue for="0" value="55.6804" />
+          <attvalue for="1" value="12.5803" />
+        </attvalues>
+      </node>
+      <node id="S16" label="S16">
+        <attvalues>
+          <attvalue for="0" value="55.6805" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="S17" label="S17">
+        <attvalues>
+          <attvalue for="0" value="55.6808" />
+          <attvalue for="1" value="12.5801" />
+        </attvalues>
+      </node>
+      <node id="S18" label="S18">
+        <attvalues>
+          <attvalue for="0" value="55.6809" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="S20" label="S20">
+        <attvalues>
+          <attvalue for="0" value="55.68" />
+          <attvalue for="1" value="12.5806" />
+        </attvalues>
+      </node>
+      <node id="S22" label="S22">
+        <attvalues>
+          <attvalue for="0" value="55.6799" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S23" label="S23">
+        <attvalues>
+          <attvalue for="0" value="55.6798" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S24" label="S24">
+        <attvalues>
+          <attvalue for="0" value="55.6797" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S25" label="S25">
+        <attvalues>
+          <attvalue for="0" value="55.6796" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S26" label="S26">
+        <attvalues>
+          <attvalue for="0" value="55.6795" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S27" label="S27">
+        <attvalues>
+          <attvalue for="0" value="55.6794" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S28" label="S28">
+        <attvalues>
+          <attvalue for="0" value="55.6793" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S29" label="S29">
+        <attvalues>
+          <attvalue for="0" value="55.6792" />
+          <attvalue for="1" value="12.58" />
+        </attvalues>
+      </node>
+      <node id="S30" label="S30">
+        <attvalues>
+          <attvalue for="0" value="55.6798" />
+          <attvalue for="1" value="12.5801" />
+        </attvalues>
+      </node>
+      <node id="S31" label="S31">
+        <attvalues>
+          <attvalue for="0" value="55.6798" />
+          <attvalue for="1" value="12.5802" />
+        </attvalues>
+      </node>
+      <node id="S32" label="S32">
+        <attvalues>
+          <attvalue for="0" value="55.6798" />
+          <attvalue for="1" value="12.5803" />
+        </attvalues>
+      </node>
+      <node id="S33" label="S33">
+        <attvalues>
+          <attvalue for="0" value="55.6797" />
+          <attvalue for="1" value="12.5801" />
+        </attvalues>
+      </node>
+      <node id="S34" label="S34">
+        <attvalues>
+          <attvalue for="0" value="55.6797" />
+          <attvalue for="1" value="12.5802" />
+        </attvalues>
+      </node>
+      <node id="S35" label="S35">
+        <attvalues>
+          <attvalue for="0" value="55.6796" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="S36" label="S36">
+        <attvalues>
+          <attvalue for="0" value="55.6796" />
+          <attvalue for="1" value="12.5798" />
+        </attvalues>
+      </node>
+      <node id="S37" label="S37">
+        <attvalues>
+          <attvalue for="0" value="55.6795" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="S38" label="S38">
+        <attvalues>
+          <attvalue for="0" value="55.6795" />
+          <attvalue for="1" value="12.5798" />
+        </attvalues>
+      </node>
+      <node id="S39" label="S39">
+        <attvalues>
+          <attvalue for="0" value="55.6793" />
+          <attvalue for="1" value="12.5801" />
+        </attvalues>
+      </node>
+      <node id="S40" label="S40">
+        <attvalues>
+          <attvalue for="0" value="55.6792" />
+          <attvalue for="1" value="12.5799" />
+        </attvalues>
+      </node>
+      <node id="FS00" label="FS00">
+        <attvalues>
+          <attvalue for="0" value="55.681049868355494" />
+          <attvalue for="1" value="12.579373527724313" />
+        </attvalues>
+      </node>
+      <node id="FS01" label="FS01">
+        <attvalues>
+          <attvalue for="0" value="55.679118929154676" />
+          <attvalue for="1" value="12.579635921099198" />
+        </attvalues>
+      </node>
+      <node id="FS02" label="FS02">
+        <attvalues>
+          <attvalue for="0" value="55.680327742597555" />
+          <attvalue for="1" value="12.5797901609717" />
+        </attvalues>
+      </node>
+      <node id="FS03" label="FS03">
+        <attvalues>
+          <attvalue for="0" value="55.68025386651703" />
+          <attvalue for="1" value="12.58041405623623" />
+        </attvalues>
+      </node>
+      <node id="FS04" label="FS04">
+        <attvalues>
+          <attvalue for="0" value="55.681277337561056" />
+          <attvalue for="1" value="12.57983307004009" />
+        </attvalues>
+      </node>
+      <node id="FS05" label="FS05">
+        <attvalues>
+          <attvalue for="0" value="55.67833557202219" />
+          <attvalue for="1" value="12.580447392818675" />
+        </attvalues>
+      </node>
+      <node id="FS06" label="FS06">
+        <attvalues>
+          <attvalue for="0" value="55.67833789195109" />
+          <attvalue for="1" value="12.580283555174248" />
+        </attvalues>
+      </node>
+      <node id="FS07" label="FS07">
+        <attvalues>
+          <attvalue for="0" value="55.679757062660734" />
+          <attvalue for="1" value="12.579624591154094" />
+        </attvalues>
+      </node>
+      <node id="FS08" label="FS08">
+        <attvalues>
+          <attvalue for="0" value="55.6815899065872" />
+          <attvalue for="1" value="12.580685526849111" />
+        </attvalues>
+      </node>
+      <node id="FS09" label="FS09">
+        <attvalues>
+          <attvalue for="0" value="55.68016308055276" />
+          <attvalue for="1" value="12.579771034719606" />
+        </attvalues>
+      </node>
+      <node id="FS10" label="FS10">
+        <attvalues>
+          <attvalue for="0" value="55.680893559026885" />
+          <attvalue for="1" value="12.580119086655301" />
+        </attvalues>
+      </node>
+      <node id="FS11" label="FS11">
+        <attvalues>
+          <attvalue for="0" value="55.680647164106546" />
+          <attvalue for="1" value="12.580272122976051" />
+        </attvalues>
+      </node>
+      <node id="FS12" label="FS12">
+        <attvalues>
+          <attvalue for="0" value="55.68006246783158" />
+          <attvalue for="1" value="12.57993722704683" />
+        </attvalues>
+      </node>
+      <node id="FS13" label="FS13">
+        <attvalues>
+          <attvalue for="0" value="55.6800148353374" />
+          <attvalue for="1" value="12.580151226212108" />
+        </attvalues>
+      </node>
+      <node id="FS14" label="FS14">
+        <attvalues>
+          <attvalue for="0" value="55.680743396099366" />
+          <attvalue for="1" value="12.580430943766608" />
+        </attvalues>
+      </node>
+    </nodes>
+    <edges>
+      <edge source="S01" target="S02" id="UG1_R01_R02">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S01" target="S22" id="OH1_C01_C02">
+        <attvalues>
+          <attvalue for="2" value="0.017045253943546865" />
+          <attvalue for="3" value="58.66735710198018" />
+        </attvalues>
+      </edge>
+      <edge source="S02" target="S03" id="UG1_R02_R03">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S03" target="S04" id="UG1_R03_R04">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S04" target="S05" id="UG1_R04_R05">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S04" target="S12" id="UG3_R04_R12">
+        <attvalues>
+          <attvalue for="2" value="0.028922381039603224" />
+          <attvalue for="3" value="34.57529995994129" />
+        </attvalues>
+      </edge>
+      <edge source="S05" target="S06" id="UG1_R05_R06">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S05" target="FS13" id="UG1_R05_FS13_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.00798855150823193" />
+          <attvalue for="3" value="125.1791390428583" />
+        </attvalues>
+      </edge>
+      <edge source="S05" target="FS11" id="UG1_R05_FS11_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.005891058973998056" />
+          <attvalue for="3" value="169.74876748200927" />
+        </attvalues>
+      </edge>
+      <edge source="S05" target="S10" id="UG1_R05_R10">
+        <attvalues>
+          <attvalue for="2" value="0.010125188018697606" />
+          <attvalue for="3" value="98.76359808364616" />
+        </attvalues>
+      </edge>
+      <edge source="S06" target="S16" id="UG3_R06_R16">
+        <attvalues>
+          <attvalue for="2" value="0.024790568387997883" />
+          <attvalue for="3" value="40.33792143645002" />
+        </attvalues>
+      </edge>
+      <edge source="S06" target="S09" id="UG1_R06_R09">
+        <attvalues>
+          <attvalue for="2" value="0.0060751128111670395" />
+          <attvalue for="3" value="164.60599680747302" />
+        </attvalues>
+      </edge>
+      <edge source="S07" target="S08" id="UG1_R07_R08">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S07" target="S34" id="UG1_R07_C14">
+        <attvalues>
+          <attvalue for="2" value="0.018367831948508398" />
+          <attvalue for="3" value="54.443006817753876" />
+        </attvalues>
+      </edge>
+      <edge source="S08" target="S09" id="UG1_R08_R09">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S08" target="S29" id="UG1_R08_C09">
+        <attvalues>
+          <attvalue for="2" value="0.030375564056221643" />
+          <attvalue for="3" value="32.92119936107577" />
+        </attvalues>
+      </edge>
+      <edge source="S08" target="S26" id="UG1_R08_C06">
+        <attvalues>
+          <attvalue for="2" value="0.024300451245054602" />
+          <attvalue for="3" value="41.15149920121383" />
+        </attvalues>
+      </edge>
+      <edge source="S08" target="FS03" id="UG1_R08_FS03_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.010196482789765473" />
+          <attvalue for="3" value="98.07303367429121" />
+        </attvalues>
+      </edge>
+      <edge source="S09" target="S10" id="UG1_R09_R10">
+        <attvalues>
+          <attvalue for="2" value="0.006374060244459571" />
+          <attvalue for="3" value="156.88587205764415" />
+        </attvalues>
+      </edge>
+      <edge source="S09" target="S17" id="UG3_R09_R17">
+        <attvalues>
+          <attvalue for="2" value="0.024790568387997883" />
+          <attvalue for="3" value="40.33792143645002" />
+        </attvalues>
+      </edge>
+      <edge source="S09" target="FS03" id="UG1_R09_FS03_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.012027421278173541" />
+          <attvalue for="3" value="83.14334194102976" />
+        </attvalues>
+      </edge>
+      <edge source="S10" target="S18" id="UG3_R10_R18">
+        <attvalues>
+          <attvalue for="2" value="0.024790568387997883" />
+          <attvalue for="3" value="40.33792143645002" />
+        </attvalues>
+      </edge>
+      <edge source="S10" target="FS02" id="UG1_R10_FS02_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.011833489010719947" />
+          <attvalue for="3" value="84.50593050740157" />
+        </attvalues>
+      </edge>
+      <edge source="S10" target="FS06" id="UG1_R10_FS06_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.05198456265207977" />
+          <attvalue for="3" value="19.236480004511353" />
+        </attvalues>
+      </edge>
+      <edge source="S10" target="FS03" id="UG1_R10_FS03_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.01391226144517665" />
+          <attvalue for="3" value="71.8790402222277" />
+        </attvalues>
+      </edge>
+      <edge source="S11" target="S16" id="UG1_R11_R16">
+        <attvalues>
+          <attvalue for="2" value="0.006075112811295854" />
+          <attvalue for="3" value="164.60599680398275" />
+        </attvalues>
+      </edge>
+      <edge source="S12" target="S34" id="UG1_R12_C14">
+        <attvalues>
+          <attvalue for="2" value="0.012203752088822966" />
+          <attvalue for="3" value="81.94201199120299" />
+        </attvalues>
+      </edge>
+      <edge source="S14" target="S15" id="UG3_R14_R15">
+        <attvalues>
+          <attvalue for="2" value="0.024790568387997883" />
+          <attvalue for="3" value="40.33792143645002" />
+        </attvalues>
+      </edge>
+      <edge source="S15" target="S28" id="UG1_R15_C08">
+        <attvalues>
+          <attvalue for="2" value="0.0225372221927175" />
+          <attvalue for="3" value="44.37104055898832" />
+        </attvalues>
+      </edge>
+      <edge source="S15" target="FS10" id="UG1_R15_FS10_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.01020595816913093" />
+          <attvalue for="3" value="97.98198105736046" />
+        </attvalues>
+      </edge>
+      <edge source="S15" target="FS14" id="UG1_R15_FS14_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.007112792656054143" />
+          <attvalue for="3" value="140.59175465333402" />
+        </attvalues>
+      </edge>
+      <edge source="S15" target="S34" id="UG1_R15_C14">
+        <attvalues>
+          <attvalue for="2" value="0.014221169662357635" />
+          <attvalue for="3" value="70.31770408076382" />
+        </attvalues>
+      </edge>
+      <edge source="S17" target="FS10" id="UG1_R17_FS10_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.0019070965924711612" />
+          <attvalue for="3" value="524.3572894775239" />
+        </attvalues>
+      </edge>
+      <edge source="S20" target="S32" id="UG1_I02_C12">
+        <attvalues>
+          <attvalue for="2" value="0.005304282276386416" />
+          <attvalue for="3" value="188.52691992878968" />
+        </attvalues>
+      </edge>
+      <edge source="S20" target="S37" id="UG1_I02_C17">
+        <attvalues>
+          <attvalue for="2" value="0.012899449013968747" />
+          <attvalue for="3" value="77.52269100153853" />
+        </attvalues>
+      </edge>
+      <edge source="S22" target="S23" id="OH1_C02_C03">
+        <attvalues>
+          <attvalue for="2" value="0.017045253943546865" />
+          <attvalue for="3" value="58.66735710198018" />
+        </attvalues>
+      </edge>
+      <edge source="S23" target="S24" id="OH1_C03_C04">
+        <attvalues>
+          <attvalue for="2" value="0.017045253943546865" />
+          <attvalue for="3" value="58.66735710198018" />
+        </attvalues>
+      </edge>
+      <edge source="S23" target="S30" id="OH2_C03_C10">
+        <attvalues>
+          <attvalue for="2" value="0.040774508470366636" />
+          <attvalue for="3" value="24.525127034376442" />
+        </attvalues>
+      </edge>
+      <edge source="S24" target="S25" id="OH1_C04_C05">
+        <attvalues>
+          <attvalue for="2" value="0.017045253943546865" />
+          <attvalue for="3" value="58.66735710198018" />
+        </attvalues>
+      </edge>
+      <edge source="S25" target="S35" id="OH2_C05_C15">
+        <attvalues>
+          <attvalue for="2" value="0.040774508470366636" />
+          <attvalue for="3" value="24.525127034376442" />
+        </attvalues>
+      </edge>
+      <edge source="S25" target="S40" id="UG1_C05_C20">
+        <attvalues>
+          <attvalue for="2" value="0.008180223658540684" />
+          <attvalue for="3" value="122.24604628700284" />
+        </attvalues>
+      </edge>
+      <edge source="S25" target="FS00" id="UG1_C05_FS00_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.03021907347134514" />
+          <attvalue for="3" value="33.09168300438587" />
+        </attvalues>
+      </edge>
+      <edge source="S27" target="FS07" id="UG1_C07_FS07_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.008405614909837046" />
+          <attvalue for="3" value="118.96809581767842" />
+        </attvalues>
+      </edge>
+      <edge source="S28" target="S29" id="OH1_C08_C09">
+        <attvalues>
+          <attvalue for="2" value="0.017045253943546865" />
+          <attvalue for="3" value="58.66735710198018" />
+        </attvalues>
+      </edge>
+      <edge source="S28" target="FS14" id="UG1_C08_FS14_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.029640545124654104" />
+          <attvalue for="3" value="33.73757114771248" />
+        </attvalues>
+      </edge>
+      <edge source="S29" target="S40" id="OH3_C09_C20">
+        <attvalues>
+          <attvalue for="2" value="0.06132659979160756" />
+          <attvalue for="3" value="16.306138011859062" />
+        </attvalues>
+      </edge>
+      <edge source="S29" target="FS11" id="UG1_C09_FS11_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.029469855654316916" />
+          <attvalue for="3" value="33.93297923580139" />
+        </attvalues>
+      </edge>
+      <edge source="S30" target="S31" id="OH2_C10_C11">
+        <attvalues>
+          <attvalue for="2" value="0.040774508470366636" />
+          <attvalue for="3" value="24.525127034376442" />
+        </attvalues>
+      </edge>
+      <edge source="S30" target="S34" id="OH3_C10_C14">
+        <attvalues>
+          <attvalue for="2" value="0.06132659979160756" />
+          <attvalue for="3" value="16.306138011859062" />
+        </attvalues>
+      </edge>
+      <edge source="S30" target="FS01" id="UG1_C10_FS01_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.01477476082694562" />
+          <attvalue for="3" value="67.68299072403529" />
+        </attvalues>
+      </edge>
+      <edge source="S31" target="S32" id="OH3_C11_C12">
+        <attvalues>
+          <attvalue for="2" value="0.06132659979160756" />
+          <attvalue for="3" value="16.306138011859062" />
+        </attvalues>
+      </edge>
+      <edge source="S31" target="S33" id="OH3_C11_C13">
+        <attvalues>
+          <attvalue for="2" value="0.06132659979160756" />
+          <attvalue for="3" value="16.306138011859062" />
+        </attvalues>
+      </edge>
+      <edge source="S33" target="FS09" id="UG1_C13_FS09_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.01010176822507774" />
+          <attvalue for="3" value="98.9925701836526" />
+        </attvalues>
+      </edge>
+      <edge source="S34" target="S40" id="UG1_C14_C20">
+        <attvalues>
+          <attvalue for="2" value="0.010688872889670043" />
+          <attvalue for="3" value="93.55523358935454" />
+        </attvalues>
+      </edge>
+      <edge source="S35" target="S37" id="OH3_C15_C17">
+        <attvalues>
+          <attvalue for="2" value="0.06132659979160756" />
+          <attvalue for="3" value="16.306138011859062" />
+        </attvalues>
+      </edge>
+      <edge source="S36" target="FS09" id="UG1_C16_FS09_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.011407387745715356" />
+          <attvalue for="3" value="87.66248875651682" />
+        </attvalues>
+      </edge>
+      <edge source="S36" target="FS07" id="UG1_C16_FS07_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.003758595283646046" />
+          <attvalue for="3" value="266.05684425537424" />
+        </attvalues>
+      </edge>
+      <edge source="S37" target="FS04" id="UG1_C17_FS04_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.035999865230158946" />
+          <attvalue for="3" value="27.77788176724196" />
+        </attvalues>
+      </edge>
+      <edge source="S38" target="FS07" id="UG1_C18_FS07_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.005577580651422202" />
+          <attvalue for="3" value="179.28920485354425" />
+        </attvalues>
+      </edge>
+      <edge source="S38" target="FS09" id="UG1_C18_FS09_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.013431702486884651" />
+          <attvalue for="3" value="74.45072588351678" />
+        </attvalues>
+      </edge>
+      <edge source="S39" target="FS12" id="UG1_C19_FS12_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.015551705390854107" />
+          <attvalue for="3" value="64.30162961986767" />
+        </attvalues>
+      </edge>
+      <edge source="S40" target="FS10" id="UG1_C20_FS10_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.03438630945072924" />
+          <attvalue for="3" value="29.08134126556558" />
+        </attvalues>
+      </edge>
+      <edge source="FS01" target="FS13" id="UG1_FS01_VL00_B00_FS13_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.019072599009039886" />
+          <attvalue for="3" value="52.43123915760131" />
+        </attvalues>
+      </edge>
+      <edge source="FS12" target="FS13" id="UG1_FS12_VL00_B00_FS13_VL00_B00">
+        <attvalues>
+          <attvalue for="2" value="0.002626829673647596" />
+          <attvalue for="3" value="380.6870350339113" />
+        </attvalues>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

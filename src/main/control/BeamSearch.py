@@ -157,11 +157,12 @@ class BeamSearch:
         noise_dist = self._obfuscator.apply_state(state_flag='NOISE') or {}
         results |= noise_dist
 
-        results['KPIs_Distance'] = results['Avg_ctrs_dist'] + \
-            results['Avg_noise_dist']/10
+        results['KPIs_Distance'] = self._beam_params['weight'] * results['Avg_ctrs_dist'] + \
+            (1 - self._beam_params['weight']) * results['Avg_noise_dist']
+
         # Collecting capacity distance
         cap_dist = {'Capacity_Distance': 0.0}
-        for i in range(10):
+        for i in range(1):
             new_val = self._obfuscator.apply_noise()
             cap_dist['Capacity_Distance'] = (
                 1/(i+1)) * (cap_dist['Capacity_Distance'] * i + new_val['Capacity_Distance'])

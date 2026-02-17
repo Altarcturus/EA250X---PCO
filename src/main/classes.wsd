@@ -1,0 +1,191 @@
+@startuml classes
+
+!define ABSTRACT abstract
+
+package "Abstract" {
+    ABSTRACT class DistanceMeasuringUnit<T> {
+        - _init_vals : T
+        - _curr_vals : Optional[T]
+        + __init__()
+        + {static} minkowski(vec1, vec2, p) : float
+        + {abstract} _calculate() : T
+        + {abstract} distance : Dict[str, float]
+        + magnitude : T
+        + reset_init() : void
+        + reset_cache() : void
+    }
+}
+
+package "Entity" {
+    class ObfNetwork {
+        - _net : nw.Network
+        - _graph : Dict[str, nx.Graph]
+        - _observers : Set[DMU]
+        + __init__(net: nw.Network)
+        + __str__() : str
+        + {static} load(filepath, format) : ObfNetwork
+        + {static} _load_cigre(filepath) : ObfNetwork
+        + net : nw.Network
+        + active_graph : nx.Graph
+        + _init_graph() : Dict[str, nx.Graph]
+        + _new_edge_list(edge_data) : List
+        + _rmv_edge_set(edges_ids) : Set
+        + register_observer(observer) : void
+        + notify_reset() : void
+        + net_method(name) : Any
+    }
+
+    class ScenarioState {
+        - _selections : pd.DataFrame
+        - _noise_params : pd.DataFrame
+        + __init__(selections, params)
+        + __str__() : str
+        + __hash__() : int
+        + __eq__(other) : bool
+        + selections : pd.DataFrame
+        + noise_params : pd.DataFrame
+        + {static} from_net(net, nparams) : ScenarioState
+        + {static} from_json(filepath) : ScenarioState
+        + to_json(folder) : void
+        + get_key() : str
+        + _validate_dataframes() : void
+        + payload : Dict[str, Dict]
+        + get_selection(key, bool_flag) : Dict
+    }
+
+    class ScenarioScore {
+        - _coeff : float
+        - _obf_mag : float
+        - _results : Dict[str, float]
+        + __init__(obf_mag, results)
+        + __str__() : str
+        + __eq__(other) : bool
+        + __lt__(other) : bool
+        + coeff : float
+        + obf_mag : float
+        + results : Dict[str, float]
+    }
+
+    class ObfScenario {
+        - _state : ScenarioState
+        - _score : ScenarioScore
+        + __init__(state, score)
+        + {static} from_net(net, nparams) : ObfScenario
+        + {static} from_json(filepath) : ObfScenario
+        + state : ScenarioState
+        + score : ScenarioScore
+        + to_json(folder) : void
+    }
+
+    class Obfuscator {
+        + net : ObfNetwork
+        - _cap_mu : CapacityMU
+        - _ctr_mu : CentralityMU
+        - _noise_mu : NoiseMU
+        - _init_state : Optional[ScenarioState]
+        - _curr_state : Optional[ScenarioState]
+        + __init__(net, cap_mu, ctr_mu, noise_mu, init_state)
+        + state : ScenarioState
+        + reset_observers() : void
+        + apply_state(state_flag, results) : Union[Dict, None]
+        + apply_noise() : Dict[str, float]
+        + get_obf_mag() : float
+        + remove_state(topo_only) : void
+        + _update_topo() : void
+        + _add_noisy_elts() : void
+        + select_nodes(qtile, side, nb) : List[str]
+        + choose_topo_flips(base_nodes, nb_flips) : Dict
+        + choose_noise_flips(nb_flips) : Dict
+        + create_fake_elts(gen_params) : void
+        + save_current_net(folder) : void
+    }
+
+    class CapacityMeasuringUnit extends DistanceMeasuringUnit {
+        + net : ObfNetwork
+        - _p : float
+        - _q : float
+        - _max_dist : float
+        - _test_buses : Set[str]
+        + __init__(net, test_buses, p_mw, q_mvar, max_dist)
+        + distance : Dict[str, float]
+        + _calculate() : pd.Series
+    }
+
+    class CentralityMeasuringUnit extends DistanceMeasuringUnit {
+        + net : ObfNetwork
+        - _base_nodes : Set[str]
+        - _selected_ctrs : List[str]
+        - _node_ctrs_map : Dict[str, Callable]
+        + __init__(net, base_nodes, ctrs_list)
+        + distance : Dict[str, float]
+        + {static} _normalize(df) : pd.DataFrame
+        + _calculate() : pd.DataFrame
+        + _admittance_matrix(graph) : tuple
+        + _node_thevenin_closeness_centrality(graph) : Dict
+        + _node_laplacian_centrality(graph) : Dict
+    }
+
+    class NoiseMeasuringUnit extends DistanceMeasuringUnit {
+        + net : ObfNetwork
+        - _nparams : pd.DataFrame
+        + __init__(net, noise_params)
+        + distance : Dict[str, float]
+        + _calculate() : Dict[ElementType, pd.DataFrame]
+    }
+}
+
+package "Control" {
+    class BeamSearch {
+        - _start_scen : ObfScenario
+        - _obfuscator : Obfuscator
+        - _cap_mu : CapacityMU
+        - _beam_params : Dict[str, int]
+        - _base_nodes : Set[str]
+        - _cache : Dict[str, ScenarioScore]
+        - _kpis : Dict[str, List[Any]]
+        + __init__(scenario, obfuscator, calculator, params, base_nodes)
+        + {static} read_json(filepath) : BeamSearch
+        + kpis : pd.DataFrame
+        + _init_cache() : Dict[str, ScenarioScore]
+        + evaluate(state) : ScenarioScore
+        + neighbours(state, flag) : Set[ScenarioState]
+        + _topo_nbs(state) : Set[ScenarioState]
+        + _noise_nbs(state) : Set[ScenarioState]
+        + search(tdepth, twidth, ndepth, nwidth) : ObfScenario
+        + save(root, scenario) : void
+    }
+}
+
+package "UI" {
+    class SimulationDisplay {
+        + __init__()
+        + display_scenario(folder) : void
+        + display_kpis(folder) : void
+        + display_col(folder, name) : void
+        + test_display(folder) : void
+        + display_evo(folder, name) : void
+        + display_cat(folder, name) : void
+        + display_score_cat(folder) : void
+    }
+}
+
+'Relationships
+ObfNetwork --> ScenarioState
+Obfuscator --> ObfNetwork
+Obfuscator --> ScenarioState
+Obfuscator --> CapacityMeasuringUnit
+Obfuscator --> CentralityMeasuringUnit
+Obfuscator --> NoiseMeasuringUnit
+ObfScenario --> ScenarioState
+ObfScenario --> ScenarioScore
+BeamSearch --> ObfScenario
+BeamSearch --> Obfuscator
+BeamSearch --> CapacityMeasuringUnit
+BeamSearch --> ScenarioState
+SimulationDisplay --> ObfScenario
+SimulationDisplay --> ScenarioScore
+CapacityMeasuringUnit --> ObfNetwork
+CentralityMeasuringUnit --> ObfNetwork
+NoiseMeasuringUnit --> ObfNetwork
+
+@enduml

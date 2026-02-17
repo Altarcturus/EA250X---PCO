@@ -8,7 +8,7 @@ from itertools import combinations
 from typing import Any, Dict, List, Optional, Set, Union
 from abstract.DistanceMeasuring import DMU
 from entity.MeasuringUnits import CapacityMU, CentralityMU, NoiseMU
-from main.entity.ObfScenario import ScenarioState
+from entity.ObfScenario import ScenarioState
 from entity.ObfNetwork import ObfNetwork, ElementType, NetAction
 
 # Extracted from the PandaPower package source code
@@ -163,12 +163,18 @@ class Obfuscator:
         assert self._init_state is not None
 
         topo_dist = DMU.minkowski(
-            self._init_state.selections['connected'], self.state.selections['connected'], p=1)
-        noise_dist = sum(
-            self.state.selections['noisy'])/len(self.state.selections)
+            self._init_state.selections['connected'], self.state.selections['connected'], p=1
+        )
+        # noise_dist = sum(
+        #     self.state.selections['noisy'])/len(self.state.selections)
+        noise_dist = DMU.minkowski(
+            self._init_state.selections['noisy'], self.state.selections['noisy'], p=1
+        )
         noise_mag = self.state.noise_params.avg_pct.mean()/100
 
-        return topo_dist + noise_dist * np.sqrt(noise_mag)
+        # print(topo_dist, ' -- ', noise_dist, ' -- ', noise_mag)
+
+        return (1/2) * (topo_dist + noise_dist * np.sqrt(noise_mag))
 
     def remove_state(self, topo_only: bool = False) -> None:
         """
@@ -252,9 +258,11 @@ class Obfuscator:
         def _check_flips(elts: Dict[ElementType, Set[str]]) -> bool:
             current_var = self.net.net_method('get_working_variant_id')()
             self.net.clone_variant(current_var, 'Flips_Check')
+
             self.net.flip(elts)
-            res = self.net.connectivity_check(
-                base_nodes) and self.net.radiality_check()
+            res = self.net.connectivity_check(base_nodes)
+            # and self.net.radiality_check() if radial network is needed as output
+
             self.net.remove_variant('Flips_Check', current_var)
             return res
 
@@ -438,7 +446,7 @@ class Obfuscator:
 
         return line_id, data
 
-    def _create_fake_substations(self, nb_fakes: int, nominal_v: float, nb_buses: int) -> None:
+    def _create_fake_substations(self, nb_fakes: int, nominal_v: float, nb_buses: int, **kwargs) -> None:
         positions: pd.DataFrame = self.net.net_method(
             'get_extensions')('substationPosition')
         avg_lat = positions['latitude'].mean()

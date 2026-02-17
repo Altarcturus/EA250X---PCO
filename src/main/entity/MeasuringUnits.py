@@ -153,12 +153,14 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
         self._node_ctrs_map = {
             'NXNDC': nx.degree_centrality,
             'NXNBC': partial(nx.betweenness_centrality, weight='Yabs'),
+            # 'NXNBC2': partial(nx.betweenness_centrality, weight='Zabs'),
             'NXNCC': partial(nx.closeness_centrality, distance='Yabs'),
-            'NXNLPC': partial(nx.laplacian_centrality, weight='Yabs'),
+            # 'NXNCC2': partial(nx.closeness_centrality, distance='Zabs'),
+            # 'NXNLPC': partial(nx.laplacian_centrality, weight='Yabs'),
             'NXNCFBC': partial(nx.current_flow_betweenness_centrality, weight='Zabs'),
             'NXNCFCC': partial(nx.current_flow_closeness_centrality, weight='Zabs'),
-            'OIC': self._improved_centrality,
-            'Spectral': self._spectral
+            # 'OIC': self._improved_centrality,
+            # 'Spectral': self._spectral
             # 'ONTVC': self._node_thevenin_closeness_centrality,
             # 'ONLPC': self._node_laplacian_centrality,
             # 'ONCFBC': self._node_current_flow_betweenness_centrality
@@ -195,6 +197,8 @@ class CentralityMeasuringUnit(DMU[pd.DataFrame]):
 
         distances['Avg_ctrs_dist'] = sum(
             v for v in distances.values()) / (len(distances)-1)
+
+        # print(distances)
 
         return distances
 

@@ -37,7 +37,7 @@ class DistanceMeasuringUnit(ABC, Generic[T]):
         """
 
         if p != 0:
-            return (sum(abs(x-y)**p for x, y in zip(vec1, vec2))/len(vec1))**(1/p)
+            return ((sum(abs(x-y)**p for x, y in zip(vec1, vec2)))**(1/p))/len(vec1)
         else:
             return max(abs(x-y) for x, y in zip(vec1, vec2))
 

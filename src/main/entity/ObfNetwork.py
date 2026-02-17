@@ -295,12 +295,6 @@ class ObfNetwork:
         filter_subs = vl_df.loc[filter_vls, 'substation_id'].unique()
         return set(filter_subs)
 
-        bus_df = self._net.get_buses()
-        filter_vls = bus_df.loc[list(buses), 'voltage_level_id'].unique()
-        vl_df = self._net.get_voltage_levels()
-        filter_subs = vl_df.loc[filter_vls, 'substation_id'].unique()
-        return set(filter_subs)
-
     def select_random_buses(self, nb_buses: int) -> Set[str]:
         """Select a random set of buses."""
         return set(np.random.choice(self._net.get_buses().index, nb_buses, replace=False))
@@ -450,7 +444,7 @@ class ObfNetwork:
             self._net.clone_variant(src, target, overwrite)
             self._graph[target] = self.active_graph.copy()
         except Exception:
-            logger.warning(f"The variant {target} already exists.")
+            # logger.warning(f"The variant {target} already exists.")
             pass
         finally:
             if activate:

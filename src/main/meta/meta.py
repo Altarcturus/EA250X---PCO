@@ -23,7 +23,7 @@ def runtime(func: Callable[..., Any]) -> Callable[..., Any]:
         start = time.time()
         res = func(*args, **kwargs)
         end = time.time()
-        with open("data/runtime.log", 'a') as f:
+        with open("data/log/runtime.log", 'a') as f:
             current = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
             minutes = int((end - start) // 60)
             seconds = int((end - start) % 60)
