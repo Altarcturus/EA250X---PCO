@@ -26,38 +26,28 @@ def main(*args, **kwargs):
     """
     logger = logging.getLogger('Logger')
     logger.setLevel('INFO')
-    for s in range(1):
-        # searcher = BeamSearch.read_json(
-        #     f"data/params/search_params_{1}.json")
-        # print('Initialized')
-        # ScenarioScore.set_coeff(3.5)
-        # print(ScenarioScore.get_coeff())
-        # res = searcher.search()
-        # searcher.save(f"data/simulations", res)
-        # print(res.score)
-        # print(searcher.kpis)
-        # scenario = ObfScenario.from_json(
-        #     'data/sim_1/e5e418e3dc17f1953dfefdc59379397e32658eeb1c82279fce823614e7e280ed.json')
-        # print(scenario.state)
-        # print(scenario.score)
-        # kpis = pd.read_csv('data/sim_test/kpis.csv')
-        # searcher.display_kpis(kpis)
-        # print(kpis)
 
-        folder = f"data/simulations/sim_{231}"
-        disp = SimulationDisplay()
-        # disp.display_scenario(folder)
-        # disp.display_evo(folder, 'Score')
-        # disp.display_col(folder, 'Score')
-        # disp.display_kpis(folder)
-        # disp.test_display(folder)
-        disp.display_cat(folder, 'KPIs_Distance')
-        disp.display_score_cat(folder)
+    # First Usage: Run simulations to obfuscate the network using the given parameters file
+    # for s in range(1):
+    # searcher = BeamSearch.read_json(
+    #     f"data/params/search_params_{1}.json")
+    # logger.info('Initialized')
+    # ScenarioScore.set_coeff(3.5)
+    # print(ScenarioScore.get_coeff())
+    # res = searcher.search()
+    # searcher.save(f"data/simulations", res)
+    # logger.info(res.score)
+    # logger.info(searcher.kpis)
 
-        # graph = nx.read_gexf('data/results/best_scen/graph.xml')
-        # nx.draw(graph, with_labels=True)
-        # # nx.draw(searcher._obfuscator.net.active_graph, with_labels=True)
-        # plt.show()
+    # Second Usage: Display the results from the given simulation folder
+    folder = f"data/simulations/sim_231"
+    disp = SimulationDisplay()
+    disp.display_scenario(folder)
+    disp.display_evo(folder, 'Score')
+    disp.display_col(folder, 'Score')
+    # disp.display_kpis(folder)
+    disp.display_cat(folder, 'KPIs_Distance')
+    disp.display_score_cat(folder)
 
 
 main()

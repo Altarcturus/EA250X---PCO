@@ -1,31 +1,21 @@
 # Master-Thesis
-This repo contains the code developed during my master thesis at KTH.
+This repository contains the code developed during my Master Thesis at KTH.s
 
+# Organisation
+The runfile is 'src/main/main.py'.
+In the 'data' folder:
+ - $\texttt{figure}$ contains all figures used for presentations and reports throughout the project
+ - $\texttt{net}$ contains the network data (CIGRE network)
+ - $\texttt{params}$ contains the parameter files to perform the simulations
+ - $\texttt{simulations}$ stores all the simulations 
 
-# Meeting
-Upgrades from last time:
- - Now I have a full pipeline, going from a initial net to a final obfuscated net in CIM
- - No more loops, using a graph approach with beam search (to explain) - (I still have the loop system)
- - Using a simple score (to explain) -> maximizing noise and topo obf, minimizing distance
- - Using random selection for the initial start point and the neighbours determination
- - Computationally lighter but risk of missing an optimum of course, though the loops did not ensure that either.
- - 
+# Objects
+Here is a list of the major objects used in the algorithms along with their purpose:
+ - $\texttt{ObfNetwork}$ represents the network and its obfuscated versions throughout the obfuscation process. Each network is maintained as both a PyPowSyBl network (tracking electrical values) and a NetworkX graph (representing topology). This object serves as the central data structure modified and analysed by all other algorithm components.
+ - $\texttt{ScenarioState}$ encapsulates a single obfuscation pattern, specifying the selected fake and noisy elements. This object contains all necessary information to apply a specific obfuscation pattern to the target network.
+ - $\texttt{Obfuscator}$ manages the core obfuscation process, including dummy element generation at search initialization and the creation/application of obfuscation patterns to the network.
+ - Distance Measuring Units are objects that take care of calculating the various distances that were presented in this report, especially the divergences $d_{res}^{(c)}$, $d_{res}^{(p)}$ and $d_{res}^{(n)}$. They all follow the same framework, having stored the values for the initial network, and recalculating the Minkowski distance with the current values when needed. 
+- $\texttt{BeamSearch}$ handles the search process at the higher level, giving instructions to the entities and managing the various steps of the search.
 
-
-Questions:
- - Use of DP and Exponential Mechanism ? Things have changed a lot since the beginning of the project
- - Still usable, but it's not the case now that's my point
- - DP : pb of the scale of the noise depending on the value that is targeted
- - Exponential mechanism : for moving elements from one point to another, but not deleting / creating so no gurantee of that working either !
-
-
- Needs to be done:
- - Think about what the scenario state should contain to help the neighbour selection best
- - Smart starting point, with a realistic obfuscated net
- - Smart neighbour creation, realistic also (look at graph connection) -> 
- - Tune the score
- - Group elements together: connect / disconnect groups of elements, apply various noise on various areas
- - Time optimization to gain computation time (ex: checking cap only on a part of the busses to gain time, cut the iteration loop if the distance gets too far, ...)
-
- Remarks:
- - 
+# Usage
+The main use case is to run multiple simulations via the loop in main.py, obfuscating the network several times and optionally changing the parameters for each run. A second use case is to load and display the results from a given simulation folder, providing visualizations of various evolutions and indicators for that specific simulation. Comment out whichever section is not needed.
